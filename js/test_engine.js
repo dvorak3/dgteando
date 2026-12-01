@@ -1621,7 +1621,6 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
       fase = 'resumen-bloque';
       const respondidas = sesion.respondidasBloque;
       const correctas = sesion.correctasBloque;
-      const fallos = respondidas - correctas;
       const quedanPreguntas = sesion.pendientes.length > 0 || sesion.siguientes.length > 0;
       const porcentaje = respondidas ? Math.round((correctas / respondidas) * 100) : 0;
       const titulo = porcentaje >= 70 ? '¡Muy bien!' : 'Bloque completado';
@@ -1629,19 +1628,19 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
 
       cont.innerHTML = `
         <section class="repaso-final repaso-bloque-resumen" role="status" aria-live="polite" aria-labelledby="repasoBloqueTitulo">
-          <div class="repaso-final-icono">${ICONO_CHECK}</div>
-          <p class="badge badge--acierto badge--mayus">Bloque ${sesion.numeroBloque}</p>
-          <h2 id="repasoBloqueTitulo">${titulo}</h2>
-          <p class="repaso-final-sub">Has respondido ${respondidas} ${respondidas === 1 ? 'pregunta' : 'preguntas'}.</p>
+          <div class="repaso-bloque-encabezado">
+            <div class="repaso-final-icono">${ICONO_CHECK}</div>
+            <p class="badge badge--acierto badge--mayus">Bloque ${sesion.numeroBloque}</p>
+            <h2 id="repasoBloqueTitulo">${titulo}</h2>
+          </div>
           <div class="repaso-bloque-puntuacion" aria-label="${correctas} correctas de ${respondidas}">
             <strong>${correctas}<span>/${respondidas}</span></strong>
             <span>correctas</span>
           </div>
-          <p class="repaso-bloque-detalle">
-            ${fallos} ${fallos === 1 ? 'fallo' : 'fallos'} · ${porcentaje} % de aciertos
-          </p>
-          <button type="button" class="btn btn--primario btn--lg" id="btnContinuarBloque">${textoBoton}</button>
-          <a class="repaso-bloque-salir" href="index.html">Ir al panel</a>
+          <div class="repaso-bloque-acciones">
+            <button type="button" class="btn btn--primario btn--lg" id="btnContinuarBloque">${textoBoton}</button>
+            <a class="repaso-bloque-salir" href="index.html">Ir al panel</a>
+          </div>
         </section>`;
       el('btnContinuarBloque').focus();
     }

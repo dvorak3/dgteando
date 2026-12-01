@@ -1338,7 +1338,14 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 0;
+}
+
+.repaso-app > .repaso-bloque-resumen {
+  width: calc(100% - 32px);
+  max-width: 400px;
+  min-height: clamp(300px, 32vw, 330px);
+  padding: 28px 28px 20px;
 }
 
 .repaso-bloque-resumen .repaso-final-icono svg {
@@ -1346,15 +1353,32 @@
   height: 32px;
 }
 
-.repaso-bloque-resumen > .badge {
-  margin-bottom: 2px;
+.repaso-bloque-encabezado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.repaso-bloque-resumen .repaso-final-icono {
+  width: 60px;
+  height: 60px;
+  margin: 0;
+}
+
+.repaso-bloque-resumen h2 {
+  margin: 0;
+}
+
+.repaso-bloque-encabezado > .badge {
+  margin-bottom: 0;
 }
 
 .repaso-bloque-puntuacion {
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin: 4px 0;
+  margin: 18px 0;
   color: var(--primario);
 }
 
@@ -1377,15 +1401,28 @@
   font-weight: var(--weight-semibold);
 }
 
-.repaso-bloque-resumen .btn {
+.repaso-bloque-acciones {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.repaso-app > .repaso-bloque-resumen .btn {
   width: min(100%, 360px);
-  margin-top: 6px;
+  margin-top: 0;
 }
 
 .repaso-bloque-salir {
   color: var(--texto-secundario);
   font-size: var(--text-rem-82);
-  text-decoration: underline;
+  font-weight: var(--weight-bold);
+  text-decoration: none;
+}
+
+.repaso-bloque-salir:hover {
+  text-decoration: none;
   text-underline-offset: 3px;
 }
 
