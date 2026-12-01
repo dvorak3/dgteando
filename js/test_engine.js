@@ -132,7 +132,6 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
       if (sticky === estaSticky) return;
       estaSticky = sticky;
       cabeceraTest.classList.toggle('is-sticky', sticky);
-      cabeceraTest.classList.toggle('barra-sticky-translucida', sticky);
     };
     window.addEventListener('scroll', actualizarEstadoSticky, { passive: true });
     actualizarEstadoSticky();
