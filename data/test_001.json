@@ -253,8 +253,9 @@
         "Un ocupante.",
         "Dos ocupantes, sin incluir al conductor."
       ],
-      "correcta": 0,
-      "imagen": "../img/test_001_p26.jpg"
+      "correcta": 1,
+      "imagen": "../img/test_001_p26.jpg",
+      "corregida": true
     },
     {
       "texto": "Los accidentes de tráfico generan...",
