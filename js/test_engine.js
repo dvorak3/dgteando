@@ -37,6 +37,15 @@ import {
 } from './storage.js?v=14';
 import { obtenerTemaDGT } from './categorias.js?v=2';
 
+function navegarAlPanel(url) {
+  try {
+    sessionStorage.setItem('dgt_mostrar_esqueleto_panel', '1');
+  } catch (error) {
+    console.error('No se pudo preparar el esqueleto del panel:', error);
+  }
+  window.location.assign(url);
+}
+
 /**
  * Pregunta normalizada que consume el motor, tanto desde los JSON como desde los parches locales.
  * @typedef {Object} PreguntaTest
@@ -110,6 +119,7 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
 
   const form = document.getElementById('formTest');
   const contenedor = document.getElementById('preguntasContainer');
+  const testCargaInicial = document.getElementById('testCargaInicial');
   const aviso = document.getElementById('avisoTest');
   const tituloNum = document.getElementById('testNum');
   const btnCorregir = document.getElementById('btnCorregir');
@@ -185,7 +195,7 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
         ]);
         if (!flags.ok) throw new Error('Supabase no confirmó el envío de las correcciones.');
         if (!progresoOk) throw new Error('El progreso pendiente no se pudo guardar en la nube.');
-        window.location.assign(btnVolver.href);
+        navegarAlPanel(btnVolver.href);
       } catch (err) {
         console.error('No se pudieron sincronizar las correcciones antes de salir:', err);
         btnVolver.dataset.sincronizando = 'false';
@@ -204,6 +214,19 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
     });
   }
 
+  document.addEventListener('click', (event) => {
+    if (event.defaultPrevented || !(event.target instanceof Element)) return;
+    const enlace = event.target.closest('a[href]');
+    if (!enlace || enlace.hasAttribute('download') || (enlace.target && enlace.target !== '_self')) return;
+    const url = new URL(enlace.href, window.location.href);
+    if (url.origin !== window.location.origin || !['/', '/index.html'].includes(url.pathname)) return;
+    try {
+      sessionStorage.setItem('dgt_mostrar_esqueleto_panel', '1');
+    } catch (error) {
+      console.error('No se pudo preparar el esqueleto del panel:', error);
+    }
+  });
+
   /* ================= AVISOS ================= */
   /**
    * Oculta el formulario y muestra un aviso bloqueante de carga o configuración.
@@ -211,10 +234,23 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
    * @returns {void}
    */
   function mostrarAviso(html) {
+    document.documentElement.classList.remove('modo-test-inicializando');
+    if (testCargaInicial) testCargaInicial.hidden = true;
+    form.hidden = true;
     form.style.display = 'none';
     aviso.style.cssText = 'display:block;padding:18px 20px;margin:24px 0;border-radius:var(--radius-2xl);' +
       'background:var(--aviso-fondo);border:1px solid var(--aviso-fondo);color:var(--aviso);line-height:1.5;';
     aviso.innerHTML = html + '<p style="margin:12px 0 0;"><a href="index.html">← Volver a la lista de tests</a></p>';
+  }
+
+  function crearMarkupCarga(texto) {
+    return `<div class="repaso-carga" role="status" aria-live="polite"><div class="repaso-spinner" aria-hidden="true"></div><p>${escaparHTML(texto)}</p></div>`;
+  }
+
+  function mostrarTestCargado() {
+    form.hidden = false;
+    if (testCargaInicial) testCargaInicial.hidden = true;
+    document.documentElement.classList.remove('modo-test-inicializando');
   }
 
   /**
@@ -1198,7 +1234,7 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
      */
     function pintarCarga(texto) {
       fase = 'carga';
-      cont.innerHTML = `<div class="repaso-carga"><div class="repaso-spinner" aria-hidden="true"></div><p>${esc(texto)}</p></div>`;
+      cont.innerHTML = crearMarkupCarga(texto);
     }
 
     /**
@@ -1921,7 +1957,7 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
         .then(([resultadoFlags, progresoOk]) => {
           if (!resultadoFlags.ok) throw new Error('Supabase no confirmó el envío de las correcciones.');
           if (!progresoOk) throw new Error('El progreso pendiente no se pudo guardar en la nube.');
-          window.location.assign(salir.href);
+          navegarAlPanel(salir.href);
         })
         .catch((err) => {
           console.error('Error guardando los cambios antes de salir:', err);
@@ -2052,6 +2088,7 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
       BANDERA_TEST_VISIBLE = PREGUNTAS.length >= 29;
       if (btnAnadirPregunta) btnAnadirPregunta.hidden = false;
       renderPreguntas();
+      mostrarTestCargado();
     } catch (err) {
       console.error('Error cargando el test:', err);
       mostrarAviso(`<strong>No se pudo cargar el test nº ${n}.</strong><br>` +

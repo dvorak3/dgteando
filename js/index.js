@@ -49,6 +49,7 @@ import {
   sincronizarTestsSiToca
 } from './storage.js?v=14';
 import { TEMAS_DGT } from './categorias.js?v=2';
+import { iniciarTransicionEntrada, transicionarSalida } from './transiciones.js?v=1';
 
 /** @type {number} Número total de tests mostrados en el panel. */
 const TOTAL_TESTS = 90;
@@ -253,6 +254,7 @@ const btnVolverPanel = document.getElementById('btnVolverPanel');
 let cargaTemasEnCurso = null;
 let secuenciaTransicionVista = 0;
 let cancelarFinTransicionVista = null;
+let navegacionTestEnCurso = false;
 
 const ICONOS_TEMA = Object.freeze({
   senales: '<path d="M5 21V4"/><path d="M5 5h14l-2 3 2 3H5"/>',
@@ -285,7 +287,7 @@ function escaparHTML(valor) {
  */
 async function renderTemas() {
   const temas = TEMAS_DGT.filter((tema) => tema.activo);
-  tituloTemas.textContent = `${temas.length} temas`;
+  tituloTemas.textContent = 'Temas';
   listaTemas.innerHTML = `
     <a class="card tema-card tema-card--fallos" href="test.html?modo=falladas" data-fallos-frecuentes aria-label="Tus fallos más frecuentes">
       <div class="tema-card-superior">
@@ -423,53 +425,51 @@ function cambiarVistaTemas(mostrarTemas) {
   const secuencia = ++secuenciaTransicionVista;
 
   entrante.hidden = false;
-  entrante.classList.remove('es-saliendo');
+  entrante.classList.add('transicion-vista');
   entrante.setAttribute('aria-hidden', 'false');
+  saliente.classList.add('transicion-vista');
   saliente.setAttribute('aria-hidden', 'true');
   void entrante.offsetWidth;
   requestAnimationFrame(() => {
     if (secuencia !== secuenciaTransicionVista) return;
-    entrante.classList.add('es-visible');
-    saliente.classList.remove('es-visible');
-    saliente.classList.add('es-saliendo');
+    iniciarTransicionEntrada(entrante);
     (mostrarTemas ? btnVolverPanel : btnAbrirTemas).focus();
 
-    let temporizador;
-    const limpiar = () => {
-      clearTimeout(temporizador);
-      saliente.removeEventListener('transitionend', alTerminar);
-      if (cancelarFinTransicionVista === limpiar) cancelarFinTransicionVista = null;
-    };
-    const terminar = () => {
-      if (secuencia !== secuenciaTransicionVista) {
-        limpiar();
-        return;
-      }
-      limpiar();
+    const cancelar = transicionarSalida(saliente, () => {
+      if (secuencia !== secuenciaTransicionVista) return;
+      cancelarFinTransicionVista = null;
       saliente.classList.remove('es-saliendo');
       saliente.hidden = true;
-    };
-    const alTerminar = (event) => {
-      if (event.target === saliente && event.propertyName === 'opacity') terminar();
-    };
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      terminar();
-    } else {
-      saliente.addEventListener('transitionend', alTerminar);
-      cancelarFinTransicionVista = limpiar;
-      const estilo = getComputedStyle(saliente);
-      const aMilisegundos = (valor) => valor.trim().endsWith('ms')
-        ? parseFloat(valor)
-        : parseFloat(valor) * 1000;
-      const duraciones = estilo.transitionDuration.split(',').map(aMilisegundos);
-      const retrasos = estilo.transitionDelay.split(',').map(aMilisegundos);
-      temporizador = setTimeout(
-        terminar,
-        Math.max(...duraciones) + Math.max(...retrasos) + 80
-      );
-    }
+    });
+    cancelarFinTransicionVista = cancelar;
   });
+}
+
+function navegarATest(url) {
+  if (navegacionTestEnCurso) return;
+  const app = document.querySelector('.app-shell');
+  if (!app || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    window.location.assign(url);
+    return;
+  }
+
+  try {
+    sessionStorage.setItem('dgt_transicion_entrada_test', '1');
+  } catch (error) {
+    console.error('No se pudo preparar la transición de entrada al test:', error);
+    window.location.assign(url);
+    return;
+  }
+
+  navegacionTestEnCurso = true;
+  cancelarFinTransicionVista?.();
+  const secuencia = ++secuenciaTransicionVista;
+  const cancelar = transicionarSalida(app, () => {
+    if (secuencia !== secuenciaTransicionVista) return;
+    cancelarFinTransicionVista = null;
+    window.location.assign(url);
+  });
+  cancelarFinTransicionVista = cancelar;
 }
 
 btnAbrirTemas.addEventListener('click', () => {
@@ -477,10 +477,20 @@ btnAbrirTemas.addEventListener('click', () => {
   if (!cargaTemasEnCurso || estadoTemas.textContent) renderTemas();
 });
 btnVolverPanel.addEventListener('click', () => cambiarVistaTemas(false));
+document.addEventListener('click', (event) => {
+  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (!(event.target instanceof Element)) return;
+  const enlace = event.target.closest('a[href]');
+  if (!enlace || enlace.hasAttribute('download') || (enlace.target && enlace.target !== '_self')) return;
+  const url = new URL(enlace.href, window.location.href);
+  if (url.origin !== window.location.origin || !url.pathname.endsWith('/test.html')) return;
+  event.preventDefault();
+  navegarATest(url.href);
+});
 document.querySelectorAll('.practica-chip').forEach((chip) => {
   chip.addEventListener('click', () => {
     if (chip.dataset.practica === 'falladas') {
-      window.location.assign('test.html?modo=falladas');
+      navegarATest('test.html?modo=falladas');
       return;
     }
     btnAbrirTemas.click();
@@ -1104,6 +1114,17 @@ document.getElementById('inputJson').addEventListener('change', (e) => {
 
 // Pinta al instante con lo local y luego actualiza desde Supabase
 renderDashboard();
+const raizPanel = document.documentElement;
+if (raizPanel.classList.contains('home-skeleton-loading')) {
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      raizPanel.classList.add('home-skeleton-revealing');
+      window.setTimeout(() => {
+        raizPanel.classList.remove('home-skeleton-loading', 'home-skeleton-revealing');
+      }, 200);
+    });
+  });
+}
 sincronizarDesdeNube()
   .then(() => { renderDashboard(); return sincronizarTestsSiToca(); })
   .then((r) => { if (r && r.anadidas > 0) renderDashboard(); });

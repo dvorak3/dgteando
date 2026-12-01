@@ -5,6 +5,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
+    "dev": "vite",
+    "build": "vite build && node scripts/copy-static-assets.js",
+    "preview": "vite preview",
     "test": "node --test tests/*.test.js",
     "docs": "npm run docs:api && npm run docs:graph",
     "docs:api": "typedoc --options typedoc.config.mjs",
@@ -23,6 +26,7 @@
   "homepage": "https://github.com/dvorak3/dgteando#readme",
   "devDependencies": {
     "madge": "^8.0.0",
-    "typedoc": "^0.28.20"
+    "typedoc": "^0.28.20",
+    "vite": "^6.4.6"
   }
 }

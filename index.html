@@ -4,18 +4,87 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>dgt-eando · Tests de conducir</title>
+  <script>
+    try {
+      if (sessionStorage.getItem('dgt_mostrar_esqueleto_panel') === '1') {
+        sessionStorage.removeItem('dgt_mostrar_esqueleto_panel');
+        document.documentElement.classList.add('home-skeleton-loading');
+      }
+    } catch (error) {
+      console.error('No se pudo preparar el esqueleto del panel:', error);
+    }
+  </script>
   <!-- Hojas de estilo · orden obligatorio: 1º variables.css · 2º componentes.css · 3º CSS de la página -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="css/variables.css?v=12">
-  <link rel="stylesheet" href="css/componentes.css?v=15">
-  <link rel="stylesheet" href="css/index.css?v=22">
+  <link rel="stylesheet" href="css/componentes.css?v=16">
+  <link rel="stylesheet" href="css/index.css?v=25">
   <!-- Fuente (ya no hay @import dentro de los CSS) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap">
 </head>
 <body>
 
   <div class="app-shell">
+    <div class="home-skeleton" aria-hidden="true">
+      <div class="home-skeleton-header">
+        <div class="home-skeleton-brand">
+          <span class="home-skeleton-shape home-skeleton-logo"></span>
+          <span class="home-skeleton-brand-lines">
+            <span class="home-skeleton-shape"></span>
+            <span class="home-skeleton-shape"></span>
+          </span>
+        </div>
+        <div class="home-skeleton-header-actions">
+          <span class="home-skeleton-shape"></span>
+          <span class="home-skeleton-shape"></span>
+        </div>
+      </div>
+      <div class="home-skeleton-grid">
+        <section class="home-skeleton-card home-skeleton-tests">
+          <div class="home-skeleton-test-heading">
+            <span class="home-skeleton-shape"></span>
+            <span class="home-skeleton-shape"></span>
+          </div>
+          <div class="home-skeleton-table">
+            <span class="home-skeleton-table-head"></span>
+            <span class="home-skeleton-row"></span>
+            <span class="home-skeleton-row"></span>
+            <span class="home-skeleton-row"></span>
+            <span class="home-skeleton-row"></span>
+            <span class="home-skeleton-row"></span>
+            <span class="home-skeleton-row"></span>
+          </div>
+          <span class="home-skeleton-shape home-skeleton-delete"></span>
+        </section>
+        <aside class="home-skeleton-sidebar">
+          <div class="home-skeleton-summary">
+            <section class="home-skeleton-card">
+              <span class="home-skeleton-shape home-skeleton-widget-title"></span>
+              <span class="home-skeleton-shape home-skeleton-widget-value"></span>
+              <span class="home-skeleton-shape home-skeleton-widget-line"></span>
+            </section>
+            <section class="home-skeleton-card">
+              <span class="home-skeleton-shape home-skeleton-widget-title"></span>
+              <span class="home-skeleton-shape home-skeleton-widget-value"></span>
+              <span class="home-skeleton-shape home-skeleton-widget-line"></span>
+            </section>
+          </div>
+          <section class="home-skeleton-card home-skeleton-widget-large">
+            <span class="home-skeleton-shape home-skeleton-widget-title"></span>
+            <span class="home-skeleton-shape home-skeleton-widget-value"></span>
+            <span class="home-skeleton-shape home-skeleton-widget-line"></span>
+            <span class="home-skeleton-shape home-skeleton-widget-button"></span>
+          </section>
+          <section class="home-skeleton-card home-skeleton-widget-large home-skeleton-practice">
+            <span class="home-skeleton-shape home-skeleton-widget-title"></span>
+            <span class="home-skeleton-shape home-skeleton-widget-line"></span>
+            <span class="home-skeleton-shape home-skeleton-widget-button"></span>
+          </section>
+        </aside>
+      </div>
+    </div>
+
     <!-- Cabecera Superior -->
     <header class="app-header">
       <div class="brand">
@@ -50,7 +119,7 @@
 
     <div class="vistas-dashboard">
       <!-- Grid Principal de 2 Columnas -->
-      <main class="dashboard-grid es-visible" id="dashboardPrincipal" aria-hidden="false">
+      <main class="dashboard-grid transicion-vista es-visible" id="dashboardPrincipal" aria-hidden="false">
       <!-- Columna Izquierda: Tarjeta de los 90 Tests -->
       <section class="card card-tests">
         <div class="tests-topbar">
@@ -198,7 +267,7 @@
       </aside>
       </main>
 
-      <section class="vista-temas" id="vista-temas" aria-labelledby="temasTitulo" aria-hidden="true" hidden>
+      <section class="vista-temas transicion-vista" id="vista-temas" aria-labelledby="temasTitulo" aria-hidden="true" hidden>
         <div class="temas-cabecera">
           <button type="button" class="btn btn--secundario btn--sm optical-left-soft" id="btnVolverPanel">← Volver al panel</button>
           <div class="temas-encabezado">
@@ -329,6 +398,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script type="module" src="js/index.js?v=20"></script>
+  <script type="module" src="js/index.js?v=22"></script>
 </body>
 </html>

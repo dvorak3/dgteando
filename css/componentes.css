@@ -19,6 +19,36 @@
   backdrop-filter: blur(10px);
 }
 
+.transicion-vista,
+html.transicion-entrada-pendiente .test-column {
+  opacity: 0;
+  transform: translateY(var(--desplazamiento-vista)) scale(var(--escala-vista-inicial));
+  transition:
+    opacity var(--duracion-vista) var(--ease),
+    transform var(--duracion-vista) var(--ease);
+}
+
+.transicion-vista.es-saliendo {
+  opacity: 0;
+  transform: translateY(var(--desplazamiento-vista-salida)) scale(var(--escala-vista-inicial));
+  pointer-events: none;
+}
+
+.transicion-vista.es-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .transicion-vista,
+  .transicion-vista.es-saliendo,
+  .transicion-vista.es-visible,
+  html.transicion-entrada-pendiente .test-column {
+    transition: none;
+    transform: none;
+  }
+}
+
 /* ===== Componentes del panel (index.html) ===== */
 
 /* ===== Botón: .btn + variante + tamaño ===== */
