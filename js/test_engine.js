@@ -124,8 +124,13 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
   let intervaloTemporizadorExamen = null;
 
   if (cabeceraTest) {
+    let estaSticky = false;
     const actualizarEstadoSticky = () => {
-      const sticky = cabeceraTest.getBoundingClientRect().top <= 0;
+      const top = cabeceraTest.getBoundingClientRect().top;
+      // El margen asimétrico evita parpadeos por redondeo en el borde sticky.
+      const sticky = top <= (estaSticky ? 4 : 1);
+      if (sticky === estaSticky) return;
+      estaSticky = sticky;
       cabeceraTest.classList.toggle('is-sticky', sticky);
       cabeceraTest.classList.toggle('barra-sticky-translucida', sticky);
     };
