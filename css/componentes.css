@@ -13,6 +13,12 @@
    - El orden de las reglas es el de la cascada: no reordenar.
    ===================================================================== */
 
+.barra-sticky-translucida {
+  background: var(--bg-topbar);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
 /* ===== Componentes del panel (index.html) ===== */
 
 /* ===== Botón: .btn + variante + tamaño ===== */
@@ -927,14 +933,20 @@
   flex: none;
   width: 40px;
   height: 40px;
-  display: grid;
-  place-items: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   border-radius: var(--radius-circulo);
   color: var(--texto-secundario);
   font-size: var(--text-rem-120);
   line-height: 1;
   text-decoration: none !important;
   transition: background-color 0.15s, color 0.15s;
+}
+
+.repaso-cerrar-icono {
+  display: block;
+  line-height: 1;
 }
 
 .repaso-cerrar:hover {

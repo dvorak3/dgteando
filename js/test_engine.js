@@ -113,12 +113,34 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
   const aviso = document.getElementById('avisoTest');
   const tituloNum = document.getElementById('testNum');
   const btnCorregir = document.getElementById('btnCorregir');
+  const temporizadorExamen = document.getElementById('temporizadorExamen');
+  const temporizadorExamenValor = document.getElementById('temporizadorExamenValor');
+  const avisoRespuestasIncompletas = document.getElementById('avisoRespuestasIncompletas');
+  const cabeceraTest = document.querySelector('.test-title-row');
+  const btnVolverCabecera = document.getElementById('btnVolverCabecera');
   const btnAnadirPregunta = document.getElementById('btnAnadirPregunta');
   const btnVolver = document.getElementById('btnVolver');
   const estadoGuardado = document.getElementById('estadoGuardado');
+  let intervaloTemporizadorExamen = null;
+
+  if (cabeceraTest) {
+    const actualizarEstadoSticky = () => {
+      const sticky = cabeceraTest.getBoundingClientRect().top <= 0;
+      cabeceraTest.classList.toggle('is-sticky', sticky);
+      cabeceraTest.classList.toggle('barra-sticky-translucida', sticky);
+    };
+    window.addEventListener('scroll', actualizarEstadoSticky, { passive: true });
+    actualizarEstadoSticky();
+  }
 
   form.addEventListener('submit', (event) => event.preventDefault());
-  if (btnCorregir) btnCorregir.addEventListener('click', corregirTest);
+  if (btnCorregir) btnCorregir.addEventListener('click', () => corregirTest());
+  contenedor.addEventListener('change', (event) => {
+    if (MODO !== 'examen' || !event.target.matches('input[type="radio"]')) return;
+    if (obtenerPreguntasSinResponder().length === 0 && avisoRespuestasIncompletas) {
+      avisoRespuestasIncompletas.hidden = true;
+    }
+  });
 
   // Sincroniza con la nube en segundo plano nada más abrir: así el guardado parte del progreso
   // más reciente (evita pisar el historial de otro dispositivo si se abre el test directamente).
@@ -155,9 +177,16 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
         btnVolver.dataset.sincronizando = 'false';
         btnVolver.removeAttribute('aria-disabled');
         mostrarEstadoGuardado('aviso',
-          'No se pudieron enviar las preguntas a la nube. Siguen guardadas en este dispositivo; vuelve a pulsar «Volver a la lista» para reintentar.' +
+          'No se pudieron enviar las preguntas a la nube. Siguen guardadas en este dispositivo; vuelve a pulsar el botón de regreso para reintentar.' +
           mensajeErrorSincronizacion(err));
       }
+    });
+  }
+
+  if (btnVolverCabecera && btnVolver) {
+    btnVolverCabecera.addEventListener('click', (event) => {
+      event.preventDefault();
+      btnVolver.click();
     });
   }
 
@@ -566,6 +595,8 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
     PREGUNTAS.forEach((preg, idx) => {
       contenedor.appendChild(crearTarjetaPregunta(preg, idx));
     });
+
+    if (MODO === 'examen') iniciarTemporizadorExamen();
   }
 
   /**
@@ -752,6 +783,47 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
 
   /* ================= CORRECCIÓN + GUARDADO ================= */
   let corrigiendo = false;
+  const DURACION_EXAMEN_SEGUNDOS = 30 * 60;
+  const UMBRAL_AVISO_TIEMPO_SEGUNDOS = 5 * 60;
+
+  /**
+   * Devuelve los índices de las preguntas de examen que aún no tienen respuesta.
+   * @returns {number[]}
+   */
+  function obtenerPreguntasSinResponder() {
+    return PREGUNTAS.reduce((indices, _pregunta, idx) => {
+      if (!document.querySelector(`input[name="p_${idx}"]:checked`)) indices.push(idx);
+      return indices;
+    }, []);
+  }
+
+  /**
+   * Inicia el contador regresivo del examen y autocorrige al llegar a cero.
+   * @returns {void}
+   */
+  function iniciarTemporizadorExamen() {
+    if (!temporizadorExamen || !temporizadorExamenValor || MODO !== 'examen') return;
+    temporizadorExamen.hidden = false;
+    const fin = Date.now() + DURACION_EXAMEN_SEGUNDOS * 1000;
+
+    const actualizar = () => {
+      const restantes = Math.max(0, Math.ceil((fin - Date.now()) / 1000));
+      const minutos = Math.floor(restantes / 60);
+      const segundos = restantes % 60;
+      temporizadorExamenValor.textContent = `${String(minutos).padStart(2, '0')}:${String(segundos).padStart(2, '0')}`;
+      temporizadorExamen.setAttribute('aria-label', `Tiempo restante: ${minutos} minutos y ${segundos} segundos`);
+      temporizadorExamen.classList.toggle('temporizador-examen--urgente', restantes <= UMBRAL_AVISO_TIEMPO_SEGUNDOS);
+
+      if (restantes === 0) {
+        window.clearInterval(intervaloTemporizadorExamen);
+        intervaloTemporizadorExamen = null;
+        void corregirTest({ porTiempo: true });
+      }
+    };
+
+    actualizar();
+    intervaloTemporizadorExamen = window.setInterval(actualizar, 1000);
+  }
 
   /**
    * Corrige el intento tradicional, guarda su resultado y sincroniza los flags de sesión.
@@ -765,9 +837,25 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
    *   D --> E[Mostrar estado final]
    * ```
    */
-  async function corregirTest() {
+  async function corregirTest({ porTiempo = false } = {}) {
     if (corrigiendo || !PREGUNTAS.length) return;
+    const pendientes = MODO === 'examen' ? obtenerPreguntasSinResponder() : [];
+    if (!porTiempo && pendientes.length) {
+      if (avisoRespuestasIncompletas) {
+        const aviso = pendientes.length === 1
+          ? 'Responde la pregunta pendiente'
+          : `Responde las ${pendientes.length} preguntas pendientes`;
+        avisoRespuestasIncompletas.textContent = `${aviso} antes de corregir el examen.`;
+        avisoRespuestasIncompletas.hidden = false;
+      }
+      document.getElementById(`pregunta-${pendientes[0]}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
     corrigiendo = true;
+    window.clearInterval(intervaloTemporizadorExamen);
+    intervaloTemporizadorExamen = null;
+    if (avisoRespuestasIncompletas) avisoRespuestasIncompletas.hidden = true;
     if (btnCorregir) btnCorregir.disabled = true;
 
     let aciertos = 0;
@@ -1155,9 +1243,9 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
      */
     function montarShell() {
       cont.innerHTML = `
-        <header class="repaso-topbar">
+        <header class="repaso-topbar barra-sticky-translucida">
           <div class="repaso-topbar-inner">
-            <a href="index.html" class="repaso-cerrar" id="repasoSalir" aria-label="Salir del repaso" title="Salir">✕</a>
+            <a href="index.html" class="repaso-cerrar" id="repasoSalir" aria-label="Salir del repaso" title="Salir"><span class="repaso-cerrar-icono" aria-hidden="true">✕</span></a>
             <div class="repaso-progreso-wrap">
               <div class="repaso-progreso" id="repasoProgreso" role="progressbar" aria-label="Progreso del repaso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                 <div class="repaso-progreso-barra" id="repasoBarra"></div>

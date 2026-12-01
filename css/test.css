@@ -53,22 +53,120 @@ a:hover {
 }
 
 .test-title-row {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-index-cabecera-test);
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   gap: 12px;
-  margin-bottom: 20px;
+  min-height: 48px;
+  margin-bottom: 14px;
+  padding: 5px 0;
+  border-bottom: 1px solid transparent;
+  box-shadow: none;
+  font-family: var(--font-test);
+  font-size: var(--text-md);
+  transition:
+    background-color 180ms var(--ease),
+    border-color 180ms var(--ease),
+    box-shadow 180ms var(--ease),
+    -webkit-backdrop-filter 180ms var(--ease),
+    backdrop-filter 180ms var(--ease);
+}
+
+.test-title-row.is-sticky {
+  border-bottom-color: var(--borde);
+  box-shadow: var(--sombra-xs);
 }
 
 .test-title {
-  font-size: var(--text-rem-175);
+  font-family: var(--font-test);
+  font-size: var(--text-rem-150);
   font-weight: var(--weight-bold);
+  line-height: 1.2;
   letter-spacing: -0.02em;
   color: var(--texto-principal);
 }
 
+.test-title-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
 .test-title .num {
   color: var(--primario);
+}
+
+.test-mode-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.temporizador-examen {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 0 var(--ancho-temporizador-examen);
+  width: var(--ancho-temporizador-examen);
+  padding: 4px 10px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radius-full);
+  background-color: var(--bg-tarjeta);
+  color: var(--texto-secundario);
+  font-family: var(--font-test);
+  font-size: var(--text-rem-74);
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  white-space: nowrap;
+  transition:
+    background-color 180ms var(--ease),
+    border-color 180ms var(--ease),
+    color 180ms var(--ease);
+}
+
+.temporizador-examen--urgente {
+  border-color: var(--fallo);
+  background-color: var(--fallo-fondo);
+  color: var(--fallo);
+}
+
+.temporizador-examen[hidden] {
+  display: none;
+}
+
+.temporizador-examen svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.temporizador-examen-valor {
+  width: 5ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.aviso-respuestas-incompletas {
+  margin-top: 12px;
+  color: var(--aviso);
+  font-weight: var(--weight-semibold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .test-title-row,
+  .temporizador-examen {
+    transition: none;
+  }
 }
 
 /* =====================================================================
@@ -180,9 +278,6 @@ html.modo-tema .test-column {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: var(--bg-topbar);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--borde);
   padding-top: env(safe-area-inset-top, 0px);
 }

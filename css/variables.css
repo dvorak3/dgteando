@@ -39,7 +39,7 @@
 
   /* ===== DERIVADOS · transparencias calculadas desde la paleta (no son colores nuevos) ===== */
   --velo-modal: color-mix(in srgb, var(--texto-principal) 55%, transparent);  /* Fondo oscuro detrás de los modales */
-  --bg-topbar: color-mix(in srgb, var(--bg-pagina) 92%, transparent);  /* Barra superior del repaso (con blur) */
+  --bg-topbar: color-mix(in srgb, var(--bg-pagina) 82%, transparent);  /* Barra superior del repaso y del test (con blur) */
   --tinte-claro-suave: color-mix(in srgb, var(--texto-inverso) 20%, transparent);  /* Tecla sobre botón verde (20 %) */
   --tinte-claro-medio: color-mix(in srgb, var(--texto-inverso) 40%, transparent);  /* Borde de tecla sobre verde (40 %) */
   --tinte-claro-fuerte: color-mix(in srgb, var(--texto-inverso) 65%, transparent);  /* Tecla sobre botones de color (65 %) */
@@ -120,6 +120,10 @@
   /* ===== ALINEACIÓN ÓPTICA ===== */
   --optical-offset-pill: 4px;
   --optical-offset-soft: 2px;
+
+  /* ===== CABECERA DEL TEST ===== */
+  --ancho-temporizador-examen: 82px;
+  --z-index-cabecera-test: 20;
 
   /* ===== SOMBRAS (de menos a más intensidad; el color sale de la paleta) ===== */
   --sombra-xs: 0 1px 2px color-mix(in srgb, var(--texto-principal) 2%, transparent);  /* Botón JSON */

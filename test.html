@@ -11,9 +11,9 @@
   <!-- Hojas de estilo · orden obligatorio: 1º variables.css · 2º componentes.css · 3º CSS de la página -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="css/variables.css?v=10">
-  <link rel="stylesheet" href="css/componentes.css?v=19">
-  <link rel="stylesheet" href="css/test.css?v=18">
+  <link rel="stylesheet" href="css/variables.css?v=12">
+  <link rel="stylesheet" href="css/componentes.css?v=22">
+  <link rel="stylesheet" href="css/test.css?v=24">
   <!-- Fuente (ya no hay @import dentro de los CSS) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
 </head>
@@ -21,8 +21,18 @@
 
   <main class="test-column">
     <div class="test-title-row">
-      <h1 class="test-title">test <span class="num" id="testNum">nº …</span></h1>
-      <span class="badge badge--contorno optical-right" id="lblModo">Modo examen</span>
+      <div class="test-title-group">
+        <!-- Ajuste único del header de tests para alinear verticalmente el botón con el texto y el resto de elementos. -->
+        <a href="index.html" class="repaso-cerrar" id="btnVolverCabecera" aria-label="Volver al menú principal" title="Volver al menú principal" style="transform: translateY(2px);"><span class="repaso-cerrar-icono" aria-hidden="true">✕</span></a>
+        <h1 class="test-title">test <span class="num" id="testNum">nº …</span></h1>
+      </div>
+      <div class="test-mode-meta">
+        <span class="badge badge--contorno optical-right" id="lblModo">Modo examen</span>
+        <span class="temporizador-examen" id="temporizadorExamen" role="timer" aria-label="Tiempo restante: 30 minutos" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"></circle><path d="M12 9v4l2.5 1.5M9 2h6"></path></svg>
+          <span class="temporizador-examen-valor" id="temporizadorExamenValor">30:00</span>
+        </span>
+      </div>
     </div>
 
     <!-- Avisos (falta id, JSON no encontrado, etc.) -->
@@ -38,6 +48,7 @@
         <button type="button" class="btn btn--primario btn--lg" id="btnCorregir">Corregir el test</button>
         <a href="index.html" class="btn btn--secundario btn--lg" id="btnVolver">Volver a la lista</a>
       </div>
+      <p class="aviso-respuestas-incompletas" id="avisoRespuestasIncompletas" role="alert" hidden></p>
 
       <div class="reportar-error-box">
         <button type="button" class="btn btn--suave btn--xs btn-reportar-error" id="btnAnadirPregunta" hidden>
@@ -119,6 +130,6 @@
   <noscript>Este test necesita JavaScript. <a href="index.html">Volver a la lista</a></noscript>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script type="module" src="js/test_engine.js?v=33"></script>
+  <script type="module" src="js/test_engine.js?v=39"></script>
 </body>
 </html>
