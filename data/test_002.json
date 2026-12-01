@@ -281,6 +281,18 @@
       ],
       "correcta": 2,
       "imagen": "../img/test_002_p30.jpg"
+    },
+    {
+      "id": "002_30",
+      "texto": "Si padece una alergia respiratoria, ¿es conveniente circular con las ventanas del vehículo abiertas?",
+      "opciones": [
+        "Sí, para llevar bien ventilado el interior del vehículo.",
+        "Solo en primavera.",
+        "No."
+      ],
+      "correcta": 2,
+      "imagen": "../img/test_002_pregunta_30_301f52a4edec.jpg",
+      "corregida": true
     }
   ]
 }
