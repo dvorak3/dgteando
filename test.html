@@ -77,7 +77,7 @@
     </form>
   </main>
 
-  <script>
+  <script type="module">
     if (document.documentElement.classList.contains('transicion-entrada-pendiente')) {
       import('./js/transiciones.js?v=1')
         .then(({ iniciarTransicionEntradaPendiente }) => {
@@ -158,6 +158,6 @@
   <noscript>Este test necesita JavaScript. <a href="index.html">Volver a la lista</a></noscript>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script type="module" src="js/test_engine.js?v=47"></script>
+  <script type="module" src="js/test_engine.js?v=49"></script>
 </body>
 </html>

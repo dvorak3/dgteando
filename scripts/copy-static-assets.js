@@ -7,8 +7,10 @@ const dataSource = resolve(root, 'data');
 const dataOutput = resolve(root, 'dist/data');
 const imagesSource = resolve(root, 'img');
 const imagesOutput = resolve(root, 'dist/img');
+const scriptsOutput = resolve(root, 'dist/js');
 
 await mkdir(dataOutput, { recursive: true });
+await mkdir(scriptsOutput, { recursive: true });
 
 const dataFiles = await readdir(dataSource, { withFileTypes: true });
 await Promise.all(
@@ -18,3 +20,4 @@ await Promise.all(
 );
 
 await cp(imagesSource, imagesOutput, { recursive: true });
+await copyFile(resolve(root, 'js/test-mode.js'), resolve(scriptsOutput, 'test-mode.js'));

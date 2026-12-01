@@ -25,12 +25,15 @@ body {
 
 .home-skeleton {
   display: none;
+  position: absolute;
+  inset: 0;
+  z-index: 2;
   opacity: 1;
-  transition: opacity 180ms var(--ease);
+  transition: opacity 220ms var(--ease);
 }
 
 .home-skeleton-header {
-  min-height: 60px;
+  min-height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -149,16 +152,49 @@ body {
   animation: none;
 }
 
+.home-skeleton-table-body {
+  display: flex;
+  flex-direction: column;
+}
+
 .home-skeleton-row {
+  display: grid;
+  grid-template-columns: 140px 42px 1fr 1fr 1.2fr 36px;
+  align-items: center;
   height: 38px;
+  padding: 0 6px;
+  text-align: center;
   border-bottom: 1px solid var(--borde);
   background-color: var(--bg-tarjeta);
-  background-image: none;
-  animation: none;
+}
+
+.home-skeleton-cell {
+  display: block;
+  justify-self: center;
+  width: 62%;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background-color: var(--bg-suave);
+}
+
+.home-skeleton-cell:first-child {
+  width: 48%;
+}
+
+.home-skeleton-cell:nth-child(2) {
+  width: 10px;
+}
+
+.home-skeleton-cell:last-child {
+  width: 12px;
 }
 
 .home-skeleton-row:nth-child(even) {
   background-color: var(--bg-suave);
+}
+
+.home-skeleton-row:last-child {
+  border-bottom: none;
 }
 
 .home-skeleton-delete {
@@ -230,23 +266,29 @@ html.home-skeleton-loading .home-skeleton {
   display: block;
 }
 
+html.home-skeleton-loading .app-shell {
+  position: relative;
+}
+
 html.home-skeleton-loading .app-header,
 html.home-skeleton-loading .vistas-dashboard {
-  display: none !important;
+  visibility: hidden;
+  opacity: 0;
 }
 
 html.home-skeleton-revealing .home-skeleton {
-  opacity: 0;
-  pointer-events: none;
+  opacity: 1;
+  z-index: 0;
+  transition: none;
 }
 
 html.home-skeleton-revealing .app-header,
 html.home-skeleton-revealing .vistas-dashboard {
-  display: flex;
-}
-
-html.home-skeleton-revealing .vistas-dashboard {
-  display: grid;
+  position: relative;
+  z-index: 1;
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 220ms var(--ease);
 }
 
 /* ================= TOP HEADER ================= */
@@ -969,7 +1011,11 @@ html.home-skeleton-revealing .vistas-dashboard {
     grid-column: auto;
   }
 
-  .home-skeleton-row:nth-of-type(n + 5) {
+  .home-skeleton-row {
+    grid-template-columns: 82px 34px 1fr 1fr 26px;
+  }
+
+  .home-skeleton-cell:nth-child(5) {
     display: none;
   }
 
@@ -1154,7 +1200,9 @@ html.home-skeleton-revealing .vistas-dashboard {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-skeleton {
+  .home-skeleton,
+  html.home-skeleton-revealing .app-header,
+  html.home-skeleton-revealing .vistas-dashboard {
     transition: none;
   }
 

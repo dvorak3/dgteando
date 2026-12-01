@@ -37,15 +37,6 @@ import {
 } from './storage.js?v=14';
 import { obtenerTemaDGT } from './categorias.js?v=2';
 
-function navegarAlPanel(url) {
-  try {
-    sessionStorage.setItem('dgt_mostrar_esqueleto_panel', '1');
-  } catch (error) {
-    console.error('No se pudo preparar el esqueleto del panel:', error);
-  }
-  window.location.assign(url);
-}
-
 /**
  * Pregunta normalizada que consume el motor, tanto desde los JSON como desde los parches locales.
  * @typedef {Object} PreguntaTest
@@ -195,7 +186,7 @@ function navegarAlPanel(url) {
         ]);
         if (!flags.ok) throw new Error('Supabase no confirmó el envío de las correcciones.');
         if (!progresoOk) throw new Error('El progreso pendiente no se pudo guardar en la nube.');
-        navegarAlPanel(btnVolver.href);
+        window.location.assign(btnVolver.href);
       } catch (err) {
         console.error('No se pudieron sincronizar las correcciones antes de salir:', err);
         btnVolver.dataset.sincronizando = 'false';
@@ -213,19 +204,6 @@ function navegarAlPanel(url) {
       btnVolver.click();
     });
   }
-
-  document.addEventListener('click', (event) => {
-    if (event.defaultPrevented || !(event.target instanceof Element)) return;
-    const enlace = event.target.closest('a[href]');
-    if (!enlace || enlace.hasAttribute('download') || (enlace.target && enlace.target !== '_self')) return;
-    const url = new URL(enlace.href, window.location.href);
-    if (url.origin !== window.location.origin || !['/', '/index.html'].includes(url.pathname)) return;
-    try {
-      sessionStorage.setItem('dgt_mostrar_esqueleto_panel', '1');
-    } catch (error) {
-      console.error('No se pudo preparar el esqueleto del panel:', error);
-    }
-  });
 
   /* ================= AVISOS ================= */
   /**
@@ -1957,7 +1935,7 @@ function navegarAlPanel(url) {
         .then(([resultadoFlags, progresoOk]) => {
           if (!resultadoFlags.ok) throw new Error('Supabase no confirmó el envío de las correcciones.');
           if (!progresoOk) throw new Error('El progreso pendiente no se pudo guardar en la nube.');
-          navegarAlPanel(salir.href);
+          window.location.assign(salir.href);
         })
         .catch((err) => {
           console.error('Error guardando los cambios antes de salir:', err);

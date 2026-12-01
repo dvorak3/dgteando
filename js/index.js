@@ -1121,7 +1121,7 @@ if (raizPanel.classList.contains('home-skeleton-loading')) {
       raizPanel.classList.add('home-skeleton-revealing');
       window.setTimeout(() => {
         raizPanel.classList.remove('home-skeleton-loading', 'home-skeleton-revealing');
-      }, 200);
+      }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 240);
     });
   });
 }
