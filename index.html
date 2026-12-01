@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="css/variables.css?v=10">
   <link rel="stylesheet" href="css/componentes.css?v=12">
-  <link rel="stylesheet" href="css/index.css?v=17">
+  <link rel="stylesheet" href="css/index.css?v=19">
   <!-- Fuente (ya no hay @import dentro de los CSS) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap">
 </head>
@@ -58,16 +58,19 @@
 
           <div class="modo-selector optical-right">
             <span class="modo-label-texto">Test modo:</span>
-            <label class="radio-label">
-              <input type="radio" name="modo" value="estudio">
-              <span class="radio-custom"></span>
-              <span>estudio</span>
-            </label>
-            <label class="radio-label">
-              <input type="radio" name="modo" value="examen" checked>
-              <span class="radio-custom"></span>
-              <span>examen</span>
-            </label>
+            <div class="modo-opciones">
+              <span class="modo-opciones-indicador" aria-hidden="true"></span>
+              <label class="radio-label">
+                <input type="radio" name="modo" value="estudio">
+                <span class="radio-custom"></span>
+                <span>estudio</span>
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="modo" value="examen" checked>
+                <span class="radio-custom"></span>
+                <span>examen</span>
+              </label>
+            </div>
             <span class="ayuda-link" title="Modo estudio: corrige al instante. Modo examen: corrige al finalizar.">?</span>
           </div>
         </div>
@@ -139,7 +142,7 @@
               <span class="racha-num" id="rachaDiasTexto">0</span>
               <span class="racha-unidad" id="rachaUnidad">días</span>
             </div>
-            <p class="racha-mensaje" id="rachaMensaje">Haz un test hoy para iniciar tu racha.</p>
+            <p class="racha-mensaje" id="rachaMensaje">Completa un test o responde 10 preguntas de repaso inteligente para iniciar tu racha.</p>
             <span class="badge badge--acento badge--sm racha-badge-hoy optical-left" id="rachaBadge">Pendiente hoy</span>
           </section>
         </div>
@@ -326,6 +329,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script type="module" src="js/index.js?v=18"></script>
+  <script type="module" src="js/index.js?v=19"></script>
 </body>
 </html>

@@ -27,13 +27,14 @@ import {
   obtenerTarjetas,
   preguntasDeDatosTest,
   previsualizarIntervalosTarjeta,
+  registrarActividadRepasoInteligente,
   sincronizarDesdeNube,
   sincronizarFlagsSesion,
   sincronizarTestsSiToca,
   sumarDiasISO,
   esperarGuardadoProgreso,
   ultimaSincronizacionOk
-} from './storage.js?v=13';
+} from './storage.js?v=14';
 import { obtenerTemaDGT } from './categorias.js?v=2';
 
 /**
@@ -577,7 +578,7 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
     const imagenSrc = normalizarImagen(preg.imagen);
     const tieneImg = Boolean(imagenSrc);
     const article = document.createElement('article');
-    article.className = `pregunta-item ${tieneImg ? '' : 'sin-imagen'}`;
+    article.className = `pregunta-item ${tieneImg ? 'con-imagen' : 'sin-imagen'}`;
     article.id = `pregunta-${idx}`;
 
     const opcionesHTML = preg.opciones.map((textoOp, opIdx) => `
@@ -596,9 +597,9 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
     const banderaHTML = BANDERA_TEST_VISIBLE
       ? `<button type="button" class="btn-bandera btn-bandera-test${parche ? ' corregida' : ''}" data-pregunta-idx="${idx}" title="${parche ? 'Editar corrección guardada' : 'Reportar o corregir esta pregunta'}" aria-label="Reportar o corregir pregunta ${idx + 1}">${ICONO_BANDERA}</button>`
       : '';
-
     article.innerHTML = `
       ${banderaHTML}
+      ${imagenHTML}
       <div class="pregunta-cuerpo">
         <div class="pregunta-enunciado">
           <span class="p-num">${idx + 1}.</span> ${escaparHTML(preg.texto)}
@@ -607,13 +608,15 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
           ${opcionesHTML}
         </div>
       </div>
-      ${imagenHTML}
     `;
 
     if (MODO === 'estudio') {
       article.querySelectorAll('input[type="radio"]').forEach((radio) => {
         radio.addEventListener('change', (event) => {
           marcarCorreccionPregunta(idx, Number(event.target.value));
+          article.querySelectorAll('input[type="radio"]').forEach((opcion) => {
+            opcion.disabled = true;
+          });
         });
       });
     }
@@ -1602,6 +1605,13 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
       }
 
       if (sesion.respondidasBloque >= TAMANO_BLOQUE_REPASO) {
+        if (MODO === 'repaso') {
+          try {
+            await registrarActividadRepasoInteligente();
+          } catch (err) {
+            console.error('Error registrando la actividad de repaso inteligente:', err);
+          }
+        }
         mostrarResumenBloque();
         return;
       }

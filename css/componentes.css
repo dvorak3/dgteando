@@ -569,7 +569,7 @@
   transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
-.opcion:hover:not(:disabled) {
+.opcion:hover:not(:disabled):not(.opcion--correcta):not(.opcion--fallo) {
   border-color: var(--borde-fuerte);
 }
 
@@ -780,6 +780,19 @@
   grid-template-columns: minmax(0, 1fr);
 }
 
+.pregunta-item.con-imagen {
+  grid-template-columns: minmax(0, 1fr) 200px;
+  grid-template-areas: "cuerpo media";
+}
+
+.pregunta-item.con-imagen > .pregunta-cuerpo {
+  grid-area: cuerpo;
+}
+
+.pregunta-item.con-imagen > .pregunta-media {
+  grid-area: media;
+}
+
 .opcion--test {
   display: flex;
   align-items: flex-start;
@@ -791,14 +804,59 @@
   border-radius: var(--radius-xl);
 }
 
-.opcion--test:hover {
+.opcion--test:hover:not(.opcion--correcta):not(.opcion--fallo) {
   background-color: var(--bg-suave);
 }
 
 .opcion--test input[type="radio"] {
+  appearance: none;
+  width: 16px;
+  height: 16px;
   margin-top: 4px;
-  accent-color: var(--primario);
+  flex: 0 0 16px;
+  display: grid;
+  place-content: center;
+  border: 1.5px solid var(--borde-fuerte);
+  border-radius: var(--radius-circulo);
+  background-color: var(--bg-tarjeta);
   cursor: pointer;
+}
+
+.opcion--test input[type="radio"]::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-circulo);
+  background-color: var(--primario);
+  transform: scale(0);
+}
+
+.opcion--test input[type="radio"]:checked::before {
+  transform: scale(1);
+}
+
+.opcion--test input[type="radio"]:focus-visible {
+  outline: 2px solid var(--primario);
+  outline-offset: 2px;
+}
+
+.opcion--correcta input[type="radio"] {
+  border-color: var(--primario);
+  background-color: var(--acierto-fondo);
+}
+
+.opcion--fallo input[type="radio"] {
+  border-color: var(--fallo);
+  background-color: var(--fallo-fondo);
+}
+
+.opcion--fallo input[type="radio"]::before {
+  background-color: var(--fallo);
+}
+
+.opcion--test:has(input:checked):not(.opcion--correcta):not(.opcion--fallo) input[type="radio"] {
+  border-color: var(--primario);
+  background-color: var(--acierto-fondo);
 }
 
 .opcion-letra {

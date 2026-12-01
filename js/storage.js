@@ -60,6 +60,7 @@ const STORAGE_KEY = "progreso_tests";
 const USER_ROW_ID = "mi_progreso";
 const FECHA_EXAMEN_DEFECTO = "2026-12-10";
 const ANKI_MAX_TEST = 90; // se intenta cargar data/test_001.json ... data/test_090.json
+const DIAS_SIN_PRACTICA_PARA_PERDER_RACHA = 2;
 let sincronizacionFlagsEnCurso = null;
 
 const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -246,8 +247,20 @@ async function guardarConfigAnki(nuevaConfig) {
 }
 
 /**
- * Calcula la racha diaria actual a partir de los intentos guardados.
- * @returns {{dias: number, practicoHoy: boolean}} Longitud de la racha y actividad de hoy.
+ * Formatea una fecha local como clave DD/MM/AAAA para la actividad de estudio.
+ * @param {Date} dateObj Fecha local.
+ * @returns {string} Fecha normalizada.
+ */
+function formatearFechaActividad(dateObj) {
+  const d = String(dateObj.getDate()).padStart(2, "0");
+  const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+  const y = dateObj.getFullYear();
+  return `${d}/${m}/${y}`;
+}
+
+/**
+ * Calcula la racha de estudio a partir de los intentos y las sesiones de repaso inteligente.
+ * @returns {{dias: number, practicoHoy: boolean}} Días practicados en la racha vigente y actividad de hoy.
  */
 function calcularRachaEstudio() {
   const progreso = obtenerProgreso();
@@ -271,43 +284,64 @@ function calcularRachaEstudio() {
     }
   });
 
-  /**
-   * Formatea una fecha local como clave DD/MM/AAAA para comparar días de actividad.
-   * @param {Date} dateObj Fecha local.
-   * @returns {string} Fecha normalizada.
-   */
-  const formatearClaveFecha = (dateObj) => {
-    const d = String(dateObj.getDate()).padStart(2, "0");
-    const m = String(dateObj.getMonth() + 1).padStart(2, "0");
-    const y = dateObj.getFullYear();
-    return `${d}/${m}/${y}`;
-  };
+  const actividadRepaso = progreso._meta && Array.isArray(progreso._meta.diasRepasoInteligente)
+    ? progreso._meta.diasRepasoInteligente
+    : [];
+  actividadRepaso.forEach((fecha) => {
+    if (typeof fecha === "string" && /^\d{2}\/\d{2}\/\d{4}$/.test(fecha)) {
+      fechasUnicas.add(fecha);
+    }
+  });
 
   const hoy = new Date();
   hoy.setHours(0, 0, 0, 0);
 
   const ayer = new Date(hoy);
   ayer.setDate(ayer.getDate() - 1);
+  const anteayer = new Date(hoy);
+  anteayer.setDate(anteayer.getDate() - 2);
 
-  const hoyStr = formatearClaveFecha(hoy);
-  const ayerStr = formatearClaveFecha(ayer);
-
+  const hoyStr = formatearFechaActividad(hoy);
   const practicoHoy = fechasUnicas.has(hoyStr);
-  const practicoAyer = fechasUnicas.has(ayerStr);
+  const inicioRacha = [hoy, ayer, anteayer].find((fecha) => (
+    fechasUnicas.has(formatearFechaActividad(fecha))
+  ));
 
-  if (!practicoHoy && !practicoAyer) {
+  if (!inicioRacha) {
     return { dias: 0, practicoHoy: false };
   }
 
   let racha = 0;
-  const cursor = new Date(practicoHoy ? hoy : ayer);
+  let diasSinPracticar = 0;
+  const cursor = new Date(inicioRacha);
 
-  while (fechasUnicas.has(formatearClaveFecha(cursor))) {
-    racha++;
+  while (diasSinPracticar < DIAS_SIN_PRACTICA_PARA_PERDER_RACHA) {
+    if (fechasUnicas.has(formatearFechaActividad(cursor))) {
+      racha += 1;
+      diasSinPracticar = 0;
+    } else {
+      diasSinPracticar += 1;
+    }
     cursor.setDate(cursor.getDate() - 1);
   }
 
   return { dias: racha, practicoHoy };
+}
+
+/**
+ * Registra un día de práctica tras completar diez preguntas de repaso inteligente.
+ * @returns {Promise<boolean>} true si se sincronizó con Supabase.
+ */
+async function registrarActividadRepasoInteligente() {
+  const progreso = obtenerProgreso();
+  if (!progreso._meta || typeof progreso._meta !== "object") progreso._meta = {};
+
+  const fechas = Array.isArray(progreso._meta.diasRepasoInteligente)
+    ? progreso._meta.diasRepasoInteligente
+    : [];
+  const hoy = formatearFechaActividad(new Date());
+  if (!fechas.includes(hoy)) progreso._meta.diasRepasoInteligente = [...fechas, hoy];
+  return await guardarProgreso(progreso);
 }
 
 /* =====================================================================
@@ -1577,11 +1611,7 @@ async function guardarResultadoTest(claveTest, aciertos, fallos, total = 30, ind
   const progreso = obtenerProgreso();
   const anterior = progreso[claveTest] || { intentos: 0 };
 
-  const hoy = new Date();
-  const dia = String(hoy.getDate()).padStart(2, "0");
-  const mes = String(hoy.getMonth() + 1).padStart(2, "0");
-  const anio = hoy.getFullYear();
-  const fechaActual = `${dia}/${mes}/${anio}`;
+  const fechaActual = formatearFechaActividad(new Date());
 
   let historial = [];
 
@@ -1767,6 +1797,7 @@ export {
   obtenerColaRepasoHoy,
   obtenerColaPorTema,
   guardarResultadoTest,
+  registrarActividadRepasoInteligente,
   obtenerHistorialTest,
   exportarJSON,
   importarJSON,

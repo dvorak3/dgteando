@@ -127,7 +127,7 @@ a:hover {
 
 .pregunta-media {
   display: flex;
-  justify-content: flex-end;
+  justify-content: center;
 }
 
 .pregunta-media img {
@@ -354,8 +354,11 @@ html.modo-tema .test-column {
       padding: 18px 12px 40px;
     }
 
-  .pregunta-media {
-      justify-content: flex-start;
+  .pregunta-item.con-imagen {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas:
+        "media"
+        "cuerpo";
     }
 
 /* Repaso */

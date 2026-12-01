@@ -5,7 +5,7 @@
  * Importa explícitamente sus dependencias de storage.js.
  *
  * @typedef {Object} ResumenRachaEstudio
- * @property {number} dias Días consecutivos de actividad.
+ * @property {number} dias Días de práctica en la racha vigente.
  * @property {boolean} practicoHoy Indica si se ha practicado durante el día actual.
  * @typedef {Object} ResumenColaAnki
  * @property {number} cuotaDiaria Tarjetas pendientes para la sesión de hoy.
@@ -47,7 +47,7 @@ import {
   sincronizarDesdeNube,
   sincronizarNuevosTestsAlMazo,
   sincronizarTestsSiToca
-} from './storage.js?v=13';
+} from './storage.js?v=14';
 import { TEMAS_DGT } from './categorias.js?v=2';
 
 /** @type {number} Número total de tests mostrados en el panel. */
@@ -152,7 +152,7 @@ function renderRachaEstudio() {
   rachaContexto.title = descripcion;
 
   if (dias === 0) {
-    rachaMensaje.textContent = 'Completa un test hoy para encender tu racha diaria.';
+    rachaMensaje.textContent = 'Completa un test o responde 10 preguntas de repaso inteligente para iniciar tu racha.';
     rachaBadge.textContent = 'Sin racha activa';
     rachaBadge.classList.remove('completado');
   } else if (practicoHoy) {
@@ -160,7 +160,7 @@ function renderRachaEstudio() {
     rachaBadge.textContent = 'Objetivo de hoy cumplido';
     rachaBadge.classList.add('completado');
   } else {
-    rachaMensaje.textContent = 'Haz al menos un test hoy para no perder tu racha.';
+    rachaMensaje.textContent = 'Completa un test o responde 10 preguntas de repaso inteligente para avanzar; la racha solo se pierde tras dos días seguidos sin actividad.';
     rachaBadge.textContent = 'Pendiente hoy';
     rachaBadge.classList.remove('completado');
   }
