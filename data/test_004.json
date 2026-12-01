@@ -172,7 +172,7 @@
         "Continuar su trayectoria a través de la intersección sin detenerse.",
         "Detenerse solo si puede hacerlo de manera segura sin obstruir el tráfico."
       ],
-      "correcta": 2,
+      "correcta": 1,
       "imagen": "../img/test_004_p19.jpg"
     },
     {

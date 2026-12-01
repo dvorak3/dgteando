@@ -4,6 +4,9 @@ __pycache__/
 *.latest*
 CEREBRO_DGTEANDO.md
 *.old
+<<<<<<< HEAD
 diff*
 docs/
 node_modules/
+=======
+>>>>>>> 24b9ff9 (FIX: Test1-10 && TEST_030_50)

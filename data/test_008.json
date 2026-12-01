@@ -154,7 +154,7 @@
         "Solo si hay una señal que lo indique.",
         "Sí, al menos 20 km/h respecto al límite existente en la vía."
       ],
-      "correcta": 0,
+      "correcta": 2,
       "imagen": "../img/test_008_p16.jpg"
     },
     {

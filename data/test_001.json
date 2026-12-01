@@ -206,7 +206,7 @@
         "50 metros si no pretende adelantar.",
         "La que le permita detenerse sin colisionar con él."
       ],
-      "correcta": 0
+      "correcta": 2
     },
     {
       "texto": "Un repartidor que trabaja en bicicleta por una vía urbana, ¿debe utilizar casco?",
@@ -293,7 +293,7 @@
         "Un espacio no inferior a 1,50 metros.",
         "Una separación que considere segura en función de las circunstancias del momento."
       ],
-      "correcta": 1,
+      "correcta": 2,
       "imagen": "../img/test_001_p30.jpg"
     }
   ]

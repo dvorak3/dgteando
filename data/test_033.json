@@ -122,9 +122,9 @@
     {
       "texto": "¿Cuándo se considera que una vía está insuficientemente iluminada?",
       "opciones": [
-        "Cuando no puedo leer una placa de matrícula a 10 metros.",
+        "Cuando no pueda leer una placa de matrícula a 10 metros.",
         "Cuando no se distinga un vehículo oscuro a 100 metros.",
-        "Cuando no puede leer una placa de matrícula a 50 metros."
+        "Cuando no pueda leer una placa de matrícula a 50 metros."
       ],
       "correcta": 0,
       "imagen": "../img/test_033_p13.jpg"

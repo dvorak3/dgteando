@@ -28,8 +28,12 @@
         "Sí, cuando circulen por rampas ascendentes prolongadas.",
         "Sí, cuando las condiciones meteorológicas sean muy calurosas."
       ],
+<<<<<<< HEAD
       "correcta": 0,
       "corregida": true
+=======
+      "correcta": 0
+>>>>>>> 24b9ff9 (FIX: Test1-10 && TEST_030_50)
     },
     {
       "texto": "Un conductor que bebe con frecuencia, ¿es probable que con el tiempo acabe sufriendo un accidente?",
