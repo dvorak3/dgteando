@@ -62,6 +62,8 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { clasificarCategoriaDGT } from '../js/categorias.js';
+import { crearMensajeCommit } from './mensaje_commit.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -91,6 +93,7 @@ const DIRECTORIO_IMAGENES = path.resolve(
 const SUPABASE_URL = (process.env.SUPABASE_URL || '').replace(/\/+$/, '');
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const ARCHIVO_IDS = process.env.FLAGS_APPLIED_IDS_FILE || '';
+const ARCHIVO_MENSAJE_COMMIT = process.env.FLAGS_COMMIT_MESSAGE_FILE || '';
 
 if (!SUPABASE_URL || !SERVICE_KEY) {
   console.error('Faltan las variables de entorno SUPABASE_URL y/o SUPABASE_SERVICE_ROLE_KEY.');
@@ -382,6 +385,7 @@ async function aplicarPendientes() {
   }
 
   const idsAplicables = [];
+  const cambiosAplicados = [];
   let aplicadas = 0;
   let omitidas = 0;
 
@@ -458,6 +462,13 @@ async function aplicarPendientes() {
       cambios++;
       aplicadas++;
       idsAplicables.push(...ids);
+      cambiosAplicados.push({
+        testId,
+        preguntaIdx: ganadora.pregunta_idx,
+        enunciado: pregunta.texto,
+        esNueva: esNuevaNoAplicada,
+        tema: clasificarCategoriaDGT(pregunta.texto, pregunta.categoria, pregunta.opciones)
+      });
       console.log(`${esNueva ? 'Añadida' : 'Aplicada'} ${ganadora.pregunta_id}.`);
     }
 
@@ -470,6 +481,9 @@ async function aplicarPendientes() {
   }
 
   if (!DRY_RUN) {
+    if (ARCHIVO_MENSAJE_COMMIT && cambiosAplicados.length) {
+      await fs.writeFile(ARCHIVO_MENSAJE_COMMIT, crearMensajeCommit(cambiosAplicados), 'utf8');
+    }
     if (DIFERIR_MARCADO) {
       await fs.writeFile(ARCHIVO_IDS, JSON.stringify(idsAplicables), 'utf8');
     } else if (idsAplicables.length) {

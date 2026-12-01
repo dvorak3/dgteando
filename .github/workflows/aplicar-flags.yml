@@ -17,6 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     env:
       FLAGS_APPLIED_IDS_FILE: ${{ github.workspace }}/.flags-${{ github.run_id }}-${{ github.run_attempt }}.json
+      FLAGS_COMMIT_MESSAGE_FILE: ${{ github.workspace }}/.commit-message-${{ github.run_id }}-${{ github.run_attempt }}.txt
     steps:
       - name: Descargar repositorio
         uses: actions/checkout@v4
@@ -43,7 +44,7 @@ jobs:
             echo "No hay cambios en data/ ni img/."
             exit 0
           fi
-          git commit -m "Actualizar preguntas reportadas"
+          git commit -F "$FLAGS_COMMIT_MESSAGE_FILE"
           git push
 
       - name: Marcar en Supabase tras el push
