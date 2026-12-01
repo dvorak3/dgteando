@@ -241,6 +241,11 @@ body {
   transition: background-color 0.12s;
 }
 
+.fila-test > :nth-child(5) {
+  width: min(100%, 112px);
+  justify-self: center;
+}
+
 .fila-test:last-child {
   border-bottom: none;
 }
@@ -707,8 +712,13 @@ body {
 
   .tabla-header,
   .fila-test {
-      grid-template-columns: 82px 34px 1fr 1fr 1.1fr 26px;
+      grid-template-columns: 82px 34px 1fr 1fr 26px;
       font-size: var(--text-xs-plus);
+    }
+
+  .tabla-header > :nth-child(5),
+  .fila-test > :nth-child(5) {
+      display: none;
     }
 }
 
