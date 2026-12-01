@@ -123,6 +123,12 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
   const estadoGuardado = document.getElementById('estadoGuardado');
   let intervaloTemporizadorExamen = null;
 
+  function detenerTemporizadorExamen() {
+    if (intervaloTemporizadorExamen === null) return;
+    window.clearInterval(intervaloTemporizadorExamen);
+    intervaloTemporizadorExamen = null;
+  }
+
   if (cabeceraTest) {
     let estaSticky = false;
     const actualizarEstadoSticky = () => {
@@ -154,6 +160,7 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
     : Promise.resolve(null);
 
   window.addEventListener('beforeunload', () => {
+    detenerTemporizadorExamen();
     sincronizarFlagsSesion({ keepalive: true }).catch((err) => {
       console.error('Error enviando correcciones al cerrar la página:', err);
     });
@@ -166,9 +173,12 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
         return;
       }
       event.preventDefault();
+      detenerTemporizadorExamen();
       btnVolver.dataset.sincronizando = 'true';
       btnVolver.setAttribute('aria-disabled', 'true');
       try {
+        const guardadoPreguntaPendiente = promesaGuardadoPregunta;
+        if (guardadoPreguntaPendiente) await guardadoPreguntaPendiente;
         const [flags, progresoOk] = await Promise.all([
           sincronizarFlagsSesion(),
           esperarGuardadoProgreso()
@@ -304,6 +314,7 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
   let modalCorreccionAbierto = false;
   let ctxCorreccion = null;
   let guardandoCorreccion = false;
+  let promesaGuardadoPregunta = null;
 
   const mc = {
     overlay: document.getElementById('modalCorreccion'),
@@ -491,8 +502,9 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
     mc.guardar.disabled = true;
     mc.guardar.textContent = 'Guardando...';
     let resultado;
+    let guardadoPregunta = null;
     try {
-      resultado = await guardarFlagPregunta({
+      guardadoPregunta = Promise.resolve(guardarFlagPregunta({
         testId: ctx.testId,
         preguntaIdx: ctx.preguntaIdx,
         esNueva: ctx.esNueva === true,
@@ -506,12 +518,16 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
           ? ctx.pregunta._imagenStoragePath
           : '',
         imagenArchivo: archivoImagenCorreccion
-      });
+      }));
+      promesaGuardadoPregunta = guardadoPregunta;
+      resultado = await guardadoPregunta;
     } catch (err) {
       guardandoCorreccion = false;
       mc.guardar.disabled = false;
       mc.guardar.textContent = ctx.esNueva && !ctx.pregunta ? 'Añadir pregunta' : 'Guardar corrección';
       return mostrarErrorCorreccion(err && err.message ? err.message : 'No se pudo guardar la corrección.');
+    } finally {
+      if (promesaGuardadoPregunta === guardadoPregunta) promesaGuardadoPregunta = null;
     }
     guardandoCorreccion = false;
 
@@ -819,8 +835,7 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
       temporizadorExamen.classList.toggle('temporizador-examen--urgente', restantes <= UMBRAL_AVISO_TIEMPO_SEGUNDOS);
 
       if (restantes === 0) {
-        window.clearInterval(intervaloTemporizadorExamen);
-        intervaloTemporizadorExamen = null;
+        detenerTemporizadorExamen();
         void corregirTest({ porTiempo: true });
       }
     };
@@ -857,8 +872,7 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
     }
 
     corrigiendo = true;
-    window.clearInterval(intervaloTemporizadorExamen);
-    intervaloTemporizadorExamen = null;
+    detenerTemporizadorExamen();
     if (avisoRespuestasIncompletas) avisoRespuestasIncompletas.hidden = true;
     if (btnCorregir) btnCorregir.disabled = true;
 

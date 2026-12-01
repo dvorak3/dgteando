@@ -52,6 +52,8 @@ import { TEMAS_DGT } from './categorias.js?v=2';
 
 /** @type {number} Número total de tests mostrados en el panel. */
 const TOTAL_TESTS = 90;
+const MODO_TEST_STORAGE_KEY = 'modo_test_preferido';
+const MODOS_TEST_VALIDOS = new Set(['estudio', 'examen']);
 /** @type {Chart|null} Instancia activa de la gráfica de evolución de fallos. */
 let chartInstancia = null;
 
@@ -73,6 +75,20 @@ function obtenerModoSeleccionado() {
   const sel = document.querySelector('input[name="modo"]:checked');
   return sel ? sel.value : 'examen';
 }
+
+/** Restaura la última opción del selector guardada en este dispositivo. */
+function restaurarModoTest() {
+  try {
+    const modoGuardado = localStorage.getItem(MODO_TEST_STORAGE_KEY);
+    if (!MODOS_TEST_VALIDOS.has(modoGuardado)) return;
+    const radio = document.querySelector(`input[name="modo"][value="${modoGuardado}"]`);
+    if (radio) radio.checked = true;
+  } catch (error) {
+    console.error('No se pudo restaurar el modo de test guardado en este dispositivo:', error);
+  }
+}
+
+restaurarModoTest();
 
 /* ================= RENDER DE WIDGETS LATERALES ================= */
 /**
@@ -1068,7 +1084,15 @@ async function confirmarBorrado() {
 
 document.getElementById('btnExportarJSON').addEventListener('click', exportarJSON);
 document.querySelectorAll('input[name="modo"]').forEach((radio) => {
-  radio.addEventListener('change', actualizarEnlaces);
+  radio.addEventListener('change', () => {
+    if (!radio.checked) return;
+    try {
+      localStorage.setItem(MODO_TEST_STORAGE_KEY, radio.value);
+    } catch (error) {
+      console.error('No se pudo guardar el modo de test en este dispositivo:', error);
+    }
+    actualizarEnlaces();
+  });
 });
 document.getElementById('btnBorrarResultados').addEventListener('click', confirmarBorrado);
 
