@@ -170,6 +170,7 @@ body {
   padding-inline: 8px;
   background-color: transparent;
   box-shadow: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .modo-opciones .radio-label:has(input:checked) {
@@ -177,8 +178,12 @@ body {
   box-shadow: none;
 }
 
+.modo-opciones .radio-custom {
+  transition: border-color 100ms ease-in;
+}
+
 .modo-opciones .radio-label input:checked + .radio-custom {
-  transition: border-color 0s linear var(--duracion-desplazamiento-modo);
+  transition: border-color 100ms ease-in var(--duracion-desplazamiento-modo);
 }
 
 .modo-opciones .radio-custom::after {
@@ -187,11 +192,13 @@ body {
   height: 8px;
   border-radius: var(--radius-circulo);
   background-color: var(--acento);
-  transform: scale(0);
-  transition: transform 100ms ease-in-out;
+  opacity: 0;
+  transform: scale(0.65);
+  transition: transform 220ms ease-out, opacity 220ms ease-out;
 }
 
 .modo-opciones .radio-label input:checked + .radio-custom::after {
+  opacity: 1;
   transform: scale(1);
   transition-delay: var(--duracion-desplazamiento-modo);
 }
