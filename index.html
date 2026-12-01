@@ -6,83 +6,20 @@
   <title>dgt-eando · Tests de conducir</title>
   <script>
     document.documentElement.classList.add('home-skeleton-loading');
+    document.documentElement.setAttribute('aria-busy', 'true');
   </script>
   <!-- Hojas de estilo · orden obligatorio: 1º variables.css · 2º componentes.css · 3º CSS de la página -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="css/variables.css?v=12">
   <link rel="stylesheet" href="css/componentes.css?v=16">
-  <link rel="stylesheet" href="css/index.css?v=32">
+  <link rel="stylesheet" href="css/index.css?v=35">
   <!-- Fuente (ya no hay @import dentro de los CSS) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap">
 </head>
 <body>
 
   <div class="app-shell">
-    <div class="home-skeleton" aria-hidden="true">
-      <div class="home-skeleton-header">
-        <div class="home-skeleton-brand">
-          <span class="home-skeleton-shape home-skeleton-logo"></span>
-          <span class="home-skeleton-brand-lines">
-            <span class="home-skeleton-shape"></span>
-            <span class="home-skeleton-shape"></span>
-          </span>
-        </div>
-        <div class="home-skeleton-header-actions">
-          <span class="home-skeleton-shape"></span>
-          <span class="home-skeleton-shape"></span>
-        </div>
-      </div>
-      <div class="home-skeleton-grid">
-        <section class="home-skeleton-card home-skeleton-tests">
-          <div class="home-skeleton-test-heading">
-            <span class="home-skeleton-shape"></span>
-            <span class="home-skeleton-shape"></span>
-          </div>
-          <div class="home-skeleton-table">
-            <span class="home-skeleton-table-head"></span>
-            <div class="home-skeleton-table-body" id="homeSkeletonRows"></div>
-          </div>
-          <span class="home-skeleton-shape home-skeleton-delete"></span>
-        </section>
-        <aside class="home-skeleton-sidebar">
-          <div class="home-skeleton-summary">
-            <section class="home-skeleton-card">
-              <span class="home-skeleton-shape home-skeleton-widget-title"></span>
-              <span class="home-skeleton-shape home-skeleton-widget-value"></span>
-              <span class="home-skeleton-shape home-skeleton-widget-line"></span>
-            </section>
-            <section class="home-skeleton-card">
-              <span class="home-skeleton-shape home-skeleton-widget-title"></span>
-              <span class="home-skeleton-shape home-skeleton-widget-value"></span>
-              <span class="home-skeleton-shape home-skeleton-widget-line"></span>
-            </section>
-          </div>
-          <section class="home-skeleton-card home-skeleton-widget-large">
-            <span class="home-skeleton-shape home-skeleton-widget-title"></span>
-            <span class="home-skeleton-shape home-skeleton-widget-value"></span>
-            <span class="home-skeleton-shape home-skeleton-widget-line"></span>
-            <span class="home-skeleton-shape home-skeleton-widget-button"></span>
-          </section>
-          <section class="home-skeleton-card home-skeleton-widget-large home-skeleton-practice">
-            <span class="home-skeleton-shape home-skeleton-widget-title"></span>
-            <span class="home-skeleton-shape home-skeleton-widget-line"></span>
-            <span class="home-skeleton-shape home-skeleton-widget-button"></span>
-          </section>
-        </aside>
-      </div>
-    </div>
-    <script>
-      const skeletonRows = document.getElementById('homeSkeletonRows');
-      const skeletonRowsFragment = document.createDocumentFragment();
-      for (let test = 0; test < 90; test++) {
-        const row = document.createElement('div');
-        row.className = 'home-skeleton-row';
-        skeletonRowsFragment.append(row);
-      }
-      skeletonRows.append(skeletonRowsFragment);
-    </script>
-
     <!-- Cabecera Superior -->
     <header class="app-header">
       <div class="brand">
@@ -153,6 +90,29 @@
           </div>
 
           <div class="lista-filas" id="listaTests"></div>
+          <script>
+            const filasIniciales = document.getElementById('listaTests');
+            const filasInicialesFragment = document.createDocumentFragment();
+            for (let test = 1; test <= 90; test++) {
+              const numero = String(test).padStart(3, '0');
+              const fila = document.createElement('a');
+              fila.className = 'fila-test';
+              fila.dataset.num = numero;
+              fila.href = '#';
+              fila.tabIndex = -1;
+              fila.setAttribute('aria-hidden', 'true');
+              fila.innerHTML = `
+                <div class="celda-num"></div>
+                <div class="celda-estado"><span class="cuadro-estado estado-pendiente"></span></div>
+                <div class="celda-fallos"></div>
+                <div></div>
+                <div></div>
+                <div class="celda-flecha"><svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"></polyline></svg></div>
+              `;
+              filasInicialesFragment.append(fila);
+            }
+            filasIniciales.append(filasInicialesFragment);
+          </script>
         </div>
 
         <div class="barra-borrar">
@@ -396,6 +356,6 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <script type="module" src="js/index.js?v=26"></script>
+  <script type="module" src="js/index.js?v=28"></script>
 </body>
 </html>

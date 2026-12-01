@@ -445,6 +445,11 @@ function cambiarVistaTemas(mostrarTemas) {
   });
 }
 
+/**
+ * Navega a un test tras animar la salida del panel cuando es posible.
+ * @param {string} url URL de destino del test.
+ * @returns {void}
+ */
 function navegarATest(url) {
   if (navegacionTestEnCurso) return;
   const app = document.querySelector('.app-shell');
@@ -557,7 +562,7 @@ function renderTabla() {
   const progreso = obtenerProgreso();
   const modo = obtenerModoSeleccionado();
   const contenedor = document.getElementById('listaTests');
-  contenedor.innerHTML = '';
+  const filasExistentes = Array.from(contenedor.querySelectorAll('.fila-test'));
 
   for (let i = 1; i <= TOTAL_TESTS; i++) {
     const numStr = String(i).padStart(3, '0');
@@ -573,46 +578,66 @@ function renderTabla() {
       claseEstado = datos.fallos <= 3 ? 'estado-aprobado' : 'estado-suspenso';
     }
 
-    const enlace = document.createElement('a');
+    const enlace = filasExistentes[i - 1] || document.createElement('a');
     enlace.className = 'fila-test';
     enlace.dataset.num = numStr;
     enlace.href = `test.html?id=${numStr}&modo=${modo}`;
+    enlace.removeAttribute('aria-hidden');
+    enlace.removeAttribute('tabindex');
 
-    const celdaFallosHTML = realizado > 0
-      ? `<div class="celda-fallos clickable" title="Ver evolución de fallos">
-           <span class="fallos-valor">
-             ${fallos}
-             <svg class="icono-grafica" viewBox="0 0 24 24">
-               <polyline points="3 17 9 11 13 15 21 7"></polyline>
-               <polyline points="14 7 21 7 21 14"></polyline>
-             </svg>
-           </span>
-         </div>`
-      : `<div class="celda-fallos">-</div>`;
-
-    enlace.innerHTML = `
-      <div class="celda-num">${numStr}</div>
-      <div class="celda-estado"><span class="cuadro-estado ${claseEstado}"></span></div>
-      ${celdaFallosHTML}
-      <div>${formatearVeces(realizado)}</div>
-      <div>${ultimo}</div>
-      <div class="celda-flecha">
-        <svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"></polyline></svg>
-      </div>
-    `;
-
-    if (realizado > 0) {
-      const celdaFallos = enlace.querySelector('.celda-fallos');
-      celdaFallos.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        abrirGraficaTest(numStr);
-      });
+    if (enlace.children.length !== 6) {
+      enlace.innerHTML = `
+        <div class="celda-num"></div>
+        <div class="celda-estado"><span class="cuadro-estado"></span></div>
+        <div class="celda-fallos"></div>
+        <div></div>
+        <div></div>
+        <div class="celda-flecha">
+          <svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"></polyline></svg>
+        </div>
+      `;
     }
 
-    contenedor.appendChild(enlace);
+    const [celdaNum, celdaEstado, celdaFallos, celdaIntentos, celdaUltimo] = enlace.children;
+    celdaNum.textContent = numStr;
+    celdaEstado.querySelector('.cuadro-estado').className = `cuadro-estado ${claseEstado}`;
+    celdaIntentos.textContent = formatearVeces(realizado);
+    celdaUltimo.textContent = ultimo;
+    celdaFallos.className = `celda-fallos${realizado > 0 ? ' clickable' : ''}`;
+    celdaFallos.title = realizado > 0 ? 'Ver evolución de fallos' : '';
+    if (realizado > 0) {
+      celdaFallos.innerHTML = `
+        <span class="fallos-valor">
+          ${fallos}
+          <svg class="icono-grafica" viewBox="0 0 24 24">
+            <polyline points="3 17 9 11 13 15 21 7"></polyline>
+            <polyline points="14 7 21 7 21 14"></polyline>
+          </svg>
+        </span>
+      `;
+    } else {
+      celdaFallos.textContent = '-';
+    }
+
+    if (enlace.parentElement !== contenedor || contenedor.children[i - 1] !== enlace) {
+      contenedor.insertBefore(enlace, contenedor.children[i - 1] || null);
+    }
   }
+
+  filasExistentes.slice(TOTAL_TESTS).forEach((fila) => fila.remove());
 }
+
+document.getElementById('listaTests').addEventListener('click', (e) => {
+  const celdaFallos = e.target.closest('.celda-fallos.clickable');
+  if (!celdaFallos) return;
+
+  const fila = celdaFallos.closest('.fila-test');
+  if (!fila) return;
+
+  e.preventDefault();
+  e.stopPropagation();
+  abrirGraficaTest(fila.dataset.num);
+});
 
 /**
  * Actualiza los enlaces de cada test para que reflejen el modo seleccionado.
@@ -1116,13 +1141,11 @@ document.getElementById('inputJson').addEventListener('change', (e) => {
 renderDashboard();
 const raizPanel = document.documentElement;
 if (raizPanel.classList.contains('home-skeleton-loading')) {
+  raizPanel.removeAttribute('aria-busy');
+  raizPanel.classList.add('home-skeleton-atomic-update');
+  raizPanel.classList.remove('home-skeleton-loading');
   requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      raizPanel.classList.add('home-skeleton-revealing');
-      window.setTimeout(() => {
-        raizPanel.classList.remove('home-skeleton-loading', 'home-skeleton-revealing');
-      }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 240);
-    });
+    requestAnimationFrame(() => raizPanel.classList.remove('home-skeleton-atomic-update'));
   });
 }
 sincronizarDesdeNube()

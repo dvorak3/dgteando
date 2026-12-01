@@ -124,6 +124,10 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
   const estadoGuardado = document.getElementById('estadoGuardado');
   let intervaloTemporizadorExamen = null;
 
+  /**
+   * Detiene el temporizador del examen si está activo.
+   * @returns {void}
+   */
   function detenerTemporizadorExamen() {
     if (intervaloTemporizadorExamen === null) return;
     window.clearInterval(intervaloTemporizadorExamen);
@@ -221,10 +225,19 @@ import { obtenerTemaDGT } from './categorias.js?v=2';
     aviso.innerHTML = html + '<p style="margin:12px 0 0;"><a href="index.html">← Volver a la lista de tests</a></p>';
   }
 
+  /**
+   * Crea el HTML accesible del indicador de carga.
+   * @param {string} texto Texto que se mostrará mientras carga.
+   * @returns {string} Marcado del indicador de carga.
+   */
   function crearMarkupCarga(texto) {
     return `<div class="repaso-carga" role="status" aria-live="polite"><div class="repaso-spinner" aria-hidden="true"></div><p>${escaparHTML(texto)}</p></div>`;
   }
 
+  /**
+   * Muestra el formulario cuando el test está listo.
+   * @returns {void}
+   */
   function mostrarTestCargado() {
     form.hidden = false;
     if (testCargaInicial) testCargaInicial.hidden = true;

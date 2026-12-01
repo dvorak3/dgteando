@@ -1,6 +1,9 @@
 /**
- * Activa el layout inmersivo antes de cargar las hojas de estilo.
  * @module
+ */
+/**
+ * Activa el layout inmersivo antes de cargar las hojas de estilo.
+ * @returns {void}
  */
 (function activarLayoutInmersivo() {
   const modoInicial = new URLSearchParams(window.location.search).get('modo');

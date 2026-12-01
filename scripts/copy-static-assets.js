@@ -1,3 +1,7 @@
+/**
+ * @module
+ * Copia JSON e imágenes a la salida de producción de Vite conservando sus rutas públicas.
+ */
 import { cp, copyFile, mkdir, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
