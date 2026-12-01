@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="css/variables.css?v=12">
   <link rel="stylesheet" href="css/componentes.css?v=16">
-  <link rel="stylesheet" href="css/index.css?v=31">
+  <link rel="stylesheet" href="css/index.css?v=32">
   <!-- Fuente (ya no hay @import dentro de los CSS) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap">
 </head>
@@ -78,11 +78,6 @@
       for (let test = 0; test < 90; test++) {
         const row = document.createElement('div');
         row.className = 'home-skeleton-row';
-        for (let cell = 0; cell < 6; cell++) {
-          const placeholder = document.createElement('span');
-          placeholder.className = 'home-skeleton-cell';
-          row.append(placeholder);
-        }
         skeletonRowsFragment.append(row);
       }
       skeletonRows.append(skeletonRowsFragment);

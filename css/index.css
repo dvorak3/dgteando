@@ -158,35 +158,19 @@ body {
 }
 
 .home-skeleton-row {
-  display: grid;
-  grid-template-columns: 140px 42px 1fr 1fr 1.2fr 36px;
-  align-items: center;
   height: 38px;
-  padding: 0 6px;
-  text-align: center;
   border-bottom: 1px solid var(--borde);
   background-color: var(--bg-tarjeta);
-}
-
-.home-skeleton-cell {
-  display: block;
-  justify-self: center;
-  width: 62%;
-  height: 8px;
-  border-radius: var(--radius-full);
-  background-color: var(--bg-suave);
-}
-
-.home-skeleton-cell:first-child {
-  width: 48%;
-}
-
-.home-skeleton-cell:nth-child(2) {
-  width: 10px;
-}
-
-.home-skeleton-cell:last-child {
-  width: 12px;
+  background-image:
+    linear-gradient(var(--borde), var(--borde)),
+    linear-gradient(var(--borde), var(--borde)),
+    linear-gradient(var(--borde), var(--borde)),
+    linear-gradient(var(--borde), var(--borde)),
+    linear-gradient(var(--borde), var(--borde)),
+    linear-gradient(var(--borde), var(--borde));
+  background-repeat: no-repeat;
+  background-size: 46px 8px, 10px 8px, 38px 8px, 48px 8px, 52px 8px, 12px 8px;
+  background-position: 7% 50%, 24.5% 50%, 36% 50%, 55% 50%, 78% 50%, 97% 50%;
 }
 
 .home-skeleton-row:nth-child(even) {
@@ -1012,11 +996,14 @@ html.home-skeleton-revealing .vistas-dashboard {
   }
 
   .home-skeleton-row {
-    grid-template-columns: 82px 34px 1fr 1fr 26px;
-  }
-
-  .home-skeleton-cell:nth-child(5) {
-    display: none;
+    background-image:
+      linear-gradient(var(--borde), var(--borde)),
+      linear-gradient(var(--borde), var(--borde)),
+      linear-gradient(var(--borde), var(--borde)),
+      linear-gradient(var(--borde), var(--borde)),
+      linear-gradient(var(--borde), var(--borde));
+    background-size: 38px 8px, 10px 8px, 32px 8px, 36px 8px, 12px 8px;
+    background-position: 12.5% 50%, 30% 50%, 49% 50%, 75% 50%, 92% 50%;
   }
 
   body {
