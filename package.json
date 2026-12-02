@@ -10,6 +10,7 @@
     "capas": "node tools/comprobar-capas.js",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
+    "verificar": "npm test && npm run build && npm run capas",
     "docs": "npm run docs:api && npm run docs:functions",
     "docs:api": "typedoc --options typedoc.json",
     "docs:functions": "node tools/generate-call-graph.js --reference",
