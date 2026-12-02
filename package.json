@@ -32,6 +32,7 @@
   "homepage": "https://github.com/dvorak3/dgteando#readme",
   "devDependencies": {
     "@playwright/test": "1.56.1",
+    "@types/node": "^18.19.130",
     "madge": "^8.0.0",
     "typedoc": "^0.28.20",
     "typescript": "^5.9.3",
