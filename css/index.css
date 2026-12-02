@@ -461,6 +461,11 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
   padding: 14px;
 }
 
+.resumen-examenes .widget-card-racha {
+  align-self: start;
+  min-height: 199px;
+}
+
 .resumen-examenes .widget-top {
   justify-content: flex-start;
   margin-bottom: 10px;
@@ -614,6 +619,7 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
   border-top: 1px solid var(--borde);
   gap: 8px;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .examen-editor-inline.abierto {
