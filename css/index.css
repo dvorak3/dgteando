@@ -796,6 +796,19 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
   height: 270px;
 }
 
+.chart-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  background-color: var(--bg-tarjeta);
+}
+
+.chart-loading[hidden] {
+  display: none;
+}
+
 .chart-error {
   color: var(--fallo);
   text-align: center;

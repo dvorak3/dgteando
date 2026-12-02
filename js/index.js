@@ -57,6 +57,8 @@ const MODO_TEST_STORAGE_KEY = 'modo_test_preferido';
 const MODOS_TEST_VALIDOS = new Set(['estudio', 'examen']);
 /** @type {import('chart.js').Chart|null} Instancia activa de la gráfica de evolución de fallos. */
 let chartInstancia = null;
+/** @type {Promise<typeof import('chart.js/auto').default>|null} */
+let chartLibraryPromise = null;
 
 /**
  * Formatea el número de veces que se ha realizado un test.
@@ -688,18 +690,30 @@ async function abrirGraficaTest(numStr) {
   const modal = document.getElementById('modalGrafica');
   modal.classList.add('activo');
   const chartError = document.getElementById('chartError');
-  chartError.hidden = false;
-  chartError.textContent = 'Cargando gráfica…';
+  const chartLoading = document.getElementById('chartLoading');
+  const chartWrapper = document.getElementById('chartWrapper');
+  chartError.hidden = true;
 
   let Chart;
+  if (!chartLibraryPromise) {
+    chartLoading.hidden = false;
+    chartWrapper.setAttribute('aria-busy', 'true');
+    chartLibraryPromise = import('chart.js/auto').then((module) => module.default);
+  }
+
   try {
-    ({ default: Chart } = await import('chart.js/auto'));
+    Chart = await chartLibraryPromise;
   } catch (error) {
+    chartLibraryPromise = null;
+    chartLoading.hidden = true;
+    chartWrapper.removeAttribute('aria-busy');
+    chartError.hidden = false;
     chartError.textContent = 'No se pudo cargar la gráfica. Comprueba tu conexión e inténtalo de nuevo.';
     console.error('No se pudo cargar Chart.js:', error);
     return;
   }
-  chartError.hidden = true;
+  chartLoading.hidden = true;
+  chartWrapper.removeAttribute('aria-busy');
 
   const etiquetas = historial.map((item, idx) => {
     const numIntento = item.intento || (idx + 1);
