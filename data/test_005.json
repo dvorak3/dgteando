@@ -276,6 +276,17 @@
         "siempre que se adelante a un vehículo articulado."
       ],
       "correcta": 1
+    },
+    {
+      "id": "005_30",
+      "texto": "En motocicletas y ciclomotores, ¿qué calzado deberán utilizar conductores y pasajeros?",
+      "opciones": [
+        "Calzado cerrado que cubra completamente el pie.",
+        "Cualquier calzado, siempre que no sea de tacón.",
+        "Solo botas altas de motociclista."
+      ],
+      "correcta": 0,
+      "corregida": true
     }
   ]
 }
