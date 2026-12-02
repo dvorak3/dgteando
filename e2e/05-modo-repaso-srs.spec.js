@@ -50,17 +50,46 @@ test('califica con teclas 1-4, actualiza SRS y llega al final con categorías d�
   await expect(page.locator('.repaso-debiles')).toContainText('Velocidad');
 });
 
-test('expone una acción para deshacer la calificación', async ({ page, app }) => {
+test('deshace la respuesta si una corrección elimina la opción seleccionada', async ({ page, app }) => {
   await app.seedProgress({
     _meta: { ankiInicializado: true, fechaExamen: localDate(30) },
     _tarjetas: {
-      '001_01': { testId: 1, preguntaIdx: 0, madurez: 'nueva', fallos: 0, aciertosSeguidos: 0, intervaloDias: 0, proximaRevision: localDate(), categoria: 'Velocidad' }
+      '001_01': { testId: 1, preguntaIdx: 0, madurez: 'aprendiendo', fallos: 1, aciertosSeguidos: 0, intervaloDias: 4, proximaRevision: localDate(), revisiones: 3, categoria: 'Velocidad' }
     }
   }, { anki_sync_tests: '1' });
   await page.goto('test.html?modo=repaso');
   await expect(page.locator('#repasoStage')).toBeVisible();
-  await page.locator('.opcion--tarjeta').first().click();
-  await page.keyboard.press('1');
+
+  const pregunta = await page.evaluate(async () => {
+    const response = await fetch('data/test_001.json');
+    const data = await response.json();
+    return data.preguntas[0];
+  });
+  const programadaAntes = await page.evaluate(() => {
+    const tarjeta = JSON.parse(localStorage.getItem('progreso_tests'))._tarjetas['001_01'];
+    return {
+      intervaloDias: tarjeta.intervaloDias,
+      proximaRevision: tarjeta.proximaRevision,
+      revisiones: tarjeta.revisiones
+    };
+  });
+  await page.locator('.opcion--tarjeta').filter({ hasText: pregunta.opciones[2] }).click();
   await expect(page.locator('.repaso-btn-confianza')).toHaveCount(4);
-  await expect(page.getByRole('button', { name: /deshacer/i })).toBeVisible();
+  await page.getByRole('button', { name: 'Corregir esta pregunta' }).click();
+  await expect(page.locator('#modalCorreccion')).toHaveClass(/activo/);
+  await page.locator('#corrOpcion2').fill('');
+  await page.locator('#corrGuardar').click();
+
+  await expect(page.locator('#modalCorreccion')).not.toHaveClass(/activo/);
+  await expect(page.locator('.repaso-btn-confianza')).toHaveCount(0);
+  await expect(page.locator('.opcion--tarjeta').first()).toBeEnabled();
+  const programadaDespues = await page.evaluate(() => {
+    const tarjeta = JSON.parse(localStorage.getItem('progreso_tests'))._tarjetas['001_01'];
+    return {
+      intervaloDias: tarjeta.intervaloDias,
+      proximaRevision: tarjeta.proximaRevision,
+      revisiones: tarjeta.revisiones
+    };
+  });
+  expect(programadaDespues).toEqual(programadaAntes);
 });
