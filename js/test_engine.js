@@ -36,6 +36,7 @@ import {
   ultimaSincronizacionOk
 } from './storage.js';
 import { obtenerTemaDGT } from './categorias.js';
+import { el, escaparHTML, prefiereMovimientoReducido } from './ui/comun/dom.js';
 
 /**
  * Pregunta normalizada que consume el motor, tanto desde los JSON como desde los parches locales.
@@ -90,17 +91,6 @@ import { obtenerTemaDGT } from './categorias.js';
   let BANDERA_TEST_VISIBLE = false;
   /** @type {?number} Identificador del test abierto, también expuesto para la interfaz. */
   window.TEST_ID = null;
-
-  /**
-   * Escapa caracteres HTML para interpolar texto de preguntas de forma segura.
-   * @param {*} valor Valor que se convertirá en texto.
-   * @returns {string} Texto con caracteres HTML escapados.
-   */
-  function escaparHTML(valor) {
-    return String(valor).replace(/[&<>"]/g, (caracter) => ({
-      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'
-    }[caracter]));
-  }
 
   const lblModo = document.getElementById('lblModo');
   if (lblModo) {
@@ -1086,24 +1076,6 @@ import { obtenerTemaDGT } from './categorias.js';
     let primeraVezActual = false;
     let pausaCorreccion = null;
 
-    /**
-     * Busca un elemento por su ID dentro del documento.
-     * @param {string} id ID del elemento.
-     * @returns {?HTMLElement} Elemento encontrado o null.
-     */
-    const el = (id) => document.getElementById(id);
-    /**
-     * Escapa texto antes de interpolarlo en una plantilla HTML.
-     * @param {*} s Valor que se convertirá en texto.
-     * @returns {string} Texto con caracteres HTML escapados.
-     */
-    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-    /**
-     * Comprueba la preferencia del usuario para reducir el movimiento.
-     * @returns {boolean} true si el sistema solicita reducir animaciones.
-     */
-    const reducirMovimiento = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     // Fisher–Yates (modifica y devuelve el array)
     /**
      * Baraja un array in situ mediante Fisher–Yates.
@@ -1421,7 +1393,7 @@ import { obtenerTemaDGT } from './categorias.js';
       const opcionesHTML = ordenVisual.map((idxOriginal, i) => `
         <button type="button" class="opcion opcion--tarjeta" data-op="${i}">
           <span class="repaso-tecla" aria-hidden="true">${i + 1}</span>
-          <span class="repaso-opcion-texto"><span class="opcion-letra">${letras[i]})</span> ${esc(pregActual.opciones[idxOriginal])}</span>
+          <span class="repaso-opcion-texto"><span class="opcion-letra">${letras[i]})</span> ${escaparHTML(pregActual.opciones[idxOriginal])}</span>
           <span class="repaso-opcion-icono" aria-hidden="true"></span>
         </button>
       `).join('');
@@ -1430,17 +1402,17 @@ import { obtenerTemaDGT } from './categorias.js';
         <article class="repaso-tarjeta ${imagenSrc ? 'con-imagen' : ''}" id="repasoTarjeta">
           <div class="repaso-contexto">
             <span class="repaso-contexto-izq">
-              <span>Test ${esc(refTest)} · Pregunta ${esc(refPregunta)}</span>
-              ${categoria ? `<span class="badge badge--neutro badge--sm">${esc(categoria)}</span>` : ''}
+              <span>Test ${escaparHTML(refTest)} · Pregunta ${escaparHTML(refPregunta)}</span>
+              ${categoria ? `<span class="badge badge--neutro badge--sm">${escaparHTML(categoria)}</span>` : ''}
             </span>
             <span class="repaso-contexto-der">
               ${repeticion}
-              <span class="badge badge--mayus madurez-${esc(tarjeta.madurez)} optical-right">${ETIQUETA_MADUREZ[tarjeta.madurez] || esc(tarjeta.madurez)}</span>
+              <span class="badge badge--mayus madurez-${escaparHTML(tarjeta.madurez)} optical-right">${ETIQUETA_MADUREZ[tarjeta.madurez] || escaparHTML(tarjeta.madurez)}</span>
             </span>
           </div>
           <div class="repaso-cuerpo">
-            <h2 class="repaso-enunciado">${esc(pregActual.texto)}</h2>
-            ${imagenSrc ? `<div class="repaso-media"><img src="${esc(imagenSrc)}" alt="Imagen de la pregunta"></div>` : ''}
+            <h2 class="repaso-enunciado">${escaparHTML(pregActual.texto)}</h2>
+            ${imagenSrc ? `<div class="repaso-media"><img src="${escaparHTML(imagenSrc)}" alt="Imagen de la pregunta"></div>` : ''}
             <div class="repaso-opciones" role="group" aria-label="Respuestas">${opcionesHTML}</div>
           </div>
         </article>
@@ -1560,7 +1532,7 @@ import { obtenerTemaDGT } from './categorias.js';
         <button type="button" class="repaso-btn-confianza btn-${n.nivel} ${sug.nivel === n.nivel ? 'sugerido' : ''}" data-nivel="${n.nivel}">
           <span class="repaso-btn-linea"><span class="repaso-tecla">${n.tecla}</span> ${n.etiqueta}</span>
           <span class="repaso-btn-dias">${etiquetaIntervalo(n.nivel, dias)}</span>
-          ${fecha ? `<span class="repaso-btn-fecha">${esc(fecha)}</span>` : ''}
+          ${fecha ? `<span class="repaso-btn-fecha">${escaparHTML(fecha)}</span>` : ''}
         </button>`;
       };
 
@@ -1570,8 +1542,8 @@ import { obtenerTemaDGT } from './categorias.js';
           <span class="badge ${acierto ? 'badge--acierto' : 'badge--fallo'} optical-right">${acierto ? '¡Correcto!' : 'Incorrecta'}</span>
         </div>
         <p class="repaso-sugerencia nivel-${sug.nivel}">
-          <span class="repaso-sugerencia-tag optical-left">Sugerida: ${esc(ETIQUETA_NIVEL[sug.nivel])}</span>
-          <span class="repaso-sugerencia-texto">${esc(sug.texto)}</span>
+          <span class="repaso-sugerencia-tag optical-left">Sugerida: ${escaparHTML(ETIQUETA_NIVEL[sug.nivel])}</span>
+          <span class="repaso-sugerencia-texto">${escaparHTML(sug.texto)}</span>
         </p>
         <div class="repaso-confianza-botones">
           ${NIVELES.filter((n) => n.nivel !== 'again').map(botonHTML).join('')}
@@ -1590,7 +1562,7 @@ import { obtenerTemaDGT } from './categorias.js';
       // En pantallas pequeñas asegura que el panel de confianza quede a la vista
       if (primera) {
         requestAnimationFrame(() => {
-          panel.scrollIntoView({ behavior: reducirMovimiento() ? 'auto' : 'smooth', block: 'nearest' });
+          panel.scrollIntoView({ behavior: prefiereMovimientoReducido() ? 'auto' : 'smooth', block: 'nearest' });
         });
       }
     }
@@ -1732,7 +1704,7 @@ import { obtenerTemaDGT } from './categorias.js';
       // La barra crece mientras la tarjeta actual sale de escena
       actualizarProgreso();
       const stage = el('repasoStage');
-      if (stage && !reducirMovimiento()) {
+      if (stage && !prefiereMovimientoReducido()) {
         stage.classList.add('saliendo');
         await new Promise((r) => setTimeout(r, MS_SALIDA));
       }
@@ -1863,7 +1835,7 @@ import { obtenerTemaDGT } from './categorias.js';
               const pct = Math.round(c.tasaFallo * 100);
               return `
               <li class="repaso-debil-item">
-                <span class="repaso-debil-nombre">${esc(c.categoria)}</span>
+                <span class="repaso-debil-nombre">${escaparHTML(c.categoria)}</span>
                 <span class="repaso-debil-barra" aria-hidden="true"><span style="width:${pct}%"></span></span>
                 <span class="repaso-debil-pct">${pct} % de fallos</span>
               </li>`;
@@ -1901,13 +1873,13 @@ import { obtenerTemaDGT } from './categorias.js';
         <div class="repaso-final">
           <div class="repaso-final-icono" aria-hidden="true">✓</div>
           <h2>${MODO === 'tema'
-            ? repasadas ? `¡Tema ${esc(tema.titulo)} completado!` : `No hay preguntas disponibles en ${esc(tema.titulo)}`
+            ? repasadas ? `¡Tema ${escaparHTML(tema.titulo)} completado!` : `No hay preguntas disponibles en ${escaparHTML(tema.titulo)}`
             : MODO === 'falladas'
             ? repasadas ? '¡Repaso de falladas completado!' : 'No tienes preguntas falladas'
             : repasadas ? '¡Repaso de hoy completado!' : '¡Estás al día!'}</h2>
           <p class="repaso-final-sub">${repasadas
             ? `Has repasado ${repasadas} ${repasadas === 1 ? 'tarjeta' : 'tarjetas'} (${c.again} ${c.again === 1 ? 'repetición' : 'repeticiones'} por «Again»).`
-            : MODO === 'tema' ? `No hay preguntas clasificadas en el tema ${esc(tema.titulo)}.`
+            : MODO === 'tema' ? `No hay preguntas clasificadas en el tema ${escaparHTML(tema.titulo)}.`
               : MODO === 'falladas' ? 'No hay preguntas con fallos anteriores en tu mazo.' : 'No tienes tarjetas pendientes para hoy.'}</p>
           ${rachaMax > 0 ? `<div class="badge badge--aviso badge--lg repaso-racha-final">🔥 Mejor racha: ${rachaMax}</div>` : ''}
           <div class="repaso-resumen">

@@ -2,15 +2,9 @@
  * @module
  * @remarks Controla las transiciones de entrada y salida respetando las preferencias de movimiento reducido.
  */
-const CLASE_ENTRADA_PENDIENTE = 'transicion-entrada-pendiente';
+import { prefiereMovimientoReducido } from './ui/comun/dom.js';
 
-/**
- * Comprueba si el usuario ha solicitado reducir las animaciones.
- * @returns {boolean} true si el sistema solicita reducir el movimiento.
- */
-function respetaMovimientoReducido() {
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
+const CLASE_ENTRADA_PENDIENTE = 'transicion-entrada-pendiente';
 
 /**
  * Convierte una duración CSS a milisegundos.
@@ -43,7 +37,7 @@ export function iniciarTransicionEntrada(elemento) {
   elemento.classList.add('transicion-vista');
   elemento.classList.remove('es-saliendo', 'es-visible');
 
-  if (respetaMovimientoReducido()) {
+  if (prefiereMovimientoReducido()) {
     elemento.classList.add('es-visible');
     return;
   }
@@ -75,7 +69,7 @@ export function iniciarTransicionEntradaPendiente(elemento) {
 export function transicionarSalida(elemento, alCompletar) {
   elemento.classList.add('transicion-vista');
 
-  if (respetaMovimientoReducido()) {
+  if (prefiereMovimientoReducido()) {
     const frame = requestAnimationFrame(alCompletar);
     return () => cancelAnimationFrame(frame);
   }

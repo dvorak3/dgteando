@@ -50,6 +50,7 @@ import {
 } from './storage.js';
 import { TEMAS_DGT } from './categorias.js';
 import { iniciarTransicionEntrada, transicionarSalida } from './transiciones.js';
+import { escaparHTML } from './ui/comun/dom.js';
 
 /** @type {number} Número total de tests mostrados en el panel. */
 const TOTAL_TESTS = 90;
@@ -270,17 +271,6 @@ const ICONOS_TEMA = Object.freeze({
   'mecanica-mantenimiento': '<path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 12l-2-2 2.7-3.7Z"/>',
   'otras-normas': '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
 });
-
-/**
- * Escapa texto del catálogo antes de interpolarlo en el HTML de la vista.
- * @param {*} valor Valor del catálogo.
- * @returns {string} Texto seguro para HTML.
- */
-function escaparHTML(valor) {
-  return String(valor).replace(/[&<>"']/g, (caracter) => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[caracter]));
-}
 
 /**
  * Renderiza las tarjetas temáticas y actualiza sus contadores después de migrar el mazo.
