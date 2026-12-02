@@ -1,0 +1,92 @@
+/**
+ * @module
+ * @remarks Cálculos puros del historial de resultados de tests.
+ */
+
+import { calcularProgresoRegistrarFallosEnMazo } from "./mazo.js";
+
+/**
+ * @typedef {Object<string, *>} ProgresoUsuario
+ */
+
+function fechaActividadDesdeISO(hoy) {
+  const [anio, mes, dia] = hoy.split("-");
+  return `${dia}/${mes}/${anio}`;
+}
+
+/**
+ * Calcula el progreso resultante de guardar un intento de test, sin mutar la entrada.
+ * @param {ProgresoUsuario} progreso Estado completo previo.
+ * @param {string} claveTest Clave del test.
+ * @param {number} aciertos Cantidad de respuestas correctas.
+ * @param {number} fallos Cantidad de respuestas incorrectas.
+ * @param {number} total Preguntas totales.
+ * @param {number[]|null} indicesFallados Índices de preguntas incorrectas.
+ * @param {Object[]|null} preguntas Preguntas para registrar categoría en el mazo.
+ * @param {string} hoy Fecha de referencia AAAA-MM-DD.
+ * @param {number} diasRestantes Días que faltan para el examen.
+ * @param {Object<string, string>} categoriasPorIndice Categorías calculadas fuera del motor.
+ * @param {string} [fechaActividad] Fecha que se guarda en el historial.
+ * @returns {ProgresoUsuario} Copia actualizada del progreso.
+ */
+function calcularProgresoGuardarResultadoTest(
+  progreso,
+  claveTest,
+  aciertos,
+  fallos,
+  total,
+  indicesFallados,
+  preguntas,
+  hoy,
+  diasRestantes,
+  categoriasPorIndice,
+  fechaActividad = fechaActividadDesdeISO(hoy)
+) {
+  const anterior = progreso[claveTest] || { intentos: 0 };
+  let historial = [];
+
+  if (Array.isArray(anterior.historial)) {
+    historial = [...anterior.historial];
+  } else if ((anterior.intentos || 0) > 0) {
+    historial = [
+      {
+        fecha: anterior.ultimo || "Anterior",
+        fallos: Number(anterior.fallos ?? 0)
+      }
+    ];
+  }
+
+  historial.push({
+    fecha: fechaActividad,
+    fallos: Number(fallos)
+  });
+
+  let nuevoProgreso = {
+    ...progreso,
+    [claveTest]: {
+      intentos: (anterior.intentos || 0) + 1,
+      aciertos,
+      fallos,
+      total,
+      ultimo: fechaActividad,
+      historial
+    }
+  };
+
+  const testId = parseInt(String(claveTest).replace(/\D/g, ""), 10);
+  if (Number.isFinite(testId)) {
+    nuevoProgreso = calcularProgresoRegistrarFallosEnMazo(
+      nuevoProgreso,
+      testId,
+      indicesFallados,
+      preguntas,
+      hoy,
+      diasRestantes,
+      categoriasPorIndice
+    );
+  }
+
+  return nuevoProgreso;
+}
+
+export { calcularProgresoGuardarResultadoTest };

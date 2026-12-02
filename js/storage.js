@@ -41,6 +41,13 @@
  * @property {number} intervaloDias Intervalo actual en días.
  * @property {string} proximaRevision Fecha ISO de próxima revisión.
  * @property {string} [categoria] Categoría DGT.
+ * @property {string} [introducida] Fecha ISO de primera revisión.
+ * @property {string} [ultimaRevision] Fecha ISO de última revisión.
+ * @property {number} [revisiones] Número de revisiones.
+ * @property {number} [ultimoTiempoSeg] Último tiempo de respuesta.
+ * @property {number} [tiempoMedioSeg] Tiempo medio de respuesta.
+ * @property {number} [nTiempos] Número de tiempos medidos.
+ * @property {number} [mejorTiempoSeg] Mejor tiempo de respuesta acertada.
  */
 
 /**
@@ -64,8 +71,11 @@ import {
   intervaloPorConfianza,
   calcularNuevoEstadoTarjeta,
   normalizarTiempoSeg,
-  revisionesDeTarjeta
+  revisionesDeTarjeta,
+  calcularProgresoCalificarTarjetaAnki
 } from './motor/srs.js';
+import { calcularProgresoRegistrarFallosEnMazo } from "./motor/mazo.js";
+import { calcularProgresoGuardarResultadoTest } from "./motor/resultados.js";
 import { createClient } from '@supabase/supabase-js';
 
 const SUPABASE_URL = "https://ypjqxvkqsuyouoriddsk.supabase.co";
@@ -954,39 +964,17 @@ function previsualizarIntervalosTarjeta(clave) {
  */
 function calificarTarjetaAnki(clave, nivelConfianza, tiempoSegundos, acierto) {
   const progreso = obtenerProgreso();
-  const tarjeta = progreso._tarjetas && progreso._tarjetas[clave];
-  if (!tarjeta) throw new Error(`La tarjeta ${clave} no existe en el mazo`);
-
-  const nueva = calcularNuevoEstadoTarjeta(tarjeta, nivelConfianza, calcularDiasHastaExamen(), hoyISO());
-
-  // Contador total de revisiones de la tarjeta
-  const revisionesPrevias = Number(tarjeta.revisiones) || 0;
-  nueva.revisiones = revisionesPrevias + 1;
-
-  const t = normalizarTiempoSeg(tiempoSegundos);
-  if (t !== null) {
-    const mediaPrevia = Number(tarjeta.tiempoMedioSeg);
-    // Nº de revisiones con tiempo medido (coincide con "revisiones" mientras todas se hayan cronometrado)
-    const nPrevias = Number(tarjeta.nTiempos) || (mediaPrevia > 0 ? revisionesPrevias : 0);
-
-    nueva.ultimoTiempoSeg = t;
-    // (tiempoMedioSeg * revisionesPrevias + tiempoActual) / (revisionesPrevias + 1)
-    nueva.tiempoMedioSeg = nPrevias > 0 && mediaPrevia > 0
-      ? Math.round(((mediaPrevia * nPrevias + t) / (nPrevias + 1)) * 100) / 100
-      : t;
-    nueva.nTiempos = nPrevias + 1;
-
-    // Récord: menor tiempo con respuesta acertada
-    const fueAcierto = acierto === undefined ? nivelConfianza !== "again" : acierto === true;
-    if (fueAcierto) {
-      const mejorPrevio = Number(tarjeta.mejorTiempoSeg);
-      nueva.mejorTiempoSeg = mejorPrevio > 0 ? Math.min(mejorPrevio, t) : t;
-    }
-  }
-
-  progreso._tarjetas[clave] = nueva;
-  guardarProgreso(progreso);
-  return nueva;
+  const nuevoProgreso = calcularProgresoCalificarTarjetaAnki(
+    progreso,
+    clave,
+    nivelConfianza,
+    tiempoSegundos,
+    acierto,
+    calcularDiasHastaExamen(),
+    hoyISO()
+  );
+  guardarProgreso(nuevoProgreso);
+  return nuevoProgreso._tarjetas[clave];
 }
 
 // Registra (en el objeto progreso, sin guardar) las preguntas falladas de un test como "again"
@@ -1002,16 +990,25 @@ function calificarTarjetaAnki(clave, nivelConfianza, tiempoSegundos, acierto) {
 function registrarFallosEnMazo(progreso, testId, indicesFallados, preguntas = null) {
   if (!indicesFallados || !indicesFallados.length) return;
   if (!progreso._tarjetas || typeof progreso._tarjetas !== "object") progreso._tarjetas = {};
-
+  const tarjetasActuales = progreso._tarjetas;
   const hoy = hoyISO();
   const dias = calcularDiasHastaExamen();
+  /** @type {Object<string, string>} */
+  const categoriasPorIndice = {};
   indicesFallados.forEach((idx) => {
-    const clave = claveTarjeta(testId, idx);
     const pregunta = Array.isArray(preguntas) ? preguntas[idx] : null;
-    const tarjeta = progreso._tarjetas[clave] || crearTarjeta(testId, idx, hoy, pregunta ? categoriaDePregunta(pregunta) : null);
-    if (!tarjeta.categoria && pregunta) tarjeta.categoria = categoriaDePregunta(pregunta);
-    progreso._tarjetas[clave] = calcularNuevoEstadoTarjeta(tarjeta, "again", dias, hoy);
+    if (pregunta) categoriasPorIndice[idx] = categoriaDePregunta(pregunta);
   });
+  const nuevoProgreso = calcularProgresoRegistrarFallosEnMazo(
+    progreso,
+    testId,
+    indicesFallados,
+    preguntas,
+    hoy,
+    dias,
+    categoriasPorIndice
+  );
+  Object.assign(tarjetasActuales, nuevoProgreso._tarjetas);
 }
 
 /* =====================================================================
@@ -1289,41 +1286,33 @@ function obtenerColaPorTema(temaId) {
  */
 async function guardarResultadoTest(claveTest, aciertos, fallos, total = 30, indicesFallados = null, preguntas = null) {
   const progreso = obtenerProgreso();
-  const anterior = progreso[claveTest] || { intentos: 0 };
-
-  const fechaActual = formatearFechaActividad(new Date());
-
-  let historial = [];
-
-  if (Array.isArray(anterior.historial)) {
-    historial = [...anterior.historial];
-  } else if ((anterior.intentos || 0) > 0) {
-    historial = [
-      {
-        fecha: anterior.ultimo || "Anterior",
-        fallos: Number(anterior.fallos ?? 0)
-      }
-    ];
-  }
-
-  historial.push({
-    fecha: fechaActual,
-    fallos: Number(fallos)
-  });
-
-  progreso[claveTest] = {
-    intentos: (anterior.intentos || 0) + 1,
-    aciertos: aciertos,
-    fallos: fallos,
-    total: total,
-    ultimo: fechaActual,
-    historial: historial
-  };
-
+  const fechaActividad = formatearFechaActividad(new Date());
   const testId = parseInt(String(claveTest).replace(/\D/g, ""), 10);
-  if (Number.isFinite(testId)) registrarFallosEnMazo(progreso, testId, indicesFallados, preguntas);
-
-  return await guardarProgreso(progreso);
+  const hayFallosRegistrables = Number.isFinite(testId) && indicesFallados && indicesFallados.length;
+  const hoy = hoyISO();
+  const dias = hayFallosRegistrables ? calcularDiasHastaExamen() : 1;
+  /** @type {Object<string, string>} */
+  const categoriasPorIndice = {};
+  if (hayFallosRegistrables) {
+    indicesFallados.forEach((idx) => {
+      const pregunta = Array.isArray(preguntas) ? preguntas[idx] : null;
+      if (pregunta) categoriasPorIndice[idx] = categoriaDePregunta(pregunta);
+    });
+  }
+  const nuevoProgreso = calcularProgresoGuardarResultadoTest(
+    progreso,
+    claveTest,
+    aciertos,
+    fallos,
+    total,
+    indicesFallados,
+    preguntas,
+    hoy,
+    dias,
+    categoriasPorIndice,
+    fechaActividad
+  );
+  return await guardarProgreso(nuevoProgreso);
 }
 
 // Devuelve el historial de fallos de un test concreto con retrocompatibilidad

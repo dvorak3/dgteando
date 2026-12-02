@@ -13,6 +13,13 @@
  * @property {number} intervaloDias Intervalo actual en días.
  * @property {string} proximaRevision Fecha ISO de próxima revisión.
  * @property {string} [categoria] Categoría DGT.
+ * @property {string} [introducida] Fecha ISO de primera revisión.
+ * @property {string} [ultimaRevision] Fecha ISO de última revisión.
+ * @property {number} [revisiones] Número de revisiones.
+ * @property {number} [ultimoTiempoSeg] Último tiempo de respuesta.
+ * @property {number} [tiempoMedioSeg] Tiempo medio de respuesta.
+ * @property {number} [nTiempos] Número de tiempos medidos.
+ * @property {number} [mejorTiempoSeg] Mejor tiempo de respuesta acertada.
  */
 
 import { sumarDiasISO } from "./fechas.js";
@@ -101,6 +108,56 @@ function normalizarTiempoSeg(tiempoSegundos) {
   return Math.round(Math.min(ANKI_TOPE_TIEMPO_SEG, t) * 10) / 10;
 }
 
+/**
+ * Calcula una calificación de tarjeta y devuelve el progreso actualizado sin mutar el original.
+ * @param {Object<string, *>} progreso Estado completo previo.
+ * @param {string} clave Clave de tarjeta.
+ * @param {'again'|'hard'|'medium'|'easy'} nivelConfianza Nivel elegido.
+ * @param {*} tiempoSegundos Duración de la respuesta en segundos.
+ * @param {boolean|undefined} acierto Si la respuesta fue correcta.
+ * @param {number} diasRestantes Días que faltan para el examen.
+ * @param {string} hoy Fecha de referencia AAAA-MM-DD.
+ * @returns {Object<string, *>} Copia actualizada del progreso.
+ * @throws {Error} Si la tarjeta no existe o el nivel no es válido.
+ */
+function calcularProgresoCalificarTarjetaAnki(progreso, clave, nivelConfianza, tiempoSegundos, acierto, diasRestantes, hoy) {
+  const tarjeta = progreso._tarjetas && progreso._tarjetas[clave];
+  if (!tarjeta) throw new Error(`La tarjeta ${clave} no existe en el mazo`);
+
+  const nueva = calcularNuevoEstadoTarjeta(tarjeta, nivelConfianza, diasRestantes, hoy);
+
+  const revisionesPrevias = Number(tarjeta.revisiones) || 0;
+  nueva.revisiones = revisionesPrevias + 1;
+
+  const t = normalizarTiempoSeg(tiempoSegundos);
+  if (t !== null) {
+    const mediaPrevia = Number(tarjeta.tiempoMedioSeg);
+    const nPrevias = Number(tarjeta.nTiempos) || (mediaPrevia > 0 ? revisionesPrevias : 0);
+
+    nueva.ultimoTiempoSeg = t;
+    nueva.tiempoMedioSeg = nPrevias > 0 && mediaPrevia > 0
+      ? Math.round(((mediaPrevia * nPrevias + t) / (nPrevias + 1)) * 100) / 100
+      : t;
+    nueva.nTiempos = nPrevias + 1;
+
+    const fueAcierto = acierto === undefined ? nivelConfianza !== "again" : acierto === true;
+    if (fueAcierto) {
+      const mejorPrevio = Number(tarjeta.mejorTiempoSeg);
+      nueva.mejorTiempoSeg = mejorPrevio > 0 ? Math.min(mejorPrevio, t) : t;
+    }
+  }
+
+  const tarjetas = Array.isArray(progreso._tarjetas)
+    ? Object.assign([...progreso._tarjetas], progreso._tarjetas)
+    : { ...progreso._tarjetas };
+  tarjetas[clave] = nueva;
+
+  return {
+    ...progreso,
+    _tarjetas: tarjetas
+  };
+}
+
 // Revisiones de una tarjeta (con estimación para tarjetas antiguas sin el campo "revisiones")
 /**
  * Obtiene el número de revisiones, estimándolo para tarjetas de versiones antiguas.
@@ -118,5 +175,6 @@ export {
   intervaloPorConfianza,
   calcularNuevoEstadoTarjeta,
   normalizarTiempoSeg,
+  calcularProgresoCalificarTarjetaAnki,
   revisionesDeTarjeta
 };
