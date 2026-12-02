@@ -209,8 +209,9 @@
         "La cercanía a una línea longitudinal continua.",
         "Un carril reversible."
       ],
-      "correcta": 1,
-      "imagen": "../img/test_031_p22.jpg"
+      "correcta": 0,
+      "imagen": "../img/test_031_p22.jpg",
+      "corregida": true
     },
     {
       "texto": "¿Qué vehículo tendrá preferencia de paso en un estrechamiento cuando la prioridad no esté expresamente señalizada?",

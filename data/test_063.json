@@ -186,8 +186,9 @@
         "Que en caso de niebla no puede superar la velocidad indicada.",
         "Que se aproxima a una zona con niebla."
       ],
-      "correcta": 0,
-      "imagen": "../img/test_063_p19.jpg"
+      "correcta": 1,
+      "imagen": "../img/test_063_p19.jpg",
+      "corregida": true
     },
     {
       "texto": "Una motocicleta, ¿puede circular sin tubo de escape?",

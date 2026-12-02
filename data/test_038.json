@@ -153,8 +153,9 @@
         "la distancia a la que comienza el peligro.",
         "la distancia a la que termina el peligro."
       ],
-      "correcta": 0,
-      "imagen": "../img/test_038_p16.jpg"
+      "correcta": 1,
+      "imagen": "../img/test_038_p16.jpg",
+      "corregida": true
     },
     {
       "texto": "Un factor que favorece la distracción del conductor es...",
