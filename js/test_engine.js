@@ -45,6 +45,7 @@ import { DURACION_EXAMEN_SEGUNDOS, UMBRAL_AVISO_TIEMPO_SEGUNDOS, PUESTOS_REENCOL
 import { letras, ETIQUETA_MADUREZ, ETIQUETA_NIVEL, NIVELES, TECLA_A_NIVEL, MS_SALIDA, SVG_ATTRS, ICONO_CHECK, ICONO_BANDERA, ICONO_ASPA } from './ui/test/presentacion.js';
 import { crearTemporizadorExamen } from './ui/test/temporizador.js';
 import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
+import { nuevoEstadoTarjeta } from './datos/estado-tarjeta.js';
 
 /**
  * Pregunta normalizada que consume el motor, tanto desde los JSON como desde los parches locales.
@@ -692,25 +693,10 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
     const cacheTests = new Map();          // testId -> JSON del test
     let sesion = null;                     // tarjetas pendientes/futuras y resumen de la sesión
     let fase = 'carga';                    // carga | pregunta | confianza | guardando | resumen-bloque | finalizando | final
-    let claveActual = null;
-    let pregActual = null;
-    let numOpciones = 0;
-    let bloqueoHasta = 0;
-    let correctaVisual = -1;               // posición (0-based) de la correcta tal y como se ve en pantalla
+    const estadoTarjeta = nuevoEstadoTarjeta();
 
     // --- Medición de tiempo (silenciosa: no se muestra ningún contador) ---
     const tiemposSesion = [];              // segundos (tope 60) de las preguntas respondidas en esta sesión
-    let inicioTarjeta = null;              // performance.now() al mostrar la tarjeta
-    let tiempoActual = 0;                  // tiempo congelado de la tarjeta actual (1 decimal)
-    let nivelSugerido = '';                // 'hard' | 'medium' | 'easy' | 'again'
-    let aciertoActual = false;             // si la respuesta de la tarjeta actual fue correcta
-    let ordenVisual = [];
-    let seleccionVisual = -1;
-    let rachaPrevia = 0;
-    let rachaMaxPrevia = 0;
-    let tiemposPrevios = [];
-    let primeraVezActual = false;
-    let pausaCorreccion = null;
 
     /**
      * Formatea segundos con una cifra decimal.
@@ -723,19 +709,19 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
      * @returns {void}
      */
     function iniciarCronometro() {
-      inicioTarjeta = performance.now();
+      estadoTarjeta.inicioTarjeta = performance.now();
     }
 
-    // Congela el tiempo exacto al responder (tope 60 s, 1 decimal) en tiempoActual
+    // Congela el tiempo exacto al responder (tope 60 s, 1 decimal) en estadoTarjeta.tiempoActual
     /**
      * Detiene el cronómetro y guarda el tiempo de respuesta con el límite configurado.
      * @returns {void}
      */
     function detenerCronometro() {
-      if (inicioTarjeta === null) return;
-      const seg = Math.min(TOPE_TIEMPO_SEG, (performance.now() - inicioTarjeta) / 1000);
-      inicioTarjeta = null;
-      tiempoActual = Math.round(seg * 10) / 10;
+      if (estadoTarjeta.inicioTarjeta === null) return;
+      const seg = Math.min(TOPE_TIEMPO_SEG, (performance.now() - estadoTarjeta.inicioTarjeta) / 1000);
+      estadoTarjeta.inicioTarjeta = null;
+      estadoTarjeta.tiempoActual = Math.round(seg * 10) / 10;
     }
 
     // La sugerencia solo destaca un botón: la calificación final la elige siempre el usuario.
@@ -904,16 +890,16 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
         return;
       }
 
-      claveActual = sesion.pendientes[0];
-      pregActual = preguntaDeClave(claveActual);
-      if (!pregActual) {               // la pregunta ya no existe en el JSON: se salta
+      estadoTarjeta.claveActual = sesion.pendientes[0];
+      estadoTarjeta.pregActual = preguntaDeClave(estadoTarjeta.claveActual);
+      if (!estadoTarjeta.pregActual) {               // la pregunta ya no existe en el JSON: se salta
         sesion.pendientes.shift();
         sesion.total = Math.max(sesion.hechas, sesion.total - 1);
         mostrarTarjeta();
         return;
       }
 
-      numOpciones = pregActual.opciones.length;
+      estadoTarjeta.numOpciones = estadoTarjeta.pregActual.opciones.length;
       fase = 'pregunta';
 
       if (!el('repasoStage')) montarShell();
@@ -923,7 +909,7 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
       pintarCombo(null);
 
       generarOrdenVisual();
-      seleccionVisual = -1;
+      estadoTarjeta.seleccionVisual = -1;
       pintarTarjeta();
       actualizarEstadoBandera();
 
@@ -937,9 +923,9 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
      */
     function generarOrdenVisual() {
       const barajar = typeof obtenerConfigAnki === 'function' && obtenerConfigAnki().barajarOpciones === true;
-      ordenVisual = pregActual.opciones.map((_, i) => i);
-      if (barajar) barajarEnSitio(ordenVisual);
-      correctaVisual = ordenVisual.indexOf(pregActual.correcta);
+      estadoTarjeta.ordenVisual = estadoTarjeta.pregActual.opciones.map((_, i) => i);
+      if (barajar) barajarEnSitio(estadoTarjeta.ordenVisual);
+      estadoTarjeta.correctaVisual = estadoTarjeta.ordenVisual.indexOf(estadoTarjeta.pregActual.correcta);
     }
 
     /**
@@ -948,19 +934,19 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
      */
     function pintarTarjeta() {
       const stage = el('repasoStage');
-      const tarjeta = obtenerTarjetas()[claveActual];
-      const imagenSrc = normalizarImagen(pregActual.imagen);
-      const repeticion = sesion.repetidas.has(claveActual) ? '<span class="badge badge--aviso badge--mayus badge--sm">Repetición</span>' : '';
+      const tarjeta = obtenerTarjetas()[estadoTarjeta.claveActual];
+      const imagenSrc = normalizarImagen(estadoTarjeta.pregActual.imagen);
+      const repeticion = sesion.repetidas.has(estadoTarjeta.claveActual) ? '<span class="badge badge--aviso badge--mayus badge--sm">Repetición</span>' : '';
       const refTest = String(tarjeta.testId).padStart(3, '0');
       const refPregunta = String((Number(tarjeta.preguntaIdx) || 0) + 1).padStart(2, '0');
       // Categoría DGT: la guardada en la tarjeta o, si aún no se ha migrado, la calculada al vuelo
       const categoria = tarjeta.categoria
-        || (typeof categoriaDePregunta === 'function' ? categoriaDePregunta(pregActual) : '');
+        || (typeof categoriaDePregunta === 'function' ? categoriaDePregunta(estadoTarjeta.pregActual) : '');
 
-      const opcionesHTML = ordenVisual.map((idxOriginal, i) => `
+      const opcionesHTML = estadoTarjeta.ordenVisual.map((idxOriginal, i) => `
         <button type="button" class="opcion opcion--tarjeta" data-op="${i}">
           <span class="repaso-tecla" aria-hidden="true">${i + 1}</span>
-          <span class="repaso-opcion-texto"><span class="opcion-letra">${letras[i]})</span> ${escaparHTML(pregActual.opciones[idxOriginal])}</span>
+          <span class="repaso-opcion-texto"><span class="opcion-letra">${letras[i]})</span> ${escaparHTML(estadoTarjeta.pregActual.opciones[idxOriginal])}</span>
           <span class="repaso-opcion-icono" aria-hidden="true"></span>
         </button>
       `).join('');
@@ -978,13 +964,13 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
             </span>
           </div>
           <div class="repaso-cuerpo">
-            <h2 class="repaso-enunciado">${escaparHTML(pregActual.texto)}</h2>
+            <h2 class="repaso-enunciado">${escaparHTML(estadoTarjeta.pregActual.texto)}</h2>
             ${imagenSrc ? `<div class="repaso-media"><img src="${escaparHTML(imagenSrc)}" alt="Imagen de la pregunta"></div>` : ''}
             <div class="repaso-opciones" role="group" aria-label="Respuestas">${opcionesHTML}</div>
           </div>
         </article>
         <section class="repaso-confianza" id="repasoConfianza" aria-label="Calibrar confianza" hidden></section>
-        <p class="repaso-ayuda" id="repasoAyuda">Pulsa <kbd>1</kbd> <kbd>2</kbd>${numOpciones > 2 ? ' <kbd>3</kbd>' : ''} para responder</p>
+        <p class="repaso-ayuda" id="repasoAyuda">Pulsa <kbd>1</kbd> <kbd>2</kbd>${estadoTarjeta.numOpciones > 2 ? ' <kbd>3</kbd>' : ''} para responder</p>
         <p class="repaso-aviso-nube" id="repasoAvisoNube" hidden>⚠ No se pudo sincronizar con la nube; el avance está guardado en este dispositivo.</p>
       `;
 
@@ -999,8 +985,8 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
      */
     function actualizarEstadoBandera() {
       const btn = el('btnBandera');
-      if (!btn || !claveActual) return;
-      const tarjeta = obtenerTarjetas()[claveActual];
+      if (!btn || !estadoTarjeta.claveActual) return;
+      const tarjeta = obtenerTarjetas()[estadoTarjeta.claveActual];
       const hayParche = Boolean(tarjeta && typeof obtenerParchePregunta === 'function'
         && obtenerParchePregunta(tarjeta.testId, tarjeta.preguntaIdx));
       btn.classList.toggle('corregida', hayParche);
@@ -1014,26 +1000,26 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
      * @returns {void}
      */
     function seleccionarOpcion(i) {
-      if (fase !== 'pregunta' || i < 0 || i >= numOpciones) return;
+      if (fase !== 'pregunta' || i < 0 || i >= estadoTarjeta.numOpciones) return;
       fase = 'confianza';
       detenerCronometro();               // congela el tiempo exacto al instante
-      bloqueoHasta = Date.now() + 200;   // evita que una doble pulsación salte la fase de confianza
-      seleccionVisual = i;
+      estadoTarjeta.bloqueoHasta = Date.now() + 200;   // evita que una doble pulsación salte la fase de confianza
+      estadoTarjeta.seleccionVisual = i;
 
-      const tarjetaAntes = obtenerTarjetas()[claveActual] || {};
-      aciertoActual = i === correctaVisual;
-      rachaPrevia = sesion.racha;
-      rachaMaxPrevia = sesion.rachaMax;
-      tiemposPrevios = tiemposSesion.slice();
-      aplicarRacha(aciertoActual, true);
-      tiemposSesion.push(tiempoActual);  // entra en la mediana a partir de la SIGUIENTE pregunta
+      const tarjetaAntes = obtenerTarjetas()[estadoTarjeta.claveActual] || {};
+      estadoTarjeta.aciertoActual = i === estadoTarjeta.correctaVisual;
+      estadoTarjeta.rachaPrevia = sesion.racha;
+      estadoTarjeta.rachaMaxPrevia = sesion.rachaMax;
+      estadoTarjeta.tiemposPrevios = tiemposSesion.slice();
+      aplicarRacha(estadoTarjeta.aciertoActual, true);
+      tiemposSesion.push(estadoTarjeta.tiempoActual);  // entra en la mediana a partir de la SIGUIENTE pregunta
 
-      primeraVezActual = !sesion.vistas.has(claveActual);
-      if (primeraVezActual) {
-        sesion.vistas.add(claveActual);
+      estadoTarjeta.primeraVezActual = !sesion.vistas.has(estadoTarjeta.claveActual);
+      if (estadoTarjeta.primeraVezActual) {
+        sesion.vistas.add(estadoTarjeta.claveActual);
         if (Number(tarjetaAntes.ultimoTiempoSeg) > 0) {
-          sesion.comparables.add(claveActual);
-          if (aciertoActual && tiempoActual < Number(tarjetaAntes.ultimoTiempoSeg)) sesion.mejoradas.add(claveActual);
+          sesion.comparables.add(estadoTarjeta.claveActual);
+          if (estadoTarjeta.aciertoActual && estadoTarjeta.tiempoActual < Number(tarjetaAntes.ultimoTiempoSeg)) sesion.mejoradas.add(estadoTarjeta.claveActual);
         }
       }
 
@@ -1048,12 +1034,12 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
      */
     function aplicarRacha(acierto, animar) {
       if (acierto) {
-        sesion.racha = rachaPrevia + 1;
+        sesion.racha = estadoTarjeta.rachaPrevia + 1;
         sesion.rachaMax = Math.max(sesion.rachaMax, sesion.racha);
         pintarCombo(animar ? 'pop' : null);
       } else {
         sesion.racha = 0;
-        pintarCombo(animar && rachaPrevia > 0 ? 'cae' : null);
+        pintarCombo(animar && estadoTarjeta.rachaPrevia > 0 ? 'cae' : null);
       }
     }
 
@@ -1063,12 +1049,12 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
      * @returns {void}
      */
     function mostrarResultado(primera) {
-      const i = seleccionVisual;
-      const correcta = correctaVisual;
-      const acierto = aciertoActual;
-      const tarjetaAntes = obtenerTarjetas()[claveActual] || {};
-      const sug = sugerirConfianza(acierto, tiempoActual, tiemposPrevios, tarjetaAntes.tiempoMedioSeg);
-      nivelSugerido = sug.nivel;
+      const i = estadoTarjeta.seleccionVisual;
+      const correcta = estadoTarjeta.correctaVisual;
+      const acierto = estadoTarjeta.aciertoActual;
+      const tarjetaAntes = obtenerTarjetas()[estadoTarjeta.claveActual] || {};
+      const sug = sugerirConfianza(acierto, estadoTarjeta.tiempoActual, estadoTarjeta.tiemposPrevios, tarjetaAntes.tiempoMedioSeg);
+      estadoTarjeta.nivelSugerido = sug.nivel;
 
       cont.querySelectorAll('.opcion--tarjeta').forEach((btn, idx) => {
         btn.classList.add('opcion--bloqueada');
@@ -1084,7 +1070,7 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
         }
       });
 
-      const intervalos = previsualizarIntervalosTarjeta(claveActual) || {};
+      const intervalos = previsualizarIntervalosTarjeta(estadoTarjeta.claveActual) || {};
       const panel = el('repasoConfianza');
       const hoyStr = hoyISO();
       /**
@@ -1139,18 +1125,18 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
      * @returns {void}
      */
     function abrirCorreccionActual() {
-      if (!BANDERA_VISIBLE || (fase !== 'pregunta' && fase !== 'confianza') || !pregActual) return;
-      const tarjeta = obtenerTarjetas()[claveActual];
+      if (!BANDERA_VISIBLE || (fase !== 'pregunta' && fase !== 'confianza') || !estadoTarjeta.pregActual) return;
+      const tarjeta = obtenerTarjetas()[estadoTarjeta.claveActual];
       if (!tarjeta) return;
       modalCorreccion.abrir({
         testId: Number(tarjeta.testId),
         preguntaIdx: Number(tarjeta.preguntaIdx) || 0,
-        pregunta: pregActual,
+        pregunta: estadoTarjeta.pregActual,
         alAbrir: () => {
-          pausaCorreccion = fase === 'pregunta' && inicioTarjeta !== null ? performance.now() : null;
+          estadoTarjeta.pausaCorreccion = fase === 'pregunta' && estadoTarjeta.inicioTarjeta !== null ? performance.now() : null;
         },
         alGuardar: (parche, resultado) => {
-          aplicarParcheAPregunta(pregActual, parche);
+          aplicarParcheAPregunta(estadoTarjeta.pregActual, parche);
           repintarTarjetaActual();
           actualizarEstadoBandera();
           if (resultado && (resultado.nube === 'error' || resultado.progresoEnNube === false)) {
@@ -1159,10 +1145,10 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
           }
         },
         alCerrar: () => {
-          if (pausaCorreccion !== null && inicioTarjeta !== null) {
-            inicioTarjeta += performance.now() - pausaCorreccion;
+          if (estadoTarjeta.pausaCorreccion !== null && estadoTarjeta.inicioTarjeta !== null) {
+            estadoTarjeta.inicioTarjeta += performance.now() - estadoTarjeta.pausaCorreccion;
           }
-          pausaCorreccion = null;
+          estadoTarjeta.pausaCorreccion = null;
         }
       });
     }
@@ -1172,34 +1158,34 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
      * @returns {void}
      */
     function repintarTarjetaActual() {
-      if (!pregActual || (fase !== 'pregunta' && fase !== 'confianza')) return;
-      const originalElegida = fase === 'confianza' && seleccionVisual >= 0
-        ? ordenVisual[seleccionVisual]
+      if (!estadoTarjeta.pregActual || (fase !== 'pregunta' && fase !== 'confianza')) return;
+      const originalElegida = fase === 'confianza' && estadoTarjeta.seleccionVisual >= 0
+        ? estadoTarjeta.ordenVisual[estadoTarjeta.seleccionVisual]
         : -1;
-      const cambioNumeroOpciones = numOpciones !== pregActual.opciones.length;
+      const cambioNumeroOpciones = estadoTarjeta.numOpciones !== estadoTarjeta.pregActual.opciones.length;
 
       if (cambioNumeroOpciones) generarOrdenVisual();
-      else correctaVisual = ordenVisual.indexOf(pregActual.correcta);
+      else estadoTarjeta.correctaVisual = estadoTarjeta.ordenVisual.indexOf(estadoTarjeta.pregActual.correcta);
       pintarTarjeta();
 
       if (fase !== 'confianza') return;
-      if (originalElegida < 0 || originalElegida >= pregActual.opciones.length || !ordenVisual.includes(originalElegida)) {
+      if (originalElegida < 0 || originalElegida >= estadoTarjeta.pregActual.opciones.length || !estadoTarjeta.ordenVisual.includes(originalElegida)) {
         deshacerRespuestaActual();
         return;
       }
 
-      seleccionVisual = ordenVisual.indexOf(originalElegida);
-      const nuevoAcierto = seleccionVisual === correctaVisual;
-      if (nuevoAcierto !== aciertoActual) {
-        aciertoActual = nuevoAcierto;
-        sesion.rachaMax = rachaMaxPrevia;
+      estadoTarjeta.seleccionVisual = estadoTarjeta.ordenVisual.indexOf(originalElegida);
+      const nuevoAcierto = estadoTarjeta.seleccionVisual === estadoTarjeta.correctaVisual;
+      if (nuevoAcierto !== estadoTarjeta.aciertoActual) {
+        estadoTarjeta.aciertoActual = nuevoAcierto;
+        sesion.rachaMax = estadoTarjeta.rachaMaxPrevia;
         aplicarRacha(nuevoAcierto, false);
-        const tarjetaAntes = obtenerTarjetas()[claveActual] || {};
-        if (sesion.comparables.has(claveActual) && primeraVezActual) {
-          if (nuevoAcierto && tiempoActual < Number(tarjetaAntes.ultimoTiempoSeg)) {
-            sesion.mejoradas.add(claveActual);
+        const tarjetaAntes = obtenerTarjetas()[estadoTarjeta.claveActual] || {};
+        if (sesion.comparables.has(estadoTarjeta.claveActual) && estadoTarjeta.primeraVezActual) {
+          if (nuevoAcierto && estadoTarjeta.tiempoActual < Number(tarjetaAntes.ultimoTiempoSeg)) {
+            sesion.mejoradas.add(estadoTarjeta.claveActual);
           } else {
-            sesion.mejoradas.delete(claveActual);
+            sesion.mejoradas.delete(estadoTarjeta.claveActual);
           }
         }
       }
@@ -1212,20 +1198,20 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
      */
     function deshacerRespuestaActual() {
       tiemposSesion.pop();
-      sesion.racha = rachaPrevia;
-      sesion.rachaMax = rachaMaxPrevia;
+      sesion.racha = estadoTarjeta.rachaPrevia;
+      sesion.rachaMax = estadoTarjeta.rachaMaxPrevia;
       pintarCombo(null);
-      if (primeraVezActual) {
-        sesion.vistas.delete(claveActual);
-        sesion.comparables.delete(claveActual);
-        sesion.mejoradas.delete(claveActual);
+      if (estadoTarjeta.primeraVezActual) {
+        sesion.vistas.delete(estadoTarjeta.claveActual);
+        sesion.comparables.delete(estadoTarjeta.claveActual);
+        sesion.mejoradas.delete(estadoTarjeta.claveActual);
       }
       fase = 'pregunta';
-      seleccionVisual = -1;
-      nivelSugerido = '';
-      aciertoActual = false;
-      pausaCorreccion = null;
-      inicioTarjeta = performance.now() - (tiempoActual * 1000);
+      estadoTarjeta.seleccionVisual = -1;
+      estadoTarjeta.nivelSugerido = '';
+      estadoTarjeta.aciertoActual = false;
+      estadoTarjeta.pausaCorreccion = null;
+      estadoTarjeta.inicioTarjeta = performance.now() - (estadoTarjeta.tiempoActual * 1000);
     }
 
     /* ---------- Fase 2: confianza ---------- */
@@ -1244,26 +1230,26 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
      * ```
      */
     async function calificar(nivel) {
-      if (fase !== 'confianza' || Date.now() < bloqueoHasta) return;
+      if (fase !== 'confianza' || Date.now() < estadoTarjeta.bloqueoHasta) return;
       fase = 'guardando';
       const panel = el('repasoConfianza');
       if (panel) panel.classList.add('guardando');
       cont.querySelectorAll('.repaso-btn-confianza').forEach((b) => { b.disabled = true; });
 
       try {
-        await calificarTarjetaAnki(claveActual, nivel, tiempoActual, aciertoActual);   // el botón elegido manda; el tiempo solo es estadística
+        await calificarTarjetaAnki(estadoTarjeta.claveActual, nivel, estadoTarjeta.tiempoActual, estadoTarjeta.aciertoActual);   // el botón elegido manda; el tiempo solo es estadística
       } catch (err) {
         console.error('Error calificando la tarjeta:', err);
       }
 
       sesion.contadores[nivel]++;
       sesion.respondidasBloque++;
-      if (aciertoActual) sesion.correctasBloque++;
+      if (estadoTarjeta.aciertoActual) sesion.correctasBloque++;
       sesion.pendientes.shift();
       if (nivel === 'again') {
         // vuelve a salir unos puestos más adelante en esta misma sesión
-        sesion.pendientes.splice(Math.min(sesion.pendientes.length, PUESTOS_REENCOLAR), 0, claveActual);
-        sesion.repetidas.add(claveActual);
+        sesion.pendientes.splice(Math.min(sesion.pendientes.length, PUESTOS_REENCOLAR), 0, estadoTarjeta.claveActual);
+        sesion.repetidas.add(estadoTarjeta.claveActual);
       } else {
         sesion.hechas++;
       }
@@ -1509,11 +1495,11 @@ import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
 
       if (fase === 'pregunta') {
         const i = ['1', '2', '3'].indexOf(e.key);
-        if (i >= 0 && i < numOpciones) { e.preventDefault(); seleccionarOpcion(i); }
+        if (i >= 0 && i < estadoTarjeta.numOpciones) { e.preventDefault(); seleccionarOpcion(i); }
       } else if (fase === 'confianza') {
         const nivel = TECLA_A_NIVEL[e.key];
         if (nivel) { e.preventDefault(); calificar(nivel); }
-        else if ((e.key === ' ' || e.key === 'Enter') && nivelSugerido) { e.preventDefault(); calificar(nivelSugerido); }
+        else if ((e.key === ' ' || e.key === 'Enter') && estadoTarjeta.nivelSugerido) { e.preventDefault(); calificar(estadoTarjeta.nivelSugerido); }
       } else if (fase === 'resumen-bloque' && e.key === 'Enter') {
         const boton = el('btnContinuarBloque');
         if (boton) { e.preventDefault(); continuarBloque(boton); }
