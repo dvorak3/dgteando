@@ -9,7 +9,8 @@
         "Aumentar la velocidad para salir lo antes posible.",
         "Detenerse siempre a la salida."
       ],
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "La mayoría de los vehículos disponen de un filtro en el habitáculo o filtro antipolen. ¿Debe sustituirse?",
