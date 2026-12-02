@@ -23,8 +23,9 @@
   --borde-fuerte: #c9c8c0;  /* Bordes de inputs, botones y hover; interruptor apagado */
 
   /* ===== MARCA Y ESTADOS ===== */
-  --primario: hsl(220 71.81208053691275% 29.215686274509807%);  /* Azul de marca para acciones y progreso */
-  --primario-hover: hsl(220 64.22764227642277% 24.117647058823529%);  /* Hover de la marca */
+  --primario: #307fe2;  /* Pantone 2727 C, aproximación digital del azul del icono */
+  --primario-hover: #0047bb;  /* Pantone 2728 C para hover de marca */
+  --primario-fondo: color-mix(in srgb, var(--primario) 12%, white);  /* Fondo suave azul de marca */
   --exito: #15803d;  /* Verde semántico para aciertos, éxito y confirmación */
   --exito-hover: #166534;  /* Verde de texto y hover en estados de éxito */
   --acierto-fondo: #dcfce7;  /* Fondo verde suave (acierto, seleccionado, píldoras) */

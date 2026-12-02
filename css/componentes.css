@@ -125,8 +125,8 @@ html.transicion-entrada-pendiente .test-column {
 }
 
 .btn--suave:hover:not(:disabled) {
-  background: var(--acierto-fondo);
-  border-color: var(--acierto-fondo);
+  background: var(--primario-fondo);
+  border-color: var(--primario-fondo);
   color: var(--primario);
 }
 
@@ -158,7 +158,7 @@ html.transicion-entrada-pendiente .test-column {
 }
 
 .btn--contorno:hover:not(:disabled) {
-  background: var(--acierto-fondo);
+  background: var(--primario-fondo);
 }
 
 .btn--xs {
@@ -373,8 +373,8 @@ html.transicion-entrada-pendiente .test-column {
   width: 34px;
   height: 34px;
   border-radius: var(--radius-lg);
-  background-color: var(--acierto-fondo);
-  color: var(--exito);
+  background-color: var(--primario-fondo);
+  color: var(--primario);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -574,7 +574,7 @@ html.transicion-entrada-pendiente .test-column {
   width: 20px;
   height: 20px;
   border-radius: var(--radius-circulo);
-  background-color: var(--acierto-fondo);
+  background-color: var(--primario-fondo);
   color: var(--primario);
   font-size: var(--text-2xs);
   font-weight: var(--weight-extrabold);
@@ -624,7 +624,7 @@ html.transicion-entrada-pendiente .test-column {
 }
 
 .opcion-pildora input:checked + .opcion--pildora {
-  background-color: var(--acierto-fondo);
+  background-color: var(--primario-fondo);
   border-color: var(--primario);
   color: var(--primario);
 }
@@ -892,7 +892,7 @@ html.transicion-entrada-pendiente .test-column {
 
 .opcion--test:has(input:checked):not(.opcion--correcta):not(.opcion--fallo) input[type="radio"] {
   border-color: var(--primario);
-  background-color: var(--acierto-fondo);
+  background-color: var(--primario-fondo);
 }
 
 .opcion-letra {
@@ -903,7 +903,7 @@ html.transicion-entrada-pendiente .test-column {
 .opcion--test:has(input:checked):not(.opcion--correcta):not(.opcion--fallo),
 .opcion-pildora input:checked + .opcion--pildora {
   border-color: var(--primario);
-  background-color: var(--acierto-fondo);
+  background-color: var(--primario-fondo);
 }
 
 .opcion-pildora input:checked + .opcion--pildora {

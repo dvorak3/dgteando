@@ -10,6 +10,20 @@ test('muestra el icono de la app junto al nombre de marca', async ({ page, app }
   await expect(icon).toHaveAttribute('src', /\/icons\/dgteando-180\.png$/);
   await expect(page.locator('.brand-name')).toHaveText('dgt-eando');
   await expect.poll(() => icon.evaluate((image) => image.naturalWidth)).toBe(180);
+
+  const accentIcon = page.locator('.widget-icon-green:not(.widget-icon-fallo)').first();
+  await expect(accentIcon).toHaveCSS('color', 'rgb(48, 127, 226)');
+  const accentBackground = await accentIcon.evaluate((element) => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1;
+    canvas.height = 1;
+    const context = canvas.getContext('2d');
+    context.fillStyle = getComputedStyle(element).backgroundColor;
+    context.fillRect(0, 0, 1, 1);
+    return Array.from(context.getImageData(0, 0, 1, 1).data).slice(0, 3);
+  });
+  expect(accentBackground[2]).toBeGreaterThan(accentBackground[0]);
+  expect(accentBackground[2]).toBeGreaterThan(accentBackground[1]);
 });
 
 test('actualiza fecha, racha, resumen Anki y tabla desde el progreso sembrado', async ({ page, app }) => {
