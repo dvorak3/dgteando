@@ -42,3 +42,15 @@ test('los tokens y componentes de éxito conservan sus verdes semánticos', () =
   assert.match(regla('.repaso-btn-confianza.btn-easy', componentes), /background:\s*var\(--exito\)/);
   assert.match(regla('.anki-mant-msg.ok', index), /color:\s*var\(--exito\)/);
 });
+
+test('el resumen del bloque de diez preguntas usa los acentos azules de marca', () => {
+  const icono = regla('.repaso-bloque-resumen .repaso-final-icono', componentes);
+  const etiqueta = regla('.repaso-bloque-encabezado > .badge', componentes);
+  const puntuacion = regla('.repaso-bloque-puntuacion', componentes);
+
+  assert.match(icono, /background:\s*var\(--primario-fondo\)/);
+  assert.match(icono, /color:\s*var\(--primario\)/);
+  assert.match(etiqueta, /background:\s*var\(--primario-fondo\)/);
+  assert.match(etiqueta, /color:\s*var\(--primario\)/);
+  assert.match(puntuacion, /color:\s*var\(--primario\)/);
+});

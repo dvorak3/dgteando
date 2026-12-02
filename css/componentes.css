@@ -1464,6 +1464,8 @@ html.transicion-entrada-pendiente .test-column {
   width: 60px;
   height: 60px;
   margin: 0;
+  background: var(--primario-fondo);
+  color: var(--primario);
 }
 
 .repaso-bloque-resumen h2 {
@@ -1472,6 +1474,8 @@ html.transicion-entrada-pendiente .test-column {
 
 .repaso-bloque-encabezado > .badge {
   margin-bottom: 0;
+  background: var(--primario-fondo);
+  color: var(--primario);
 }
 
 .repaso-bloque-puntuacion {
@@ -1479,7 +1483,7 @@ html.transicion-entrada-pendiente .test-column {
   flex-direction: column;
   align-items: center;
   margin: 18px 0;
-  color: var(--exito);
+  color: var(--primario);
 }
 
 .repaso-bloque-puntuacion strong {

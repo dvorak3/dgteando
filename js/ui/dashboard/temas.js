@@ -79,6 +79,7 @@ export function crearTemas({
     'otras-normas': '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
   });
   let cargaTemasEnCurso = null;
+  let renderTemasEnCurso = null;
   let secuenciaTransicionVista = 0;
   let cancelarFinTransicionVista = null;
   let navegacionTestEnCurso = false;
@@ -87,8 +88,23 @@ export function crearTemas({
    * Renderiza las tarjetas temáticas y actualiza sus contadores después de migrar el mazo.
    * @returns {Promise<void>}
    */
-  async function renderTemas() {
+  function renderTemas() {
+    if (!renderTemasEnCurso) {
+      renderTemasEnCurso = prepararTemas().finally(() => {
+        renderTemasEnCurso = null;
+      });
+    }
+    return renderTemasEnCurso;
+  }
+
+  async function prepararTemas() {
     const temas = temasDGT.filter((tema) => tema.activo);
+    listaTemas.hidden = true;
+    listaTemas.setAttribute('aria-busy', 'true');
+    listaTemas.classList.remove('temas-grid--preparando');
+    estadoTemas.setAttribute('aria-busy', 'true');
+    estadoTemas.classList.add('estado-temas-cargando');
+    estadoTemas.textContent = 'Cargando temas y preparando tarjetas…';
     listaTemas.innerHTML = `
       <a class="card tema-card tema-card--fallos" href="test.html?modo=falladas" data-fallos-frecuentes aria-label="Tus fallos más frecuentes">
         <div class="tema-card-superior">
@@ -133,7 +149,6 @@ export function crearTemas({
       </a>
     `).join('')}
     `;
-    estadoTemas.textContent = 'Actualizando categorías del mazo…';
 
     try {
       if (!cargaTemasEnCurso) {
@@ -204,9 +219,29 @@ export function crearTemas({
           enlace.setAttribute('aria-label', etiqueta.join(', '));
         }
       });
+      await Promise.all(
+        [...listaTemas.querySelectorAll('img')]
+          .filter((imagen) =>
+            imagen.hasAttribute('src') ||
+            imagen.hasAttribute('srcset') ||
+            Boolean(imagen.closest('picture')?.querySelector('source[srcset]'))
+          )
+          .map((imagen) => imagen.decode())
+      );
+      listaTemas.classList.add('temas-grid--preparando');
+      listaTemas.hidden = false;
+      void listaTemas.offsetHeight;
+      await new Promise((resolver) => requestAnimationFrame(resolver));
+      listaTemas.classList.remove('temas-grid--preparando');
+      listaTemas.setAttribute('aria-busy', 'false');
+      estadoTemas.setAttribute('aria-busy', 'false');
+      estadoTemas.classList.remove('estado-temas-cargando');
       estadoTemas.textContent = '';
     } catch (error) {
       console.error('Error preparando el catálogo de temas:', error);
+      listaTemas.setAttribute('aria-busy', 'false');
+      estadoTemas.setAttribute('aria-busy', 'false');
+      estadoTemas.classList.remove('estado-temas-cargando');
       estadoTemas.textContent = 'No se pudieron cargar las preguntas de los temas. Vuelve a intentarlo.';
       cargaTemasEnCurso = null;
     }

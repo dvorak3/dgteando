@@ -26,6 +26,114 @@ test('muestra el icono de la app junto al nombre de marca', async ({ page, app }
   expect(accentBackground[2]).toBeGreaterThan(accentBackground[1]);
 });
 
+test('mantiene ocultas las tarjetas hasta cargar datos e imágenes y calcula su layout antes de animar', async ({ page, app }) => {
+  await app.seedProgress({
+    _meta: { ankiInicializado: true },
+    _tarjetas: {
+      '001_01': {
+        testId: 1,
+        preguntaIdx: 0,
+        madurez: 'nueva',
+        fallos: 0,
+        categoria: 'Señales'
+      }
+    }
+  }, { anki_sync_tests: '1' });
+  await page.goto('index.html');
+  await page.waitForLoadState('networkidle');
+
+  let liberarDatos;
+  let liberarImagen;
+  let iniciarDatos;
+  let iniciarImagen;
+  const datosIniciados = new Promise((resolve) => { iniciarDatos = resolve; });
+  const imagenIniciada = new Promise((resolve) => { iniciarImagen = resolve; });
+  const esperaDatos = new Promise((resolve) => { liberarDatos = resolve; });
+  const esperaImagen = new Promise((resolve) => { liberarImagen = resolve; });
+
+  await page.route('**/rest/v1/progreso**', async (route) => {
+    iniciarDatos();
+    await esperaDatos;
+    await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+  });
+  await page.route('**/slow-card.png', async (route) => {
+    iniciarImagen();
+    await esperaImagen;
+    await route.fulfill({
+      status: 200,
+      contentType: 'image/png',
+      body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lWQAAAAASUVORK5CYII=', 'base64')
+    });
+  });
+
+  try {
+    await page.locator('#btnAbrirTemas').click();
+    await datosIniciados;
+    await expect(page.locator('#vista-temas')).toBeVisible();
+    await expect(page.locator('#estadoTemas')).toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('#listaTemas')).toBeHidden();
+    await expect(page.locator('#listaTemas .tema-card').first()).toBeAttached();
+
+    await page.locator('#listaTemas .tema-card').first().evaluate((tarjeta) => {
+      const imagen = document.createElement('img');
+      imagen.src = '/slow-card.png';
+      tarjeta.append(imagen);
+    });
+    liberarDatos();
+
+    await imagenIniciada;
+    await expect(page.locator('#listaTemas')).toBeHidden();
+    await expect(page.locator('#estadoTemas')).toHaveAttribute('aria-busy', 'true');
+    await page.evaluate(() => {
+      window.__transicionTarjeta = false;
+      document.addEventListener('transitionrun', (evento) => {
+        if (
+          evento.target === document.querySelector('#listaTemas .tema-card') &&
+          evento.propertyName === 'opacity'
+        ) {
+          window.__transicionTarjeta = true;
+          const caja = evento.target.getBoundingClientRect();
+          window.__posicionTarjetaAlAnimar = {
+            left: evento.target.offsetLeft,
+            top: evento.target.offsetTop,
+            width: evento.target.offsetWidth,
+            height: evento.target.offsetHeight,
+            visualLeft: caja.left,
+            visualTop: caja.top
+          };
+        }
+      });
+    });
+    liberarImagen();
+
+    await expect(page.locator('#listaTemas')).toBeVisible();
+    await expect(page.locator('#listaTemas')).toHaveAttribute('aria-busy', 'false');
+    await expect(page.locator('#estadoTemas')).toBeEmpty();
+    await expect(page.locator('#listaTemas')).not.toContainText('Cargando…');
+    await expect.poll(() => page.evaluate(() => {
+      const imagen = document.querySelector('#listaTemas img');
+      return imagen?.complete && imagen.naturalWidth === 1;
+    })).toBe(true);
+
+    await expect.poll(() => page.evaluate(() => window.__transicionTarjeta)).toBe(true);
+    const geometriaAlAnimar = await page.evaluate(() => window.__posicionTarjetaAlAnimar);
+    const geometriaFinal = await page.locator('#listaTemas .tema-card').first().evaluate((tarjeta) => ({
+      left: tarjeta.offsetLeft,
+      top: tarjeta.offsetTop,
+      width: tarjeta.offsetWidth,
+      height: tarjeta.offsetHeight
+    }));
+    expect(await page.evaluate(() => window.__transicionTarjeta)).toBe(true);
+    expect(geometriaAlAnimar?.width).toBe(geometriaFinal.width);
+    expect(geometriaAlAnimar?.height).toBe(geometriaFinal.height);
+    expect(geometriaAlAnimar?.left).toBe(geometriaFinal.left);
+    expect(geometriaAlAnimar?.top).toBe(geometriaFinal.top);
+  } finally {
+    liberarDatos();
+    liberarImagen();
+  }
+});
+
 test('actualiza fecha, racha, resumen Anki y tabla desde el progreso sembrado', async ({ page, app }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const seeded = {
