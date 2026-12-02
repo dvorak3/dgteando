@@ -22,11 +22,13 @@ export default defineConfig({
       algorithm: 'brotliCompress',
       ext: '.br',
       filter: /\.(js|mjs|json|css|html|svg)$/i,
+      threshold: 0,
       verbose: false,
     }),
     compression({
       algorithm: 'gzip',
       filter: /\.(js|mjs|json|css|html|svg)$/i,
+      threshold: 0,
       verbose: false,
     }),
   ],
