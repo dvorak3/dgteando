@@ -104,8 +104,9 @@
         "Sí.",
         "Sí, cuando alguna de las personas implicadas en el accidente lo solicita."
       ],
-      "correcta": 0,
-      "imagen": "../img/test_005_p12.jpg"
+      "correcta": 2,
+      "imagen": "../img/test_005_p12.jpg",
+      "corregida": true
     },
     {
       "texto": "Por una autovía está prohibida la circulación de...",
@@ -189,8 +190,9 @@
         "Sí, porque lleva un remolque de un eje.",
         "No, salvo que la M.M.A. del remolque supere la cifra indicada en la señal."
       ],
-      "correcta": 2,
-      "imagen": "../img/test_005_p21.jpg"
+      "correcta": 0,
+      "imagen": "../img/test_005_p21.jpg",
+      "corregida": true
     },
     {
       "texto": "A partir de la señal, ¿cuál es la velocidad máxima en una vía con tres carriles por sentido?",
@@ -257,7 +259,8 @@
         "Cortos y frecuentes.",
         "Largos."
       ],
-      "correcta": 1
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Los niños, ¿cuándo pueden empezar a utilizar los cinturones de seguridad normales?",
