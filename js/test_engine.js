@@ -43,6 +43,7 @@ import { aplicarParcheAPregunta, aplicarParchesATest, normalizarImagen } from '.
 import { etiquetaIntervalo, fechaCortaISO, fmtSeg } from './ui/comun/formato.js';
 import { DURACION_EXAMEN_SEGUNDOS, UMBRAL_AVISO_TIEMPO_SEGUNDOS, PUESTOS_REENCOLAR, TAMANO_BLOQUE_REPASO, TOPE_TIEMPO_SEG } from './datos/config-repaso.js';
 import { letras, ETIQUETA_MADUREZ, ETIQUETA_NIVEL, NIVELES, TECLA_A_NIVEL, MS_SALIDA, SVG_ATTRS, ICONO_CHECK, ICONO_BANDERA, ICONO_ASPA } from './ui/test/presentacion.js';
+import { crearTemporizadorExamen } from './ui/test/temporizador.js';
 
 /**
  * Pregunta normalizada que consume el motor, tanto desde los JSON como desde los parches locales.
@@ -117,17 +118,13 @@ import { letras, ETIQUETA_MADUREZ, ETIQUETA_NIVEL, NIVELES, TECLA_A_NIVEL, MS_SA
   const btnAnadirPregunta = document.getElementById('btnAnadirPregunta');
   const btnVolver = document.getElementById('btnVolver');
   const estadoGuardado = document.getElementById('estadoGuardado');
-  let intervaloTemporizadorExamen = null;
-
-  /**
-   * Detiene el temporizador del examen si está activo.
-   * @returns {void}
-   */
-  function detenerTemporizadorExamen() {
-    if (intervaloTemporizadorExamen === null) return;
-    window.clearInterval(intervaloTemporizadorExamen);
-    intervaloTemporizadorExamen = null;
-  }
+  const temporizador = crearTemporizadorExamen({
+    contenedor: temporizadorExamen,
+    valor: temporizadorExamenValor,
+    duracionSegundos: DURACION_EXAMEN_SEGUNDOS,
+    umbralAvisoSegundos: UMBRAL_AVISO_TIEMPO_SEGUNDOS,
+    alAgotarse: () => { void corregirTest({ porTiempo: true }); }
+  });
 
   if (cabeceraTest) {
     let estaSticky = false;
@@ -160,7 +157,7 @@ import { letras, ETIQUETA_MADUREZ, ETIQUETA_NIVEL, NIVELES, TECLA_A_NIVEL, MS_SA
     : Promise.resolve(null);
 
   window.addEventListener('beforeunload', () => {
-    detenerTemporizadorExamen();
+    temporizador.detener();
     sincronizarFlagsSesion({ keepalive: true }).catch((err) => {
       console.error('Error enviando correcciones al cerrar la página:', err);
     });
@@ -173,7 +170,7 @@ import { letras, ETIQUETA_MADUREZ, ETIQUETA_NIVEL, NIVELES, TECLA_A_NIVEL, MS_SA
         return;
       }
       event.preventDefault();
-      detenerTemporizadorExamen();
+      temporizador.detener();
       btnVolver.dataset.sincronizando = 'true';
       btnVolver.setAttribute('aria-disabled', 'true');
       try {
@@ -575,7 +572,7 @@ import { letras, ETIQUETA_MADUREZ, ETIQUETA_NIVEL, NIVELES, TECLA_A_NIVEL, MS_SA
       contenedor.appendChild(crearTarjetaPregunta(preg, idx));
     });
 
-    if (MODO === 'examen') iniciarTemporizadorExamen();
+    if (MODO === 'examen') temporizador.iniciar();
   }
 
   /**
@@ -774,33 +771,6 @@ import { letras, ETIQUETA_MADUREZ, ETIQUETA_NIVEL, NIVELES, TECLA_A_NIVEL, MS_SA
   }
 
   /**
-   * Inicia el contador regresivo del examen y autocorrige al llegar a cero.
-   * @returns {void}
-   */
-  function iniciarTemporizadorExamen() {
-    if (!temporizadorExamen || !temporizadorExamenValor || MODO !== 'examen') return;
-    temporizadorExamen.hidden = false;
-    const fin = Date.now() + DURACION_EXAMEN_SEGUNDOS * 1000;
-
-    const actualizar = () => {
-      const restantes = Math.max(0, Math.ceil((fin - Date.now()) / 1000));
-      const minutos = Math.floor(restantes / 60);
-      const segundos = restantes % 60;
-      temporizadorExamenValor.textContent = `${String(minutos).padStart(2, '0')}:${String(segundos).padStart(2, '0')}`;
-      temporizadorExamen.setAttribute('aria-label', `Tiempo restante: ${minutos} minutos y ${segundos} segundos`);
-      temporizadorExamen.classList.toggle('temporizador-examen--urgente', restantes <= UMBRAL_AVISO_TIEMPO_SEGUNDOS);
-
-      if (restantes === 0) {
-        detenerTemporizadorExamen();
-        void corregirTest({ porTiempo: true });
-      }
-    };
-
-    actualizar();
-    intervaloTemporizadorExamen = window.setInterval(actualizar, 1000);
-  }
-
-  /**
    * Corrige el intento tradicional, guarda su resultado y sincroniza los flags de sesión.
    * @returns {Promise<void>}
    * @mermaid
@@ -828,7 +798,7 @@ import { letras, ETIQUETA_MADUREZ, ETIQUETA_NIVEL, NIVELES, TECLA_A_NIVEL, MS_SA
     }
 
     corrigiendo = true;
-    detenerTemporizadorExamen();
+    temporizador.detener();
     if (avisoRespuestasIncompletas) avisoRespuestasIncompletas.hidden = true;
     if (btnCorregir) btnCorregir.disabled = true;
 
