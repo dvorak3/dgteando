@@ -41,6 +41,8 @@ import { barajarEnSitio } from './motor/azar.js';
 import { calcularMediana, calcularReferencia } from './motor/examen.js';
 import { aplicarParcheAPregunta, aplicarParchesATest } from './motor/parches.js';
 import { etiquetaIntervalo, fechaCortaISO, fmtSeg } from './ui/comun/formato.js';
+import { DURACION_EXAMEN_SEGUNDOS, UMBRAL_AVISO_TIEMPO_SEGUNDOS, PUESTOS_REENCOLAR, TAMANO_BLOQUE_REPASO, TOPE_TIEMPO_SEG } from './datos/config-repaso.js';
+import { letras, ETIQUETA_MADUREZ, ETIQUETA_NIVEL, NIVELES, TECLA_A_NIVEL, MS_SALIDA, SVG_ATTRS, ICONO_CHECK, ICONO_BANDERA, ICONO_ASPA } from './ui/test/presentacion.js';
 
 /**
  * Pregunta normalizada que consume el motor, tanto desde los JSON como desde los parches locales.
@@ -87,7 +89,6 @@ import { etiquetaIntervalo, fechaCortaISO, fmtSeg } from './ui/comun/formato.js'
   const modoParam = params.get('modo');
   const MODO = ['estudio', 'repaso', 'falladas', 'tema'].includes(modoParam) ? modoParam : 'examen';
   const TEMA_ID = params.get('tema');
-  const letras = ['a', 'b', 'c', 'd'];
   const BANDERA_VISIBLE = ['repaso', 'falladas', 'tema'].includes(modoParam);
 
   /** @type {PreguntaTest[]} Preguntas cargadas para el test tradicional actual. */
@@ -761,9 +762,6 @@ import { etiquetaIntervalo, fechaCortaISO, fmtSeg } from './ui/comun/formato.js'
 
   /* ================= CORRECCIÓN + GUARDADO ================= */
   let corrigiendo = false;
-  const DURACION_EXAMEN_SEGUNDOS = 30 * 60;
-  const UMBRAL_AVISO_TIEMPO_SEGUNDOS = 5 * 60;
-
   /**
    * Devuelve los índices de las preguntas de examen que aún no tienen respuesta.
    * @returns {number[]}
@@ -948,24 +946,6 @@ import { etiquetaIntervalo, fechaCortaISO, fmtSeg } from './ui/comun/formato.js'
    *  Estructura: barra superior persistente (cerrar · progreso · racha)
    *  + escenario (#repasoStage) donde se pinta cada tarjeta.
    * ===================================================================== */
-  const TECLA_A_NIVEL = { '1': 'hard', '2': 'medium', '3': 'easy', '4': 'again' };
-  const NIVELES = [
-    { nivel: 'hard', tecla: '1', etiqueta: 'Hard' },
-    { nivel: 'medium', tecla: '2', etiqueta: 'Medium' },
-    { nivel: 'easy', tecla: '3', etiqueta: 'Easy' },
-    { nivel: 'again', tecla: '4', etiqueta: 'Again' }
-  ];
-  const ETIQUETA_MADUREZ = { nueva: 'Nueva', aprendiendo: 'Aprendiendo', joven: 'Joven', madura: 'Madura' };
-  const ETIQUETA_NIVEL = { hard: 'Hard', medium: 'Medium', easy: 'Easy', again: 'Again' };
-  const PUESTOS_REENCOLAR = 4; // "again": la tarjeta vuelve a salir unos puestos más adelante
-  const TAMANO_BLOQUE_REPASO = 10;
-  const MS_SALIDA = 120;       // duración de la animación de salida de la tarjeta (debe coincidir con .repaso-stage.saliendo en test.css)
-
-  const SVG_ATTRS = 'viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
-  const ICONO_CHECK = `<svg ${SVG_ATTRS}><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
-  const ICONO_BANDERA = `<svg ${SVG_ATTRS}><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>`;
-  const ICONO_ASPA = `<svg ${SVG_ATTRS}><path d="M6 6l12 12M18 6L6 18"/></svg>`;
-
   /**
    * Inicializa la experiencia de repaso Anki y coordina su sesión, tarjetas y vistas.
    * @returns {void}
@@ -1001,7 +981,6 @@ import { etiquetaIntervalo, fechaCortaISO, fmtSeg } from './ui/comun/formato.js'
     let correctaVisual = -1;               // posición (0-based) de la correcta tal y como se ve en pantalla
 
     // --- Medición de tiempo (silenciosa: no se muestra ningún contador) ---
-    const TOPE_TIEMPO_SEG = 60;            // tope por pregunta (= límite oficial DGT: 1 min/pregunta)
     const tiemposSesion = [];              // segundos (tope 60) de las preguntas respondidas en esta sesión
     let inicioTarjeta = null;              // performance.now() al mostrar la tarjeta
     let tiempoActual = 0;                  // tiempo congelado de la tarjeta actual (1 decimal)
