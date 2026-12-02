@@ -1166,11 +1166,23 @@ document.getElementById('inputJson').addEventListener('change', (e) => {
 renderDashboard();
 const raizPanel = document.documentElement;
 if (raizPanel.classList.contains('home-skeleton-loading')) {
-  raizPanel.removeAttribute('aria-busy');
-  raizPanel.classList.add('home-skeleton-atomic-update');
-  raizPanel.classList.remove('home-skeleton-loading');
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => raizPanel.classList.remove('home-skeleton-atomic-update'));
+  const pesosFuente = [400, 500, 600, 700, 800];
+  const textoMuestraFuente = 'dgt-eando Tu panel de preparación teórica 0123456789 áéíóú';
+  const cargasFuente = pesosFuente.map((peso) =>
+    document.fonts.load(`${peso} 16px "Bricolage Grotesque"`, textoMuestraFuente)
+  );
+  Promise.allSettled(cargasFuente).then((resultados) => {
+    resultados
+      .filter((resultado) => resultado.status === 'rejected')
+      .forEach((resultado) => console.error('No se pudo cargar un peso de Bricolage Grotesque:', resultado.reason));
+    return document.fonts.ready;
+  }).then(() => {
+    raizPanel.classList.add('home-skeleton-atomic-update');
+    raizPanel.classList.remove('home-skeleton-loading');
+    raizPanel.removeAttribute('aria-busy');
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => raizPanel.classList.remove('home-skeleton-atomic-update'));
+    });
   });
 }
 sincronizarDesdeNube()

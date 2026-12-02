@@ -8,6 +8,8 @@
 
   <script type="module" src="js/test-mode.js?v=2"></script>
   <script>
+    document.documentElement.classList.add('fuentes-pendientes');
+    document.documentElement.setAttribute('aria-busy', 'true');
     try {
       if (sessionStorage.getItem('dgt_transicion_entrada_test') === '1') {
         document.documentElement.classList.add('transicion-entrada-pendiente');
@@ -158,5 +160,22 @@
   <noscript>Este test necesita JavaScript. <a href="index.html">Volver a la lista</a></noscript>
 
   <script type="module" src="js/test_engine.js?v=49"></script>
+  <script>
+    const pesosFuente = [400, 500, 600, 700, 800];
+    const textoMuestraFuente = 'dgt-eando test preparación teórica 0123456789 áéíóú';
+    const cargasFuente = pesosFuente.map((peso) =>
+      document.fonts.load(`${peso} 16px "Plus Jakarta Sans"`, textoMuestraFuente)
+    );
+    cargasFuente.push(document.fonts.load('italic 400 16px "Plus Jakarta Sans"', textoMuestraFuente));
+    Promise.allSettled(cargasFuente).then((resultados) => {
+      resultados
+        .filter((resultado) => resultado.status === 'rejected')
+        .forEach((resultado) => console.error('No se pudo cargar un peso de Plus Jakarta Sans:', resultado.reason));
+      return document.fonts.ready;
+    }).then(() => {
+      document.documentElement.classList.remove('fuentes-pendientes');
+      document.documentElement.removeAttribute('aria-busy');
+    });
+  </script>
 </body>
 </html>
