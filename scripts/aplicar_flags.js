@@ -60,9 +60,14 @@
 
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { clasificarCategoriaDGT } from '../js/categorias.js';
+import { clasificarCategoriaDGT } from '../js/motor/categorias.js';
+import {
+  elegirUltimaCorreccion,
+  esPreguntaNueva,
+  nombreImagen,
+  validar
+} from './correcciones.js';
 import { crearMensajeCommit } from './mensaje_commit.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -158,64 +163,6 @@ async function descargarPendientes() {
 }
 
 /**
- * Determina si la fila representa una pregunta nueva al final de la lista.
- * @param {FlagPregunta} fila Corrección que se evalúa.
- * @param {PreguntaJSON|undefined|null} pregunta Pregunta que ocupa el índice indicado.
- * @param {number} cantidadPreguntas Número actual de preguntas del test.
- * @returns {boolean} {@code true} si la fila corresponde a una pregunta nueva.
- */
-function esPreguntaNueva(fila, pregunta, cantidadPreguntas) {
-  return fila.es_nueva === true || (!pregunta && fila.pregunta_idx === cantidadPreguntas);
-}
-
-/**
- * Valida una corrección y su destino, incluyendo el caso de preguntas nuevas.
- * @param {FlagPregunta} fila Corrección que se va a validar.
- * @param {PreguntaJSON|undefined|null} pregunta Pregunta en el índice indicado, si existe.
- * @param {number} cantidadPreguntas Número actual de preguntas del test.
- * @returns {string|null} Motivo de rechazo, o {@code null} si la fila es válida.
- */
-function validar(fila, pregunta, cantidadPreguntas) {
-  if (esPreguntaNueva(fila, pregunta, cantidadPreguntas)) {
-    const yaAplicada = pregunta && String(pregunta.id) === String(fila.pregunta_id);
-    if (!yaAplicada && fila.pregunta_idx !== cantidadPreguntas) {
-      return `la pregunta nueva debe añadirse al final (índice esperado ${cantidadPreguntas})`;
-    }
-  } else if (!pregunta) {
-    return `la pregunta nº ${fila.pregunta_idx + 1} no existe en el JSON`;
-  }
-  if (typeof fila.enunciado !== 'string' || !fila.enunciado.trim()) return 'enunciado vacío';
-  if (!Array.isArray(fila.opciones) || fila.opciones.length < 2 || fila.opciones.length > 3) {
-    return 'debe haber 2 o 3 opciones';
-  }
-  if (fila.opciones.some((opcion) => typeof opcion !== 'string' || !opcion.trim())) {
-    return 'hay opciones vacías';
-  }
-  if (!Number.isInteger(fila.correcta) || fila.correcta < 0 || fila.correcta >= fila.opciones.length) {
-    return 'respuesta correcta fuera de rango';
-  }
-  if (!Number.isInteger(fila.test_id) || fila.test_id < 1
-      || !Number.isInteger(fila.pregunta_idx) || fila.pregunta_idx < 0) {
-    return 'identificador de test o índice no válido';
-  }
-  return null;
-}
-
-/**
- * Genera un nombre de archivo estable para la imagen de una pregunta.
- * @param {number|string} testId Identificador del test.
- * @param {number} preguntaIdx Índice de la pregunta.
- * @param {string} storagePath Ruta de origen de la imagen en Storage.
- * @param {string} tipo Tipo MIME de la imagen.
- * @returns {string} Nombre de archivo con extensión y hash de la ruta.
- */
-function nombreImagen(testId, preguntaIdx, storagePath, tipo) {
-  const hash = crypto.createHash('sha256').update(storagePath).digest('hex').slice(0, 12);
-  const extension = tipo === 'image/jpeg' ? 'jpg' : tipo.split('/')[1];
-  return `test_${String(testId).padStart(3, '0')}_pregunta_${preguntaIdx + 1}_${hash}.${extension}`;
-}
-
-/**
  * Descarga y valida una imagen almacenada en Supabase.
  * @param {string} storagePath Ruta relativa de la imagen en Storage.
  * @returns {Promise<ImagenDescargada>} Tipo MIME y contenido binario de la imagen.
@@ -298,23 +245,6 @@ async function escribirAtomico(ruta, texto) {
     await fs.rm(temporal, { force: true });
     throw error;
   }
-}
-
-/**
- * Agrupa filas por pregunta y selecciona la corrección más reciente de cada grupo.
- * @param {FlagPregunta[]} filas Filas de correcciones pendientes.
- * @returns {CorreccionAgrupada[]} Correcciones ganadoras junto con todos sus IDs.
- */
-function elegirUltimaCorreccion(filas) {
-  const porPregunta = new Map();
-  for (const fila of filas) {
-    if (!porPregunta.has(fila.pregunta_id)) porPregunta.set(fila.pregunta_id, []);
-    porPregunta.get(fila.pregunta_id).push(fila);
-  }
-  return [...porPregunta.values()].map((grupo) => {
-    grupo.sort((a, b) => String(b.updated_at).localeCompare(String(a.updated_at)));
-    return { ganadora: grupo[0], ids: grupo.map((fila) => fila.id) };
-  });
 }
 
 /**
