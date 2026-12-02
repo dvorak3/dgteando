@@ -65,7 +65,7 @@ import { normalizarParchePregunta } from "./datos/parche-pregunta.js";
 import { preguntasDeDatosTest } from './datos/pregunta.js';
 import { claveTarjeta } from "./datos/tarjeta.js";
 import { fechaISOLocal, hoyISO, sumarDiasISO, diasEntreISO, formatearFechaActividad } from './motor/fechas.js';
-import { SIN_CATEGORIA, estadisticasPorCategoria, categoriasDebiles } from "./motor/estadisticas.js";
+import { estadisticasPorCategoria, categoriasDebiles } from "./motor/estadisticas.js";
 import { rachaEstudio } from "./motor/racha.js";
 import {
   intervaloPorConfianza,
@@ -74,7 +74,18 @@ import {
   revisionesDeTarjeta,
   calcularProgresoCalificarTarjetaAnki
 } from './motor/srs.js';
-import { calcularProgresoRegistrarFallosEnMazo } from "./motor/mazo.js";
+import {
+  barajarListaAnki as barajarListaAnkiPuro,
+  barajarEvitandoMismoTest as barajarEvitandoMismoTestPuro,
+  muestrearPonderado as muestrearPonderadoPuro,
+  obtenerColaRepasoHoy as calcularColaRepasoHoy,
+  obtenerColaPorTema as calcularColaPorTema
+} from "./motor/cola-repaso.js";
+import {
+  calcularProgresoRegistrarFallosEnMazo,
+  crearTarjeta as crearTarjetaPura,
+  incorporarPreguntasAlMazo as incorporarPreguntasAlMazoPuro
+} from "./motor/mazo.js";
 import { calcularProgresoGuardarResultadoTest } from "./motor/resultados.js";
 import { SUPABASE_KEY, SUPABASE_URL, supabaseClient } from './infra/supabase.js';
 import {
@@ -651,17 +662,7 @@ function categoriaDePregunta(pregunta) {
  * @returns {TarjetaAnki} Tarjeta nueva, aún no estudiada.
  */
 function crearTarjeta(testId, preguntaIdx, hoy = hoyISO(), categoria = null) {
-  const tarjeta = {
-    testId: Number(testId),
-    preguntaIdx: Number(preguntaIdx),
-    madurez: "nueva",
-    fallos: 0,
-    aciertosSeguidos: 0,
-    intervaloDias: 0,
-    proximaRevision: hoy
-  };
-  if (categoria) tarjeta.categoria = categoria;
-  return tarjeta;
+  return crearTarjetaPura(testId, preguntaIdx, hoy, categoria);
 }
 
 /**
@@ -696,29 +697,11 @@ function necesitaInicializarMazo() {
  * @returns {{testsCargados: number, anadidas: number, testsNuevos: number, omitidas: number, categorizadas: number}} Resumen de cambios.
  */
 function incorporarPreguntasAlMazo(progreso, cargas, hoy) {
-  const r = { testsCargados: 0, anadidas: 0, testsNuevos: 0, omitidas: 0, categorizadas: 0 };
-
-  cargas.forEach(({ n, data }) => {
+  const categoriasPorCarga = cargas.map(({ data }) => {
     const preguntas = preguntasDeDatosTest(data);
-    if (!preguntas) return;
-    r.testsCargados++;
-    let anadidasTest = 0;
-    preguntas.forEach((p, idx) => {
-      if (!p || typeof p.correcta !== "number") { r.omitidas++; return; } // sin respuesta correcta no se puede repasar
-      const clave = claveTarjeta(n, idx);
-      const existente = progreso._tarjetas[clave];
-      if (!existente) {
-        progreso._tarjetas[clave] = crearTarjeta(n, idx, hoy, categoriaDePregunta(p));
-        anadidasTest++;
-      } else if (!existente.categoria) {
-        existente.categoria = categoriaDePregunta(p);
-        r.categorizadas++;
-      }
-    });
-    if (anadidasTest > 0) r.testsNuevos++;
-    r.anadidas += anadidasTest;
+    return preguntas ? preguntas.map((pregunta) => categoriaDePregunta(pregunta)) : null;
   });
-  return r;
+  return incorporarPreguntasAlMazoPuro(progreso, cargas, hoy, categoriasPorCarga);
 }
 
 // Carga todos los tests disponibles en data/ e incorpora sus preguntas al mazo como "nueva" (con su categoría).
@@ -953,11 +936,7 @@ function obtenerCategoriasDebiles(max = 3, minRevisiones = 3) {
  * @returns {T[]} La misma lista ya barajada.
  */
 function barajarListaAnki(arr) {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
+  return barajarListaAnkiPuro(arr, Math.random);
 }
 
 // Baraja evitando (si hay variedad) dos tarjetas seguidas del mismo test
@@ -968,17 +947,7 @@ function barajarListaAnki(arr) {
  * @returns {TarjetaAnki[]} Copia barajada con variedad de tests.
  */
 function barajarEvitandoMismoTest(lista, testPrevio = null) {
-  const resto = barajarListaAnki([...lista]);
-  const salida = [];
-  let previo = testPrevio;
-  while (resto.length) {
-    let idx = resto.findIndex((t) => t.testId !== previo);
-    if (idx === -1) idx = 0;
-    const [t] = resto.splice(idx, 1);
-    salida.push(t);
-    previo = t.testId;
-  }
-  return salida;
+  return barajarEvitandoMismoTestPuro(lista, testPrevio, Math.random);
 }
 
 // Sorteo ponderado SIN reemplazo. peso = pesoBase(t) + 0.25 si es de un test distinto al de la tarjeta anterior.
@@ -993,36 +962,7 @@ function barajarEvitandoMismoTest(lista, testPrevio = null) {
  * @returns {TarjetaAnki[]} Tarjetas elegidas.
  */
 function muestrearPonderado(candidatas, cantidad, pesoBase, testPrevio, maxNuevas) {
-  const pool = [...candidatas];
-  const elegidas = [];
-  let previo = testPrevio;
-  let nuevasUsadas = 0;
-
-  while (elegidas.length < cantidad && pool.length) {
-    const pesos = new Array(pool.length);
-    let total = 0;
-    for (let i = 0; i < pool.length; i++) {
-      const t = pool[i];
-      if (t.madurez === "nueva" && nuevasUsadas >= maxNuevas) { pesos[i] = 0; continue; }
-      pesos[i] = pesoBase(t) + (t.testId !== previo ? 0.25 : 0);
-      total += pesos[i];
-    }
-    if (total <= 0) break;
-
-    let r = Math.random() * total;
-    let k = -1;
-    for (let i = 0; i < pool.length; i++) {
-      if (pesos[i] <= 0) continue;
-      k = i;
-      r -= pesos[i];
-      if (r <= 0) break;
-    }
-    const [t] = pool.splice(k, 1);
-    elegidas.push(t);
-    previo = t.testId;
-    if (t.madurez === "nueva") nuevasUsadas++;
-  }
-  return elegidas;
+  return muestrearPonderadoPuro(candidatas, cantidad, pesoBase, testPrevio, maxNuevas, Math.random);
 }
 
 // Cola de repaso de hoy y estadísticas del mazo (respeta obtenerConfigAnki()).
@@ -1048,99 +988,8 @@ function obtenerColaRepasoHoy() {
   const diasRestantes = calcularDiasHastaExamen();
   const config = obtenerConfigAnki();
   const entradas = Object.entries(obtenerTarjetas()).map(([clave, t]) => ({ clave, ...t }));
-
-  const porMadurez = { nueva: 0, aprendiendo: 0, joven: 0, madura: 0 };
-  entradas.forEach((t) => {
-    if (porMadurez[t.madurez] !== undefined) porMadurez[t.madurez]++;
-  });
-
-  const noMaduras = entradas.filter((t) => t.madurez !== "madura");
-  const cuotaBase = Math.ceil(noMaduras.length / Math.max(1, diasRestantes));
-
   const estadisticas = calcularEstadisticasCategorias(entradas);
-  /**
-   * Asigna mayor peso a tarjetas de categorías con una tasa de fallos más alta.
-   * @param {TarjetaAnki} t Tarjeta candidata.
-   * @returns {number} Peso base para el muestreo ponderado.
-   */
-  const pesoBase = (t) => {
-    const c = estadisticas[t.categoria || SIN_CATEGORIA];
-    return 1 + (c ? c.tasaFallo : 0) * 3;
-  };
-
-  const vencidasNoNuevas = entradas.filter((t) => t.madurez !== "nueva" && t.proximaRevision <= hoy);
-  const aprendiendo = vencidasNoNuevas.filter((t) => t.madurez === "aprendiendo");
-  // Repasos (joven/madura) con retraso: entran siempre para que ninguna tarjeta quede sin revisar indefinidamente
-  const repasosConRetraso = vencidasNoNuevas.filter((t) => t.madurez !== "aprendiendo" && t.proximaRevision < hoy);
-  const repasosDeHoy = vencidasNoNuevas.filter((t) => t.madurez !== "aprendiendo" && t.proximaRevision >= hoy);
-  const nuevas = entradas.filter((t) => t.madurez === "nueva" && t.proximaRevision <= hoy);
-
-  const introducidasHoy = entradas.filter((t) => t.introducida === hoy);
-  const forzadasAntiguas = [...aprendiendo, ...repasosConRetraso].filter((t) => t.introducida !== hoy);
-  // Tarjetas ya terminadas hoy (revisadas y programadas para otro día)
-  const hechasHoy = entradas.filter((t) => t.ultimaRevision === hoy && t.proximaRevision > hoy).length;
-
-  // Tope de nuevas al día (0 = sin tope); las ya introducidas hoy cuentan
-  const maxNuevas = config.limiteNuevas > 0
-    ? Math.max(0, config.limiteNuevas - introducidasHoy.length)
-    : Infinity;
-
-  // Huecos que quedan en la cuota para el sorteo ponderado
-  let huecos;
-  if (config.modoLimite === "ilimitado") {
-    huecos = Infinity;
-  } else {
-    const objetivo = config.modoLimite === "personalizado" ? config.limiteDiario : cuotaBase;
-    huecos = Math.max(0, objetivo - forzadasAntiguas.length - introducidasHoy.length);
-  }
-
-  // 1) Urgentes primero, variados entre tests
-  const aprendiendoOrd = barajarEvitandoMismoTest(aprendiendo);
-  const testTrasAprendiendo = aprendiendoOrd.length ? aprendiendoOrd[aprendiendoOrd.length - 1].testId : null;
-  const retrasoOrd = barajarEvitandoMismoTest(repasosConRetraso, testTrasAprendiendo);
-  const ultimaForzada = retrasoOrd.length ? retrasoOrd[retrasoOrd.length - 1] : aprendiendoOrd[aprendiendoOrd.length - 1];
-
-  // 2) Sorteo ponderado por debilidad de categoría entre nuevas y repasos de hoy
-  const elegidas = muestrearPonderado(
-    [...nuevas, ...repasosDeHoy],
-    huecos,
-    pesoBase,
-    ultimaForzada ? ultimaForzada.testId : null,
-    maxNuevas
-  );
-
-  let colaHoy = [...aprendiendoOrd, ...retrasoOrd, ...elegidas];
-
-  if (config.orden === "aleatorio") {
-    colaHoy = barajarEvitandoMismoTest(colaHoy);
-  } else if (config.orden === "nuevas_primero") {
-    // reparto estable: nuevas → aprendiendo → resto (se conserva la variedad dentro de cada bloque)
-    /**
-     * Define el orden de los grupos de madurez en el modo nuevas primero.
-     * @param {TarjetaAnki} t Tarjeta evaluada.
-     * @returns {number} Prioridad de orden.
-     */
-    const rango = (t) => (t.madurez === "nueva" ? 0 : t.madurez === "aprendiendo" ? 1 : 2);
-    colaHoy = colaHoy.map((t, i) => ({ t, i })).sort((a, b) => rango(a.t) - rango(b.t) || a.i - b.i).map((x) => x.t);
-  }
-
-  // Personalizado + límite estricto: se corta exactamente en el límite (descontando lo ya hecho hoy)
-  if (config.modoLimite === "personalizado" && config.limiteEstricto) {
-    colaHoy = colaHoy.slice(0, Math.max(0, config.limiteDiario - hechasHoy));
-  }
-
-  return {
-    totalMazo: entradas.length,
-    nuevas: porMadurez.nueva,
-    aprendiendo: porMadurez.aprendiendo,
-    jovenes: porMadurez.joven,
-    maduras: porMadurez.madura,
-    cuotaDiaria: colaHoy.length, // tarjetas pendientes hoy
-    cuotaBase,                   // ritmo diario teórico: ceil(no maduras / días hasta el examen)
-    diasRestantes,
-    modoLimite: config.modoLimite,
-    colaHoy
-  };
+  return calcularColaRepasoHoy(entradas, config, diasRestantes, hoy, estadisticas, Math.random);
 }
 
 /**
@@ -1156,23 +1005,7 @@ function obtenerColaPorTema(temaId) {
   if (!tema) throw new Error(`El tema "${temaId}" no existe o no está activo.`);
 
   const categoriaMatch = normalizarCategoriaDGT(tema.categoriaMatch);
-  const hoy = hoyISO();
-  const tarjetas = Object.entries(obtenerTarjetas())
-    .map(([clave, tarjeta]) => tarjeta && typeof tarjeta === "object" ? { ...tarjeta, clave } : null)
-    .filter(Boolean)
-    .filter((tarjeta) => tarjeta.categoria
-      && normalizarCategoriaDGT(tarjeta.categoria).includes(categoriaMatch));
-
-  const esVencida = (tarjeta) => tarjeta.madurez !== "nueva" && tarjeta.proximaRevision <= hoy;
-  const prioritarias = tarjetas
-    .filter((tarjeta) => esVencida(tarjeta) || Number(tarjeta.fallos) > 0)
-    .sort((a, b) =>
-      Number(esVencida(b)) - Number(esVencida(a))
-      || Number(b.fallos || 0) - Number(a.fallos || 0)
-      || String(a.proximaRevision || "").localeCompare(String(b.proximaRevision || ""))
-    );
-  const resto = tarjetas.filter((tarjeta) => !esVencida(tarjeta) && !(Number(tarjeta.fallos) > 0));
-  return [...prioritarias, ...barajarEvitandoMismoTest(resto)];
+  return calcularColaPorTema(obtenerTarjetas(), categoriaMatch, hoyISO(), Math.random);
 }
 
 /* ===================================================================== */

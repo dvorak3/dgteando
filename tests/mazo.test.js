@@ -1,0 +1,201 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {
+  crearTarjeta,
+  incorporarPreguntasAlMazo
+} from "../js/motor/mazo.js";
+
+const HOY = "2026-12-02";
+
+test("crearTarjeta conserva exactamente las propiedades actuales", () => {
+  assert.deepStrictEqual(crearTarjeta("7", 0, HOY), {
+    testId: 7,
+    preguntaIdx: 0,
+    madurez: "nueva",
+    fallos: 0,
+    aciertosSeguidos: 0,
+    intervaloDias: 0,
+    proximaRevision: HOY
+  });
+  assert.deepStrictEqual(crearTarjeta(7, 1, HOY, "Velocidad"), {
+    testId: 7,
+    preguntaIdx: 1,
+    madurez: "nueva",
+    fallos: 0,
+    aciertosSeguidos: 0,
+    intervaloDias: 0,
+    proximaRevision: HOY,
+    categoria: "Velocidad"
+  });
+});
+
+test("incorporarPreguntasAlMazo cuenta como omitidas las preguntas no válidas", () => {
+  const progreso = { _tarjetas: {} };
+  const resumen = incorporarPreguntasAlMazo(
+    progreso,
+    [
+      { n: 1, data: { preguntas: [{ texto: "no correcta" }, null] } },
+      { n: 2, data: { invalido: true } }
+    ],
+    HOY,
+    [["Otras normas", "Otras normas"], null]
+  );
+
+  assert.deepStrictEqual(resumen, {
+    testsCargados: 1,
+    anadidas: 0,
+    testsNuevos: 0,
+    omitidas: 2,
+    categorizadas: 0
+  });
+  assert.deepStrictEqual(progreso, { _tarjetas: {} });
+});
+
+test("incorporarPreguntasAlMazo añade tarjetas, completa categorías y omite respuestas inválidas", () => {
+  const progreso = {
+    _tarjetas: {
+      "070_01": {
+        testId: 70,
+        preguntaIdx: 0,
+        madurez: "joven",
+        fallos: 3,
+        aciertosSeguidos: 2,
+        intervaloDias: 4,
+        proximaRevision: "2026-12-06",
+        introducida: "2026-11-20"
+      }
+    }
+  };
+  const cargas = [
+    {
+      n: 70,
+      data: {
+        preguntas: [
+          { texto: "pregunta nueva de velocidad", correcta: 0 },
+          { texto: "sin respuesta" },
+          { texto: "pregunta nueva de señales", correcta: 1, categoria: "Señales" }
+        ]
+      }
+    },
+    {
+      n: 71,
+      data: [
+        { texto: "otra pregunta de velocidad", correcta: 2 },
+        null,
+        { texto: "sin correcta", correcta: "1" }
+      ]
+    },
+    { n: 72, data: { nope: true } }
+  ];
+
+  const resumen = incorporarPreguntasAlMazo(
+    progreso,
+    cargas,
+    HOY,
+    [
+      ["Velocidad", "Otras normas", "Señales"],
+      ["Velocidad", "Otras normas", "Otras normas"],
+      null
+    ]
+  );
+
+  assert.deepStrictEqual(resumen, {
+    testsCargados: 2,
+    anadidas: 2,
+    testsNuevos: 2,
+    omitidas: 3,
+    categorizadas: 1
+  });
+  assert.deepStrictEqual(progreso._tarjetas, {
+    "070_01": {
+      testId: 70,
+      preguntaIdx: 0,
+      madurez: "joven",
+      fallos: 3,
+      aciertosSeguidos: 2,
+      intervaloDias: 4,
+      proximaRevision: "2026-12-06",
+      introducida: "2026-11-20",
+      categoria: "Velocidad"
+    },
+    "070_03": {
+      testId: 70,
+      preguntaIdx: 2,
+      madurez: "nueva",
+      fallos: 0,
+      aciertosSeguidos: 0,
+      intervaloDias: 0,
+      proximaRevision: HOY,
+      categoria: "Señales"
+    },
+    "071_01": {
+      testId: 71,
+      preguntaIdx: 0,
+      madurez: "nueva",
+      fallos: 0,
+      aciertosSeguidos: 0,
+      intervaloDias: 0,
+      proximaRevision: HOY,
+      categoria: "Velocidad"
+    }
+  });
+});
+
+test("incorporarPreguntasAlMazo no reemplaza tarjetas ya categorizadas", () => {
+  const progreso = {
+    _tarjetas: {
+      "001_01": {
+        testId: 1,
+        preguntaIdx: 0,
+        madurez: "joven",
+        fallos: 2,
+        aciertosSeguidos: 1,
+        intervaloDias: 2,
+        proximaRevision: "2026-12-03",
+        introducida: "2026-11-29",
+        categoria: "Velocidad"
+      },
+      "001_02": {
+        testId: 1,
+        preguntaIdx: 1,
+        madurez: "nueva",
+        fallos: 0,
+        aciertosSeguidos: 0,
+        intervaloDias: 0,
+        proximaRevision: HOY,
+        categoria: "Señales"
+      }
+    }
+  };
+  const resumen = incorporarPreguntasAlMazo(
+    progreso,
+    [{
+      n: 1,
+      data: { preguntas: [
+        { texto: "v", correcta: 0, categoria: "Nueva categoría" },
+        { texto: "s", correcta: 1, categoria: "Otra categoría" }
+      ] }
+    }],
+    HOY,
+    [["Nueva categoría", "Otra categoría"]]
+  );
+
+  assert.deepStrictEqual(resumen, {
+    testsCargados: 1,
+    anadidas: 0,
+    testsNuevos: 0,
+    omitidas: 0,
+    categorizadas: 0
+  });
+  assert.deepStrictEqual(progreso._tarjetas["001_01"], {
+    testId: 1,
+    preguntaIdx: 0,
+    madurez: "joven",
+    fallos: 2,
+    aciertosSeguidos: 1,
+    intervaloDias: 2,
+    proximaRevision: "2026-12-03",
+    introducida: "2026-11-29",
+    categoria: "Velocidad"
+  });
+});
