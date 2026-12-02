@@ -102,9 +102,7 @@ export function crearTemas({
     listaTemas.hidden = true;
     listaTemas.setAttribute('aria-busy', 'true');
     listaTemas.classList.remove('temas-grid--preparando');
-    estadoTemas.setAttribute('aria-busy', 'true');
-    estadoTemas.classList.add('estado-temas-cargando');
-    estadoTemas.textContent = 'Cargando temas y preparando tarjetas…';
+    estadoTemas.textContent = '';
     listaTemas.innerHTML = `
       <a class="card tema-card tema-card--fallos" href="test.html?modo=falladas" data-fallos-frecuentes aria-label="Tus fallos más frecuentes">
         <div class="tema-card-superior">
@@ -234,14 +232,10 @@ export function crearTemas({
       await new Promise((resolver) => requestAnimationFrame(resolver));
       listaTemas.classList.remove('temas-grid--preparando');
       listaTemas.setAttribute('aria-busy', 'false');
-      estadoTemas.setAttribute('aria-busy', 'false');
-      estadoTemas.classList.remove('estado-temas-cargando');
       estadoTemas.textContent = '';
     } catch (error) {
       console.error('Error preparando el catálogo de temas:', error);
       listaTemas.setAttribute('aria-busy', 'false');
-      estadoTemas.setAttribute('aria-busy', 'false');
-      estadoTemas.classList.remove('estado-temas-cargando');
       estadoTemas.textContent = 'No se pudieron cargar las preguntas de los temas. Vuelve a intentarlo.';
       cargaTemasEnCurso = null;
     }

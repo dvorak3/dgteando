@@ -70,7 +70,8 @@ test('mantiene ocultas las tarjetas hasta cargar datos e imágenes y calcula su 
     await page.locator('#btnAbrirTemas').click();
     await datosIniciados;
     await expect(page.locator('#vista-temas')).toBeVisible();
-    await expect(page.locator('#estadoTemas')).toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('#vista-temas .temas-cabecera')).toBeVisible();
+    await expect(page.locator('#estadoTemas')).toBeEmpty();
     await expect(page.locator('#listaTemas')).toBeHidden();
     await expect(page.locator('#listaTemas .tema-card').first()).toBeAttached();
 
@@ -83,7 +84,7 @@ test('mantiene ocultas las tarjetas hasta cargar datos e imágenes y calcula su 
 
     await imagenIniciada;
     await expect(page.locator('#listaTemas')).toBeHidden();
-    await expect(page.locator('#estadoTemas')).toHaveAttribute('aria-busy', 'true');
+    await expect(page.locator('#estadoTemas')).toBeEmpty();
     await page.evaluate(() => {
       window.__transicionTarjeta = false;
       document.addEventListener('transitionrun', (evento) => {
