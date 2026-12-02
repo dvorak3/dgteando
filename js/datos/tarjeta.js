@@ -14,4 +14,51 @@ function claveTarjeta(testId, preguntaIdx) {
   return `${String(testId).padStart(3, "0")}_${String(preguntaIdx + 1).padStart(2, "0")}`;
 }
 
-export { claveTarjeta };
+/**
+ * Crea una tarjeta Anki con el mismo estado inicial que storage.js.
+ * @param {number|string} testId Identificador del test.
+ * @param {number|string} preguntaIdx Índice de pregunta desde cero.
+ * @param {string} hoy Fecha ISO de próxima revisión.
+ * @param {?string} [categoria] Categoría opcional.
+ * @returns {import('./tipos.js').Tarjeta}
+ */
+function nuevaTarjeta(testId, preguntaIdx, hoy, categoria) {
+  return {
+    testId: Number(testId),
+    preguntaIdx: Number(preguntaIdx),
+    madurez: "nueva",
+    fallos: 0,
+    aciertosSeguidos: 0,
+    intervaloDias: 0,
+    proximaRevision: hoy,
+    categoria: categoria || undefined,
+    revisiones: undefined,
+    ultimoTiempoSeg: undefined,
+    tiempoMedioSeg: undefined,
+    mejorTiempoSeg: undefined
+  };
+}
+
+/**
+ * Normaliza una tarjeta guardada al esquema de propiedades estable.
+ * @param {Object<string, *>} cruda Tarjeta leída del progreso.
+ * @returns {import('./tipos.js').Tarjeta}
+ */
+function tarjetaDesdeJSON(cruda) {
+  return {
+    testId: cruda.testId,
+    preguntaIdx: cruda.preguntaIdx,
+    madurez: cruda.madurez,
+    fallos: cruda.fallos,
+    aciertosSeguidos: cruda.aciertosSeguidos,
+    intervaloDias: cruda.intervaloDias,
+    proximaRevision: cruda.proximaRevision,
+    categoria: cruda.categoria,
+    revisiones: cruda.revisiones,
+    ultimoTiempoSeg: cruda.ultimoTiempoSeg,
+    tiempoMedioSeg: cruda.tiempoMedioSeg,
+    mejorTiempoSeg: cruda.mejorTiempoSeg
+  };
+}
+
+export { claveTarjeta, nuevaTarjeta, tarjetaDesdeJSON };
