@@ -27,8 +27,9 @@
         "No, no es obligatorio.",
         "No, salvo cuando detrás circule otro vehículo a mayor velocidad."
       ],
-      "correcta": 1,
-      "imagen": "../img/test_004_p04.jpg"
+      "correcta": 2,
+      "imagen": "../img/test_004_p04.jpg",
+      "corregida": true
     },
     {
       "texto": "A partir de la señal que se muestra en la imagen, ¿qué limitaciones existen para los turismos?",
@@ -37,8 +38,9 @@
         "Deben utilizar cadenas para nieve u otro dispositivo equivalente.",
         "No existe restricción alguna para los turismos."
       ],
-      "correcta": 1,
-      "imagen": "../img/test_004_p05.jpg"
+      "correcta": 2,
+      "imagen": "../img/test_004_p05.jpg",
+      "corregida": true
     },
     {
       "texto": "Circular por debajo del límite máximo de velocidad, ¿puede causar accidentes?",
@@ -86,8 +88,9 @@
         "Sí, porque se encuentra fuera de la zona transitable del arcén.",
         "No, porque obstaculiza."
       ],
-      "correcta": 2,
-      "imagen": "../img/test_004_p10.jpg"
+      "correcta": 1,
+      "imagen": "../img/test_004_p10.jpg",
+      "corregida": true
     },
     {
       "texto": "¿Qué significa esta señal?",
