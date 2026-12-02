@@ -39,6 +39,8 @@ import { obtenerTemaDGT } from './categorias.js';
 import { el, escaparHTML, prefiereMovimientoReducido } from './ui/comun/dom.js';
 import { barajarEnSitio } from './motor/azar.js';
 import { calcularMediana, calcularReferencia } from './motor/examen.js';
+import { aplicarParcheAPregunta, aplicarParchesATest } from './motor/parches.js';
+import { etiquetaIntervalo, fechaCortaISO, fmtSeg } from './ui/comun/formato.js';
 
 /**
  * Pregunta normalizada que consume el motor, tanto desde los JSON como desde los parches locales.
@@ -264,69 +266,15 @@ import { calcularMediana, calcularReferencia } from './motor/examen.js';
 
   /* ================= PARCHES DE PREGUNTAS ================= */
   /**
-   * Aplica en memoria los datos normalizados de una corrección.
-   * @param {PreguntaTest} pregunta Pregunta a mutar.
-   * @param {ParchePreguntaTest} parche Corrección persistida.
-   * @returns {PreguntaTest} La misma pregunta ya actualizada.
-   */
-  function aplicarParcheAPregunta(pregunta, parche) {
-    if (!pregunta || !parche) return pregunta;
-    pregunta.texto = parche.enunciado;
-    pregunta.opciones = parche.opciones.slice();
-    pregunta.correcta = parche.correcta;
-    if (parche.explicacion) pregunta.explicacion = parche.explicacion;
-    else delete pregunta.explicacion;
-    if (parche.imagen) pregunta.imagen = parche.imagen;
-    if (parche.imagenStoragePath) pregunta._imagenStoragePath = parche.imagenStoragePath;
-    pregunta.corregida = true;
-    delete pregunta.correcta_detectada;
-    return pregunta;
-  }
-
-  /**
-   * Superpone parches locales aún pendientes y agrega preguntas locales al JSON cargado.
-   * El JSON remoto prevalece frente a parches ya sincronizados que difieran de su contenido.
+   * Obtiene los parches persistidos y los aplica a los datos del test.
    * @param {number} testId Identificador del test cargado.
    * @param {Object|PreguntaTest[]} data Datos originales del test.
    * @returns {Object|PreguntaTest[]} Los mismos datos, con parches aplicables incorporados.
    */
-  function aplicarParchesATest(testId, data) {
+  function aplicarParchesLocalesAlTest(testId, data) {
     if (typeof obtenerParchePregunta !== 'function') return data;
-    const preguntas = preguntasDeDatosTest(data);
-    if (!preguntas) return data;
-    const parches = typeof obtenerParchesPreguntas === 'function'
-      ? Object.values(obtenerParchesPreguntas())
-      : [];
-    parches
-      .filter((parche) => parche.testId === testId)
-      .sort((a, b) => a.preguntaIdx - b.preguntaIdx)
-      .forEach((parche) => {
-        const pregunta = preguntas[parche.preguntaIdx];
-        if (parche.esNueva && !pregunta && parche.preguntaIdx === preguntas.length) {
-          const nueva = {
-            id: claveTarjeta(testId, parche.preguntaIdx),
-            texto: parche.enunciado,
-            opciones: parche.opciones.slice(),
-            correcta: parche.correcta,
-            corregida: true,
-            _localNueva: true
-          };
-          if (parche.explicacion) nueva.explicacion = parche.explicacion;
-          if (parche.imagen) nueva.imagen = parche.imagen;
-          if (parche.imagenStoragePath) nueva._imagenStoragePath = parche.imagenStoragePath;
-          preguntas.push(nueva);
-        } else if (pregunta && !parche.esNueva) {
-          const coincideConJSON = pregunta.texto === parche.enunciado
-            && pregunta.correcta === parche.correcta
-            && Array.isArray(pregunta.opciones)
-            && pregunta.opciones.length === parche.opciones.length
-            && pregunta.opciones.every((opcion, indice) => opcion === parche.opciones[indice]);
-          if (!parche.sincronizado || coincideConJSON) {
-            aplicarParcheAPregunta(pregunta, parche);
-          }
-        }
-    });
-    return data;
+    if (!preguntasDeDatosTest(data)) return data;
+    return aplicarParchesATest(testId, data, obtenerParchesPreguntas());
   }
 
   /* ================= MODAL DE CORRECCIÓN ================= */
@@ -612,15 +560,6 @@ import { calcularMediana, calcularReferencia } from './motor/examen.js';
     const data = await cargarDatosTest(n);
     if (!data) throw new Error(`No se pudo cargar data/test_${String(n).padStart(3, '0')}.json`);
     return data;
-  }
-
-  /**
-   * Normaliza las rutas heredadas de imágenes para usarlas desde test.html.
-   * @param {string} ruta Ruta recibida desde el JSON.
-   * @returns {string} Ruta normalizada o cadena vacía.
-   */
-  function normalizarImagen(ruta) {
-    return ruta ? String(ruta).replace(/^\.\.\//, '') : '';
   }
 
   /* ================= RENDER (modos examen / estudio) ================= */
@@ -1081,20 +1020,6 @@ import { calcularMediana, calcularReferencia } from './motor/examen.js';
      * @param {number} s Tiempo en segundos.
      * @returns {string} Tiempo formateado con sufijo s.
      */
-    const fmtSeg = (s) => `${(Math.round(s * 10) / 10).toFixed(1)}s`;
-
-    /**
-     * Formatea una fecha ISO (AAAA-MM-DD) como fecha breve en español.
-     * @param {string} iso Fecha ISO.
-     * @returns {string} Fecha localizada y abreviada.
-     */
-    function fechaCortaISO(iso) {
-      const [y, m, d] = iso.split('-').map(Number);
-      return new Date(y, m - 1, d)
-        .toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })
-        .replace(/\./g, '');
-    }
-
     // Cronómetro silencioso: solo guarda el instante de inicio; no pinta nada en pantalla
     /**
      * Registra el instante de inicio de la tarjeta actual.
@@ -1190,23 +1115,12 @@ import { calcularMediana, calcularReferencia } from './motor/examen.js';
         .filter((id) => !cacheTests.has(id));
       await Promise.all(ids.map(async (id) => {
         const data = await cargarDatosTest(id);
-        cacheTests.set(id, data ? aplicarParchesATest(id, data) : data);
+        cacheTests.set(id, data ? aplicarParchesLocalesAlTest(id, data) : data);
       }));
       const validas = claves.filter((clave) => preguntaDeClave(clave));
       sesion.total -= claves.length - validas.length;
       sesion.pendientes.push(...validas);
       return validas.length;
-    }
-
-    /**
-     * Convierte el intervalo de repetición en la etiqueta que se muestra en un botón.
-     * @param {'hard'|'medium'|'easy'|'again'} nivel Nivel de confianza.
-     * @param {number} dias Días hasta la siguiente repetición.
-     * @returns {string} Etiqueta localizada del intervalo.
-     */
-    function etiquetaIntervalo(nivel, dias) {
-      if (nivel === 'again' || !(dias > 0)) return 'Hoy';
-      return dias === 1 ? '1 día' : `${dias} días`;
     }
 
     /* ---------- Barra superior (persistente entre tarjetas) ---------- */
@@ -2001,7 +1915,7 @@ import { calcularMediana, calcularReferencia } from './motor/examen.js';
     try {
       const data = await cargarJSONTest(n);
       await sincronizacionInicial;
-      aplicarParchesATest(n, data);
+      aplicarParchesLocalesAlTest(n, data);
       PREGUNTAS = preguntasDeDatosTest(data) || [];
       if (!PREGUNTAS.length) throw new Error('El JSON no contiene preguntas');
       BANDERA_TEST_VISIBLE = PREGUNTAS.length >= 29;

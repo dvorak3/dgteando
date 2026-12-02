@@ -37,3 +37,35 @@ export function enteroPositivo(valor) {
   const n = Number(valor);
   return Number.isInteger(n) && n >= 1 && n <= 999 ? n : null;
 }
+
+/**
+ * Formatea segundos con una cifra decimal.
+ * @param {number} s Tiempo en segundos.
+ * @returns {string} Tiempo formateado con sufijo s.
+ */
+export function fmtSeg(s) {
+  return `${(Math.round(s * 10) / 10).toFixed(1)}s`;
+}
+
+/**
+ * Formatea una fecha ISO (AAAA-MM-DD) como fecha breve en español.
+ * @param {string} iso Fecha ISO.
+ * @returns {string} Fecha localizada y abreviada.
+ */
+export function fechaCortaISO(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d)
+    .toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' })
+    .replace(/\./g, '');
+}
+
+/**
+ * Convierte el intervalo de repetición en la etiqueta que se muestra en un botón.
+ * @param {'hard'|'medium'|'easy'|'again'} nivel Nivel de confianza.
+ * @param {number} dias Días hasta la siguiente repetición.
+ * @returns {string} Etiqueta localizada del intervalo.
+ */
+export function etiquetaIntervalo(nivel, dias) {
+  if (nivel === 'again' || !(dias > 0)) return 'Hoy';
+  return dias === 1 ? '1 día' : `${dias} días`;
+}

@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  etiquetaIntervalo,
   enteroPositivo,
+  fechaCortaISO,
   formatearFechaEspanol,
-  formatearVeces
+  formatearVeces,
+  fmtSeg
 } from '../js/ui/comun/formato.js';
 
 test('formatea el número de intentos de un test', () => {
@@ -22,4 +25,22 @@ test('valida enteros positivos entre 1 y 999', () => {
   assert.equal(enteroPositivo('1'), 1);
   assert.equal(enteroPositivo(999), 999);
   assert.equal(enteroPositivo('1000'), null);
+});
+
+test('formatea tiempos en segundos con una cifra decimal', () => {
+  assert.equal(fmtSeg(0), '0.0s');
+  assert.equal(fmtSeg(1.26), '1.3s');
+  assert.equal(fmtSeg(60), '60.0s');
+});
+
+test('formatea fechas ISO como fecha breve en español', () => {
+  assert.equal(fechaCortaISO('2026-01-05'), 'lun, 5 ene');
+  assert.equal(fechaCortaISO('2026-12-31'), 'jue, 31 dic');
+});
+
+test('convierte niveles e intervalos en etiquetas localizadas', () => {
+  assert.equal(etiquetaIntervalo('again', 3), 'Hoy');
+  assert.equal(etiquetaIntervalo('hard', 1), '1 día');
+  assert.equal(etiquetaIntervalo('easy', 4), '4 días');
+  assert.equal(etiquetaIntervalo('easy', 0), 'Hoy');
 });
