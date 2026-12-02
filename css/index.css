@@ -33,14 +33,14 @@ html.home-skeleton-loading .app-shell :where(*) {
 
 html.home-skeleton-loading .app-shell :where(.card, .tabla-wrapper, .tabla-header) {
   visibility: visible;
-  background-color: var(--bg-suave) !important;
-  border-color: var(--borde) !important;
+  background-color: color-mix(in srgb, var(--bg-suave) 80%, white) !important;
+  border-color: color-mix(in srgb, var(--borde) 80%, white) !important;
 }
 
 html.home-skeleton-loading .app-shell .fila-test {
   visibility: visible;
-  background-color: var(--bg-tarjeta) !important;
-  border-color: var(--borde) !important;
+  background-color: color-mix(in srgb, var(--bg-tarjeta) 90%, var(--bg-suave) 10%) !important;
+  border-color: color-mix(in srgb, var(--borde) 80%, white) !important;
 }
 
 html.home-skeleton-loading .app-shell .card {
@@ -48,7 +48,7 @@ html.home-skeleton-loading .app-shell .card {
 }
 
 html.home-skeleton-loading .app-shell .tabla-header {
-  background-color: var(--info) !important;
+  background-color: color-mix(in srgb, var(--info) 78%, white) !important;
 }
 
 html.home-skeleton-loading .app-shell :where(.sidebar-widgets .card, .tabla-wrapper) {
