@@ -90,4 +90,91 @@ function calcularProgresoGuardarResultadoTest(
   return nuevoProgreso;
 }
 
-export { calcularProgresoGuardarResultadoTest };
+/**
+ * Actualiza el último intento tras corregir una respuesta, sin crear otro intento.
+ * @param {ProgresoUsuario} progreso Estado completo previo.
+ * @param {string} claveTest Clave del test.
+ * @param {number} aciertos Cantidad de respuestas correctas.
+ * @param {number} fallos Cantidad de respuestas incorrectas.
+ * @param {number} total Preguntas totales.
+ * @param {number[]|null} indicesFallados Índices de preguntas incorrectas.
+ * @param {Object[]|null} preguntas Preguntas para registrar categoría en el mazo.
+ * @param {string} hoy Fecha de referencia AAAA-MM-DD.
+ * @param {number} diasRestantes Días que faltan para el examen.
+ * @param {Object<string, string>} categoriasPorIndice Categorías calculadas fuera del motor.
+ * @returns {ProgresoUsuario} Copia actualizada del progreso.
+ */
+function calcularProgresoActualizarResultadoTest(
+  progreso,
+  claveTest,
+  aciertos,
+  fallos,
+  total,
+  indicesFallados,
+  preguntas,
+  hoy,
+  diasRestantes,
+  categoriasPorIndice
+) {
+  const anterior = progreso[claveTest];
+  if (!anterior || !(anterior.intentos > 0)) {
+    return calcularProgresoGuardarResultadoTest(
+      progreso,
+      claveTest,
+      aciertos,
+      fallos,
+      total,
+      indicesFallados,
+      preguntas,
+      hoy,
+      diasRestantes,
+      categoriasPorIndice
+    );
+  }
+
+  let historial = Array.isArray(anterior.historial)
+    ? [...anterior.historial]
+    : [];
+  if (!historial.length) {
+    historial = [{
+      fecha: anterior.ultimo || "Anterior",
+      fallos: Number(anterior.fallos ?? 0)
+    }];
+  }
+  const ultimoIndice = historial.length - 1;
+  historial[ultimoIndice] = {
+    ...historial[ultimoIndice],
+    fallos: Number(fallos)
+  };
+
+  let nuevoProgreso = {
+    ...progreso,
+    [claveTest]: resultadoTestDesdeJSON({
+      ...anterior,
+      aciertos,
+      fallos,
+      total,
+      historial
+    })
+  };
+
+  const testId = parseInt(String(claveTest).replace(/\D/g, ""), 10);
+  if (Number.isFinite(testId)) {
+    nuevoProgreso = calcularProgresoRegistrarFallosEnMazo(
+      nuevoProgreso,
+      testId,
+      indicesFallados,
+      preguntas,
+      hoy,
+      diasRestantes,
+      categoriasPorIndice
+    );
+  }
+
+  return nuevoProgreso;
+}
+
+export {
+  calcularProgresoActualizarResultadoTest,
+  calcularProgresoGuardarResultadoTest
+};

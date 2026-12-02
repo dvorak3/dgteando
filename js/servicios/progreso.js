@@ -28,7 +28,10 @@ import { normalizarParchePregunta } from "../datos/parche-pregunta.js";
 import { claveTarjeta } from "../datos/tarjeta.js";
 import { diasEntreISO, formatearFechaActividad, hoyISO } from "../motor/fechas.js";
 import { rachaEstudio } from "../motor/racha.js";
-import { calcularProgresoGuardarResultadoTest } from "../motor/resultados.js";
+import {
+  calcularProgresoActualizarResultadoTest,
+  calcularProgresoGuardarResultadoTest
+} from "../motor/resultados.js";
 import { obtenerProgreso, guardarProgreso } from "../infra/almacen-local.js";
 
 const FECHA_EXAMEN_DEFECTO = "2026-12-10";
@@ -144,7 +147,7 @@ function categoriaDePregunta(pregunta) {
  * @param {PreguntaDatos[]|null} [preguntas=null] Preguntas para registrar su categoría.
  * @returns {Promise<boolean>} true si se sincronizó con Supabase.
  */
-async function guardarResultadoTest(claveTest, aciertos, fallos, total = 30, indicesFallados = null, preguntas = null) {
+async function persistirResultadoTest(claveTest, aciertos, fallos, total, indicesFallados, preguntas, actualizar) {
   const progreso = obtenerProgreso();
   const fechaActividad = formatearFechaActividad(new Date());
   const testId = parseInt(String(claveTest).replace(/\D/g, ""), 10);
@@ -159,20 +162,61 @@ async function guardarResultadoTest(claveTest, aciertos, fallos, total = 30, ind
       if (pregunta) categoriasPorIndice[idx] = categoriaDePregunta(pregunta);
     });
   }
-  const nuevoProgreso = calcularProgresoGuardarResultadoTest(
-    progreso,
-    claveTest,
-    aciertos,
-    fallos,
-    total,
-    indicesFallados,
-    preguntas,
-    hoy,
-    dias,
-    categoriasPorIndice,
-    fechaActividad
-  );
+  const nuevoProgreso = actualizar
+    ? calcularProgresoActualizarResultadoTest(
+      progreso,
+      claveTest,
+      aciertos,
+      fallos,
+      total,
+      indicesFallados,
+      preguntas,
+      hoy,
+      dias,
+      categoriasPorIndice
+    )
+    : calcularProgresoGuardarResultadoTest(
+      progreso,
+      claveTest,
+      aciertos,
+      fallos,
+      total,
+      indicesFallados,
+      preguntas,
+      hoy,
+      dias,
+      categoriasPorIndice,
+      fechaActividad
+    );
   return await guardarProgreso(nuevoProgreso);
+}
+
+/**
+ * Guarda un intento nuevo y registra sus fallos en el mazo.
+ * @param {string} claveTest Clave del test en progreso.
+ * @param {number} aciertos Cantidad de respuestas correctas.
+ * @param {number} fallos Cantidad de respuestas incorrectas.
+ * @param {number} [total=30] Preguntas totales.
+ * @param {number[]|null} [indicesFallados=null] Índices 0-based de preguntas incorrectas.
+ * @param {PreguntaDatos[]|null} [preguntas=null] Preguntas para registrar su categoría.
+ * @returns {Promise<boolean>} true si se sincronizó con Supabase.
+ */
+async function guardarResultadoTest(claveTest, aciertos, fallos, total = 30, indicesFallados = null, preguntas = null) {
+  return await persistirResultadoTest(claveTest, aciertos, fallos, total, indicesFallados, preguntas, false);
+}
+
+/**
+ * Recalcula y persiste el último intento tras editar una respuesta, sin añadir un intento.
+ * @param {string} claveTest Clave del test en progreso.
+ * @param {number} aciertos Cantidad de respuestas correctas.
+ * @param {number} fallos Cantidad de respuestas incorrectas.
+ * @param {number} [total=30] Preguntas totales.
+ * @param {number[]|null} [indicesFallados=null] Índices 0-based de preguntas incorrectas.
+ * @param {PreguntaDatos[]|null} [preguntas=null] Preguntas para registrar su categoría.
+ * @returns {Promise<boolean>} true si se sincronizó con Supabase.
+ */
+async function actualizarResultadoTest(claveTest, aciertos, fallos, total = 30, indicesFallados = null, preguntas = null) {
+  return await persistirResultadoTest(claveTest, aciertos, fallos, total, indicesFallados, preguntas, true);
 }
 
 /**
@@ -269,6 +313,7 @@ export {
   calcularDiasHastaExamen,
   categoriaDePregunta,
   guardarResultadoTest,
+  actualizarResultadoTest,
   obtenerHistorialTest,
   exportarJSON,
   importarJSON,

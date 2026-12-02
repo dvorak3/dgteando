@@ -24,7 +24,7 @@ export function crearExamen(deps) {
     MODO, contenedor, btnAnadirPregunta, btnCorregir, avisoRespuestasIncompletas,
     estadoGuardado, temporizador, modalCorreccion, sincronizacionInicial,
     obtenerParchePregunta, normalizarImagen, aplicarParcheAPregunta, claveTarjeta,
-    guardarResultadoTest, obtenerProgreso, sincronizarFlagsSesion,
+    guardarResultadoTest, actualizarResultadoTest, obtenerProgreso, sincronizarFlagsSesion,
     mostrarEstadoGuardado, mensajeErrorSincronizacion, tituloNum, mostrarAviso,
     obtenerIdTest, cargarJSONTest, aplicarParchesLocalesAlTest, preguntasDeDatosTest,
     mostrarTestCargado, registrarCorregirTest
@@ -119,10 +119,11 @@ export function crearExamen(deps) {
       testId: Number(window.TEST_ID),
       preguntaIdx,
       pregunta,
-      alGuardar: (parche) => {
+      alGuardar: async (parche) => {
         const seleccionada = tarjeta.querySelector(`input[name="p_${preguntaIdx}"]:checked`);
         const respuesta = seleccionada ? Number(seleccionada.value) : null;
         const estabanBloqueadas = tarjeta.querySelector('input[type="radio"]')?.disabled === true;
+        const cambioRespuestaCorrecta = pregunta.correcta !== parche.correcta;
         aplicarParcheAPregunta(pregunta, parche);
         const actualizada = crearTarjetaPregunta(pregunta, preguntaIdx);
 
@@ -133,6 +134,11 @@ export function crearExamen(deps) {
         tarjeta.replaceWith(actualizada);
         if (respuesta !== null && MODO === 'estudio') {
           marcarCorreccionPregunta(preguntaIdx, respuesta);
+        }
+        if (corrigiendo && cambioRespuestaCorrecta) {
+          const resultado = calcularResultadoTestActual();
+          mostrarPanelResultado(resultado);
+          await actualizarResultadoGuardado(resultado);
         }
       },
       alCerrar: () => {
@@ -232,6 +238,110 @@ export function crearExamen(deps) {
   }
 
   /**
+   * Calcula el resultado vigente usando las respuestas seleccionadas y las respuestas correctas actuales.
+   * @returns {{aciertos: number, fallos: number, total: number, indicesFallados: number[]}}
+   */
+  function calcularResultadoTestActual() {
+    let aciertos = 0;
+    const indicesFallados = [];
+
+    PREGUNTAS.forEach((preg, idx) => {
+      const seleccionado = document.querySelector(`input[name="p_${idx}"]:checked`);
+      const valor = seleccionado ? Number(seleccionado.value) : -1;
+      if (valor === preg.correcta) {
+        aciertos++;
+      } else if (typeof preg.correcta === 'number') {
+        indicesFallados.push(idx);
+      }
+      marcarCorreccionPregunta(idx, valor);
+    });
+
+    const total = PREGUNTAS.length;
+    return { aciertos, fallos: total - aciertos, total, indicesFallados };
+  }
+
+  /**
+   * Actualiza el panel con el resultado recalculado del intento actual.
+   * @param {{aciertos: number, fallos: number, total: number}} resultado Resultado vigente.
+   * @returns {void}
+   */
+  function mostrarPanelResultado({ aciertos, fallos, total }) {
+    const esApto = fallos <= 3;
+    const panel = document.getElementById('resultadoPanel');
+    panel.className = `resultado-panel ${esApto ? 'apto' : 'no-apto'}`;
+    panel.style.display = 'block';
+    panel.innerHTML = `
+      <strong>${esApto ? '¡APTO!' : 'NO APTO'}</strong> —
+      Aciertos: <strong>${aciertos}</strong> / ${total} |
+      Fallos: <strong>${fallos}</strong>
+      <span id="infoIntentos"></span>
+    `;
+  }
+
+  /**
+   * Persiste los cambios del último intento y sincroniza los flags guardados al editar una respuesta.
+   * @param {{aciertos: number, fallos: number, total: number, indicesFallados: number[]}} resultado Resultado recalculado.
+   * @returns {Promise<void>}
+   */
+  async function actualizarResultadoGuardado(resultado) {
+    const clave = `test_${String(window.TEST_ID).padStart(3, '0')}`;
+    mostrarEstadoGuardado('guardando', 'Actualizando resultado...');
+
+    let guardadoNube = true;
+    let falloFlags = false;
+    let correccionesEnviadas = 0;
+    let errorFlags = '';
+    try {
+      await sincronizacionInicial;
+      const guardadoCorrecto = await actualizarResultadoTest(
+        clave,
+        resultado.aciertos,
+        resultado.fallos,
+        resultado.total,
+        resultado.indicesFallados,
+        PREGUNTAS
+      );
+      if (guardadoCorrecto === false) guardadoNube = false;
+
+      const guardado = obtenerProgreso()[clave];
+      const info = document.getElementById('infoIntentos');
+      if (info && guardado) info.innerHTML = ` | Veces realizado: <strong>${guardado.intentos}</strong>`;
+    } catch (err) {
+      console.error('Error actualizando el resultado tras corregir una respuesta:', err);
+      mostrarEstadoGuardado('aviso', 'No se pudo actualizar el resultado corregido; el último guardado se conserva.');
+      return;
+    }
+
+    try {
+      const resultadoFlags = await sincronizarFlagsSesion();
+      falloFlags = !resultadoFlags.ok;
+      correccionesEnviadas = resultadoFlags.enviados || 0;
+    } catch (err) {
+      console.error('Error sincronizando correcciones tras actualizar el resultado:', err);
+      falloFlags = true;
+      errorFlags = mensajeErrorSincronizacion(err);
+    }
+
+    const nFallos = resultado.indicesFallados.length;
+    const notaRepaso = nFallos
+      ? `${nFallos} ${nFallos === 1 ? 'fallo añadido' : 'fallos añadidos'} al repaso Anki`
+      : 'No hay fallos para añadir al repaso Anki';
+    const mensajesEstado = [
+      guardadoNube
+        ? 'Resultado actualizado y progreso guardado en la nube'
+        : 'Resultado actualizado localmente; no se pudo confirmar el guardado en la nube.',
+      correccionesEnviadas
+        ? `${correccionesEnviadas} ${correccionesEnviadas === 1 ? 'corrección enviada' : 'correcciones enviadas'}`
+        : '',
+      falloFlags
+        ? `No se pudieron enviar algunas correcciones; siguen guardadas en este dispositivo.${errorFlags}`
+        : '',
+      notaRepaso
+    ].filter(Boolean);
+    mostrarEstadoGuardado(guardadoNube && !falloFlags ? 'ok' : 'aviso', mensajesEstado.join(' · '));
+  }
+
+  /**
    * Corrige el intento tradicional, guarda su resultado y sincroniza los flags de sesión.
    * @returns {Promise<void>}
    * @mermaid
@@ -263,36 +373,14 @@ export function crearExamen(deps) {
     if (avisoRespuestasIncompletas) avisoRespuestasIncompletas.hidden = true;
     if (btnCorregir) btnCorregir.disabled = true;
 
-    let aciertos = 0;
-    const indicesFallados = []; // pasan al mazo Anki como "again"
-
-    PREGUNTAS.forEach((preg, idx) => {
-      const seleccionado = document.querySelector(`input[name="p_${idx}"]:checked`);
-      const valor = seleccionado ? Number(seleccionado.value) : -1;
-      if (valor === preg.correcta) {
-        aciertos++;
-      } else if (typeof preg.correcta === 'number') {
-        indicesFallados.push(idx);
-      }
-      marcarCorreccionPregunta(idx, valor);
-    });
+    const resultadoActual = calcularResultadoTestActual();
+    const { aciertos, fallos, total, indicesFallados } = resultadoActual;
 
     // Bloquear radios tras corregir
     contenedor.querySelectorAll('input[type="radio"]').forEach(r => r.disabled = true);
 
-    const total = PREGUNTAS.length;
-    const fallos = total - aciertos; // las preguntas sin responder cuentan como fallo
-    const esApto = fallos <= 3;
-
     const panel = document.getElementById('resultadoPanel');
-    panel.className = `resultado-panel ${esApto ? 'apto' : 'no-apto'}`;
-    panel.style.display = 'block';
-    panel.innerHTML = `
-      <strong>${esApto ? '¡APTO!' : 'NO APTO'}</strong> —
-      Aciertos: <strong>${aciertos}</strong> / ${total} |
-      Fallos: <strong>${fallos}</strong>
-      <span id="infoIntentos"></span>
-    `;
+    mostrarPanelResultado(resultadoActual);
     panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
     // Mientras se guarda, el botón de volver permanece oculto para no perder el intento

@@ -2,7 +2,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { calcularProgresoCalificarTarjetaAnki } from '../js/motor/srs.js';
 import { calcularProgresoRegistrarFallosEnMazo } from '../js/motor/mazo.js';
-import { calcularProgresoGuardarResultadoTest } from '../js/motor/resultados.js';
+import {
+  calcularProgresoActualizarResultadoTest,
+  calcularProgresoGuardarResultadoTest
+} from '../js/motor/resultados.js';
 
 const HOY = '2026-12-02';
 const DIAS_EXAMEN = 8;
@@ -248,4 +251,44 @@ test('guardar resultados mantiene la misma forma con o sin historial previo', ()
     Object.keys(sinHistorial.test_070),
     Object.keys(conHistorial.test_070)
   );
+});
+
+test('actualizar resultado corrige el último intento sin duplicarlo y registra los nuevos fallos Anki', () => {
+  const entrada = {
+    test_070: {
+      intentos: 2,
+      aciertos: 29,
+      fallos: 1,
+      total: 30,
+      ultimo: '02/12/2026',
+      historial: [
+        { fecha: '01/12/2026', fallos: 4 },
+        { fecha: '02/12/2026', fallos: 1 }
+      ]
+    }
+  };
+  const original = structuredClone(entrada);
+  const actual = calcularProgresoActualizarResultadoTest(
+    entrada,
+    'test_070',
+    28,
+    2,
+    30,
+    [1, 4],
+    [null, { categoria: 'Velocidad' }, null, null, { categoria: 'Señales' }],
+    HOY,
+    DIAS_EXAMEN,
+    { 1: 'Velocidad', 4: 'Señales' }
+  );
+
+  assert.equal(actual.test_070.intentos, 2);
+  assert.equal(actual.test_070.aciertos, 28);
+  assert.equal(actual.test_070.fallos, 2);
+  assert.deepStrictEqual(actual.test_070.historial, [
+    { fecha: '01/12/2026', fallos: 4 },
+    { fecha: '02/12/2026', fallos: 2 }
+  ]);
+  assert.equal(actual._tarjetas['070_02'].madurez, 'aprendiendo');
+  assert.equal(actual._tarjetas['070_05'].madurez, 'aprendiendo');
+  assert.deepStrictEqual(entrada, original);
 });

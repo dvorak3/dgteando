@@ -11,6 +11,7 @@ import { cargarDatosTest } from './infra/tests-remotos.js';
 import { obtenerParchesPreguntas, obtenerParchePregunta, sincronizarDesdeNube } from './servicios/parches.js';
 import {
   guardarResultadoTest,
+  actualizarResultadoTest,
   obtenerConfigAnki,
   registrarActividadRepasoInteligente
 } from './servicios/progreso.js';
@@ -125,18 +126,19 @@ import { crearRepaso } from './ui/test/repaso.js';
     alAgotarse: () => { void corregirTestAlAgotarse({ porTiempo: true }); }
   });
 
+  let estaSticky = false;
+  function actualizarEstadoSticky() {
+    if (!cabeceraTest) return;
+    const top = cabeceraTest.getBoundingClientRect().top;
+    // El margen asimétrico evita parpadeos por redondeo en el borde sticky.
+    const sticky = top <= (estaSticky ? 4 : 1);
+    if (sticky === estaSticky) return;
+    estaSticky = sticky;
+    cabeceraTest.classList.toggle('is-sticky', sticky);
+  }
+
   if (cabeceraTest) {
-    let estaSticky = false;
-    const actualizarEstadoSticky = () => {
-      const top = cabeceraTest.getBoundingClientRect().top;
-      // El margen asimétrico evita parpadeos por redondeo en el borde sticky.
-      const sticky = top <= (estaSticky ? 4 : 1);
-      if (sticky === estaSticky) return;
-      estaSticky = sticky;
-      cabeceraTest.classList.toggle('is-sticky', sticky);
-    };
     window.addEventListener('scroll', actualizarEstadoSticky, { passive: true });
-    actualizarEstadoSticky();
   }
 
   form.addEventListener('submit', (event) => event.preventDefault());
@@ -200,6 +202,7 @@ import { crearRepaso } from './ui/test/repaso.js';
    */
   function mostrarAviso(html) {
     document.documentElement.classList.remove('modo-test-inicializando');
+    actualizarEstadoSticky();
     if (testCargaInicial) testCargaInicial.hidden = true;
     form.hidden = true;
     form.style.display = 'none';
@@ -216,6 +219,7 @@ import { crearRepaso } from './ui/test/repaso.js';
     form.hidden = false;
     if (testCargaInicial) testCargaInicial.hidden = true;
     document.documentElement.classList.remove('modo-test-inicializando');
+    actualizarEstadoSticky();
   }
 
   /**
@@ -293,7 +297,7 @@ import { crearRepaso } from './ui/test/repaso.js';
     MODO, contenedor, btnAnadirPregunta, btnCorregir, avisoRespuestasIncompletas,
     estadoGuardado, temporizador, modalCorreccion, sincronizacionInicial,
     obtenerParchePregunta, normalizarImagen, aplicarParcheAPregunta, claveTarjeta,
-    guardarResultadoTest, obtenerProgreso, sincronizarFlagsSesion,
+    guardarResultadoTest, actualizarResultadoTest, obtenerProgreso, sincronizarFlagsSesion,
     mostrarEstadoGuardado, mensajeErrorSincronizacion, tituloNum, mostrarAviso,
     obtenerIdTest, cargarJSONTest, aplicarParchesLocalesAlTest, preguntasDeDatosTest,
     mostrarTestCargado, registrarCorregirTest: (callback) => {
