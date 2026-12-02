@@ -36,7 +36,7 @@ test('detecta imports entre capas no permitidas y APIs prohibidas', async (conte
   assert.ok(violaciones.some(({ importa }) => importa === 'fetch('));
 });
 
-test('no informa de dependencias permitidas ni del código legado en js/', async (context) => {
+test('solo permite las raíces de composición en js/ y las exime de reglas de imports', async (context) => {
   const { raiz, raizJs } = await crearRaizJs();
   context.after(() => rm(raiz, { recursive: true, force: true }));
   await mkdir(path.join(raizJs, 'datos'));
@@ -46,7 +46,15 @@ test('no informa de dependencias permitidas ni del código legado en js/', async
   await writeFile(path.join(raizJs, 'motor', 'b.js'), "import '../datos/a.js';");
   await writeFile(path.join(raizJs, 'ui', 'c.js'), "import('../ui/d.js');");
   await writeFile(path.join(raizJs, 'ui', 'd.js'), 'export const d = true;');
-  await writeFile(path.join(raizJs, 'index.js'), "import './ui/c.js';");
+  await writeFile(path.join(raizJs, 'index.js'), "import '../fuera.js';");
+  await writeFile(path.join(raizJs, 'test_engine.js'), '');
+  await writeFile(path.join(raizJs, 'test-mode.js'), '');
+  await writeFile(path.join(raizJs, 'transiciones.js'), '');
 
-  assert.deepEqual(comprobarCapas(raizJs), []);
+  const violaciones = comprobarCapas(raizJs);
+  assert.deepEqual(violaciones, [{
+    archivo: 'transiciones.js',
+    importa: 'archivo raíz',
+    regla: 'js/ solo permite index.js, test_engine.js, test-mode.js directamente'
+  }]);
 });

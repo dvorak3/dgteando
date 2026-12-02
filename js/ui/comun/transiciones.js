@@ -2,7 +2,7 @@
  * @module
  * @remarks Controla las transiciones de entrada y salida respetando las preferencias de movimiento reducido.
  */
-import { prefiereMovimientoReducido } from './ui/comun/dom.js';
+import { prefiereMovimientoReducido } from './dom.js';
 
 const CLASE_ENTRADA_PENDIENTE = 'transicion-entrada-pendiente';
 

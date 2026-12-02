@@ -15,7 +15,7 @@ function claveTarjeta(testId, preguntaIdx) {
 }
 
 /**
- * Crea una tarjeta Anki con el mismo estado inicial que storage.js.
+ * Crea una tarjeta Anki con el estado inicial esperado por el sistema de progreso.
  * @param {number|string} testId Identificador del test.
  * @param {number|string} preguntaIdx Índice de pregunta desde cero.
  * @param {string} hoy Fecha ISO de próxima revisión.

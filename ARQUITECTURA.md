@@ -7,8 +7,7 @@
 - **infra** (`js/infra/`): persistencia local, Supabase y carga de tests remotos.
 - **servicios** (`js/servicios/`): coordina casos de uso entre motor, datos e infraestructura.
 - **ui** (`js/ui/`): componentes de presentación e interacción con el DOM.
-- Las raíces de composición de la aplicación son `js/index.js` y `js/test_engine.js`.
-- Puentes legados: `js/storage.js` reexporta APIs de varias capas; `js/categorias.js` reexporta categorías del motor. Mantenerlos compatibles mientras sigan siendo puntos de entrada.
+- Las raíces de composición son `js/index.js`, `js/test_engine.js` y `js/test-mode.js`; son los únicos `.js` permitidos directamente en `js/` y están exentos de las reglas de imports.
 
 ## Dependencias
 
@@ -24,19 +23,21 @@ Regla general: **ui → servicios → motor/infra → datos**. `motor` e `infra`
 
 ## Árbol resumido
 
-Resumen por carpeta obtenido de `git ls-files js scripts tests tools`:
+Árbol JavaScript según `git ls-files js`:
 
-- `js/`: `index.js`, `test_engine.js`, `test-mode.js`, `storage.js`, `categorias.js`, `transiciones.js`.
+- `js/`: `index.js`, `test_engine.js`, `test-mode.js`.
 - `js/datos/`: `config-anki`, `config-repaso`, `estado-tarjeta`, `parche-pregunta`, `pregunta`, `resultado-test`, `sesion-repaso`, `tarjeta`, `tipos`.
 - `js/motor/`: `azar`, `categorias`, `cola-repaso`, `estadisticas`, `examen`, `fechas`, `mazo`, `parches`, `racha`, `resultados`, `srs`.
 - `js/infra/`: `almacen-local`, `supabase`, `tests-remotos`.
 - `js/servicios/`: `flags`, `mazo`, `parches`, `progreso`, `revision`.
-- `js/ui/comun/`: `dom`, `formato`; `js/ui/correccion/`: `modal-correccion`.
+- `js/ui/comun/`: `dom`, `formato`, `transiciones`; `js/ui/correccion/`: `modal-correccion`.
 - `js/ui/dashboard/`: `copia-seguridad`, `grafica`, `modal-anki`, `paneles`, `tabla`, `temas`.
 - `js/ui/test/`: `examen`, `plantillas`, `presentacion`, `repaso`, `temporizador`.
 - `scripts/`: `aplicar_flags`, `copy-static-assets`, `correcciones`, `mensaje_commit`.
 - `tests/`: `call_graph`, `capas`, `categorias`, `cola-repaso`, `correcciones`, `datos`, `dom`, `estadisticas`, `estructuras`, `examen`, `fechas`, `flags`, `formato`, `mazo`, `mensaje_commit`, `parches`, `plantillas`, `progreso-puro`, `proyecto`, `sesion-repaso`, `srs` (`*.test.js`).
 - `tools/`: `comprobar-capas`, `generate-call-graph`.
+
+Decisión de cierre: se conserva la composición existente y solo se reubica `transiciones.js` en `js/ui/comun/`.
 
 ## Verificación
 

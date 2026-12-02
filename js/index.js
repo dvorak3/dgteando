@@ -2,7 +2,7 @@
  * @module
  * @remarks
  * Renderiza el panel principal de tests y las interfaces de seguimiento del examen y configuración de repaso Anki.
- * Importa explícitamente sus dependencias de storage.js.
+ * Importa explícitamente sus dependencias de servicios e infraestructura.
  *
  * @typedef {Object} HistorialIntentoTest
  * @property {number} [intento] Número de intento registrado.
@@ -33,7 +33,7 @@ import {
 import { obtenerColaRepasoHoy, obtenerColaPorTema } from './servicios/revision.js';
 import { sincronizarDesdeNube } from './servicios/parches.js';
 import { TEMAS_DGT } from './motor/categorias.js';
-import { iniciarTransicionEntrada, transicionarSalida } from './transiciones.js';
+import { iniciarTransicionEntrada, transicionarSalida } from './ui/comun/transiciones.js';
 import { abrirGraficaTest, cerrarModalGrafica } from './ui/dashboard/grafica.js';
 import { crearCopiaSeguridad } from './ui/dashboard/copia-seguridad.js';
 import { crearModalAnki } from './ui/dashboard/modal-anki.js';

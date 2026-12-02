@@ -50,12 +50,12 @@ export function crearRepaso(deps) {
    * ```mermaid
    * sequenceDiagram
    *   participant UI as Interfaz
-   *   participant Store as storage.js
+   *   participant Progreso as Servicios de progreso
    *   participant Tests as data/test_XXX.json
-   *   UI->>Store: sincronizar progreso y mazo
-   *   Store->>Tests: cargar preguntas del bloque
-   *   Tests-->>Store: preguntas válidas
-   *   Store-->>UI: tarjetas listas
+   *   UI->>Progreso: sincronizar progreso y mazo
+   *   Progreso->>Tests: cargar preguntas del bloque
+   *   Tests-->>Progreso: preguntas válidas
+   *   Progreso-->>UI: tarjetas listas
    *   UI->>UI: mostrar pregunta y capturar respuesta
    * ```
    */
@@ -679,10 +679,10 @@ export function crearRepaso(deps) {
      * ```mermaid
      * sequenceDiagram
      *   participant UI as Repaso
-     *   participant Store as storage.js
-     *   UI->>Store: esperarGuardadoProgreso()
-     *   UI->>Store: sincronizarFlagsSesion()
-     *   Store-->>UI: resultado de sincronización
+     *   participant Progreso as Servicios de progreso
+     *   UI->>Progreso: esperarGuardadoProgreso()
+     *   UI->>Progreso: sincronizarFlagsSesion()
+     *   Progreso-->>UI: resultado de sincronización
      *   UI->>UI: renderizar resumen y avisos
      * ```
      */

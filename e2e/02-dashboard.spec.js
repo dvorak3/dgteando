@@ -2,7 +2,7 @@ import { test, expect } from './fixtures.js';
 import { activityDate, localDate } from './helpers.js';
 
 test('actualiza fecha, racha, resumen Anki y tabla desde el progreso sembrado', async ({ page, app }) => {
-  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.setViewportSize({ width: 1280, height: 900 });
   const seeded = {
     _meta: {
       fechaExamen: localDate(10),
@@ -38,5 +38,9 @@ test('actualiza fecha, racha, resumen Anki y tabla desde el progreso sembrado', 
 
   await page.locator('#btnFechaExamen').click();
   await page.locator('#inputFechaExamen').fill(localDate(25));
-  await page.locator('#btnGuardarFecha').click({ timeout: 1_500 });
+  await page.locator('#btnGuardarFecha').click();
+  await expect.poll(() => page.evaluate(() =>
+    JSON.parse(localStorage.getItem('progreso_tests'))._meta.fechaExamen
+  )).toBe(localDate(25));
+  await expect(page.locator('#examenDiasNum')).toHaveText('25');
 });

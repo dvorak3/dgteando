@@ -327,7 +327,7 @@ export function crearExamen(deps) {
       await sincronizacionInicial;                       // parte del progreso más reciente de la nube
       const clave = `test_${String(window.TEST_ID).padStart(3, '0')}`;  // misma clave que usa index.js
       const resultado = await guardarResultadoTest(clave, aciertos, fallos, total, indicesFallados, PREGUNTAS);
-      if (resultado === false) guardadoNube = false;     // storage.js devuelve false si Supabase falló
+      if (resultado === false) guardadoNube = false;     // guardarResultadoTest devuelve false si Supabase falló
 
       const guardado = obtenerProgreso()[clave];
       const info = document.getElementById('infoIntentos');

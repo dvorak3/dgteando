@@ -15,6 +15,7 @@ const REGLAS_CAPA = {
 };
 const CAPAS = new Set(Object.keys(REGLAS_CAPA));
 const API_PROHIBIDA = new Set(['document', 'window', 'localStorage']);
+const RAICES_COMPOSICION = new Set(['index.js', 'test_engine.js', 'test-mode.js']);
 
 function listarArchivosJs(directorio) {
   return readdirSync(directorio, { withFileTypes: true })
@@ -121,6 +122,17 @@ function comprobarCapas(raizJs) {
 
   for (const archivoAbsoluto of listarArchivosJs(raiz).sort()) {
     const relativo = path.relative(raiz, archivoAbsoluto).split(path.sep).join('/');
+    if (!relativo.includes('/')) {
+      if (!RAICES_COMPOSICION.has(relativo)) {
+        violaciones.push({
+          archivo: relativo,
+          importa: 'archivo raíz',
+          regla: `js/ solo permite ${[...RAICES_COMPOSICION].join(', ')} directamente`
+        });
+      }
+      continue;
+    }
+
     const capa = relativo.split('/')[0];
     if (!CAPAS.has(capa)) continue;
 

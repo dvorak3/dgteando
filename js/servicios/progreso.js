@@ -114,7 +114,7 @@ function calcularDiasHastaExamen() {
 }
 
 // Categoría de una pregunta del JSON: respeta su campo "categoria" y, si no, la calcula.
-const CATEGORIA_FALLBACK = "Normativa general"; // solo si categorias.js no estuviera cargado
+const CATEGORIA_FALLBACK = "Normativa general"; // respaldo si no puede obtenerse una categoría
 
 /**
  * Obtiene la categoría explícita o calculada de una pregunta.
