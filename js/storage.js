@@ -53,6 +53,7 @@ import {
   normalizarCategoriaDGT,
   obtenerTemaDGT
 } from "./categorias.js";
+import { fechaISOLocal, hoyISO, sumarDiasISO, diasEntreISO } from './motor/fechas.js';
 import { createClient } from '@supabase/supabase-js';
 
 const SUPABASE_URL = "https://ypjqxvkqsuyouoriddsk.supabase.co";
@@ -348,51 +349,6 @@ async function registrarActividadRepasoInteligente() {
 /* =====================================================================
  *  ANKI: fechas, carga de tests, tarjetas, madurez e intervalos
  * ===================================================================== */
-
-// Fecha local en formato "YYYY-MM-DD"
-/**
- * Formatea una fecha local como AAAA-MM-DD sin convertirla a UTC.
- * @param {Date} d Fecha local.
- * @returns {string} Fecha ISO local.
- */
-function fechaISOLocal(d) {
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const dia = String(d.getDate()).padStart(2, "0");
-  return `${y}-${m}-${dia}`;
-}
-
-/**
- * Obtiene la fecha local actual con formato AAAA-MM-DD.
- * @returns {string} Fecha actual.
- */
-function hoyISO() {
-  return fechaISOLocal(new Date());
-}
-
-/**
- * Suma días de calendario a una fecha ISO.
- * @param {string} iso Fecha inicial AAAA-MM-DD.
- * @param {number} dias Cantidad de días que sumar.
- * @returns {string} Nueva fecha AAAA-MM-DD.
- */
-function sumarDiasISO(iso, dias) {
-  const [y, m, d] = iso.split("-").map(Number);
-  return fechaISOLocal(new Date(y, m - 1, d + dias));
-}
-
-// Días de "desde" a "hasta" (ambas "YYYY-MM-DD"); negativo si hasta es anterior
-/**
- * Calcula la diferencia entre dos fechas ISO en días de calendario.
- * @param {string} desde Fecha inicial.
- * @param {string} hasta Fecha final.
- * @returns {number} Días de diferencia; puede ser negativo.
- */
-function diasEntreISO(desde, hasta) {
-  const [y1, m1, d1] = desde.split("-").map(Number);
-  const [y2, m2, d2] = hasta.split("-").map(Number);
-  return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
-}
 
 // Días que faltan para el examen (mínimo 1)
 /**
