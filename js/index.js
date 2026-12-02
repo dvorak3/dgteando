@@ -12,26 +12,27 @@
 
 import {
   borrarProgreso,
-  asegurarCategoriasDGT,
   calcularRachaEstudio,
   exportarJSON,
   guardarConfigAnki,
   guardarFechaExamen,
   importarJSON,
-  necesitaInicializarMazo,
-  obtenerColaRepasoHoy,
-  obtenerColaPorTema,
   obtenerConfigAnki,
   obtenerFechaExamen,
-  obtenerHistorialTest,
-  obtenerProgreso,
+  obtenerHistorialTest
+} from './servicios/progreso.js';
+import { obtenerProgreso } from './infra/almacen-local.js';
+import {
+  asegurarCategoriasDGT,
+  necesitaInicializarMazo,
   obtenerTarjetas,
   reiniciarProgresoAnki,
-  sincronizarDesdeNube,
   sincronizarNuevosTestsAlMazo,
   sincronizarTestsSiToca
-} from './storage.js';
-import { TEMAS_DGT } from './categorias.js';
+} from './servicios/mazo.js';
+import { obtenerColaRepasoHoy, obtenerColaPorTema } from './servicios/revision.js';
+import { sincronizarDesdeNube } from './servicios/parches.js';
+import { TEMAS_DGT } from './motor/categorias.js';
 import { iniciarTransicionEntrada, transicionarSalida } from './transiciones.js';
 import { abrirGraficaTest, cerrarModalGrafica } from './ui/dashboard/grafica.js';
 import { crearCopiaSeguridad } from './ui/dashboard/copia-seguridad.js';
