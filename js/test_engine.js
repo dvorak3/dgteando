@@ -37,6 +37,8 @@ import {
 } from './storage.js';
 import { obtenerTemaDGT } from './categorias.js';
 import { el, escaparHTML, prefiereMovimientoReducido } from './ui/comun/dom.js';
+import { barajarEnSitio } from './motor/azar.js';
+import { calcularMediana, calcularReferencia } from './motor/examen.js';
 
 /**
  * Pregunta normalizada que consume el motor, tanto desde los JSON como desde los parches locales.
@@ -1061,8 +1063,6 @@ import { el, escaparHTML, prefiereMovimientoReducido } from './ui/comun/dom.js';
 
     // --- Medición de tiempo (silenciosa: no se muestra ningún contador) ---
     const TOPE_TIEMPO_SEG = 60;            // tope por pregunta (= límite oficial DGT: 1 min/pregunta)
-    const REFERENCIA_INICIAL_SEG = 10;     // mediana "neutral" mientras haya < 3 respuestas
-    const MIN_RESPUESTAS_MEDIANA = 3;
     const tiemposSesion = [];              // segundos (tope 60) de las preguntas respondidas en esta sesión
     let inicioTarjeta = null;              // performance.now() al mostrar la tarjeta
     let tiempoActual = 0;                  // tiempo congelado de la tarjeta actual (1 decimal)
@@ -1075,33 +1075,6 @@ import { el, escaparHTML, prefiereMovimientoReducido } from './ui/comun/dom.js';
     let tiemposPrevios = [];
     let primeraVezActual = false;
     let pausaCorreccion = null;
-
-    // Fisher–Yates (modifica y devuelve el array)
-    /**
-     * Baraja un array in situ mediante Fisher–Yates.
-     * @template T
-     * @param {T[]} arr Elementos que se mezclarán.
-     * @returns {T[]} El mismo array, ya barajado.
-     */
-    function barajarArray(arr) {
-      for (let i = arr.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [arr[i], arr[j]] = [arr[j], arr[i]];
-      }
-      return arr;
-    }
-
-    /**
-     * Calcula la mediana de una colección numérica sin modificarla.
-     * @param {number[]} valores Valores de entrada.
-     * @returns {number} Mediana o cero si no hay valores.
-     */
-    function calcularMediana(valores) {
-      if (!valores.length) return 0;
-      const orden = [...valores].sort((a, b) => a - b);
-      const mitad = Math.floor(orden.length / 2);
-      return orden.length % 2 ? orden[mitad] : (orden[mitad - 1] + orden[mitad]) / 2;
-    }
 
     /**
      * Formatea segundos con una cifra decimal.
@@ -1141,23 +1114,6 @@ import { el, escaparHTML, prefiereMovimientoReducido } from './ui/comun/dom.js';
       const seg = Math.min(TOPE_TIEMPO_SEG, (performance.now() - inicioTarjeta) / 1000);
       inicioTarjeta = null;
       tiempoActual = Math.round(seg * 10) / 10;
-    }
-
-    // Tiempo esperado para ESTA tarjeta:
-    //   con historial (tiempoMedioSeg > 0): 65 % su tiempo medio histórico + 35 % mediana de hoy
-    //   sin historial: la mediana de hoy (10 s de referencia neutral mientras haya < 3 respuestas)
-    /**
-     * Combina el historial de la tarjeta con el ritmo reciente de la sesión.
-     * @param {number[]} tiemposPrevios Tiempos de respuesta anteriores de esta sesión.
-     * @param {number} tiempoMedioTarjeta Media histórica de la tarjeta, si existe.
-     * @returns {{real: boolean, medianaHoy: number, hist: boolean, esperado: number}} Referencia calculada.
-     */
-    function calcularReferencia(tiemposPrevios, tiempoMedioTarjeta) {
-      const real = tiemposPrevios.length >= MIN_RESPUESTAS_MEDIANA;
-      const medianaHoy = real ? calcularMediana(tiemposPrevios) : REFERENCIA_INICIAL_SEG;
-      const hist = Number(tiempoMedioTarjeta) > 0;
-      const esperado = hist ? (0.65 * Number(tiempoMedioTarjeta)) + (0.35 * medianaHoy) : medianaHoy;
-      return { real, medianaHoy, hist, esperado };
     }
 
     // La sugerencia solo destaca un botón: la calificación final la elige siempre el usuario.
@@ -1371,7 +1327,7 @@ import { el, escaparHTML, prefiereMovimientoReducido } from './ui/comun/dom.js';
     function generarOrdenVisual() {
       const barajar = typeof obtenerConfigAnki === 'function' && obtenerConfigAnki().barajarOpciones === true;
       ordenVisual = pregActual.opciones.map((_, i) => i);
-      if (barajar) barajarArray(ordenVisual);
+      if (barajar) barajarEnSitio(ordenVisual);
       correctaVisual = ordenVisual.indexOf(pregActual.correcta);
     }
 
