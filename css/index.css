@@ -538,11 +538,6 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
   padding: 14px;
 }
 
-.resumen-examenes .widget-card-racha {
-  align-self: start;
-  min-height: 199px;
-}
-
 .resumen-examenes .widget-top {
   justify-content: flex-start;
   margin-bottom: 10px;
@@ -667,14 +662,6 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
   color: var(--texto-secundario);
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
-}
-
-.racha-mensaje {
-  margin-top: 6px;
-  color: var(--texto-secundario);
-  font-size: var(--text-2xs);
-  font-weight: var(--weight-medium);
-  line-height: 1.35;
 }
 
 .racha-badge-hoy {

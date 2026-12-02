@@ -91,7 +91,6 @@ export function crearPaneles({
     const rachaTexto = document.getElementById('rachaDiasTexto');
     const rachaContexto = document.getElementById('rachaContexto');
     const rachaUnidad = document.getElementById('rachaUnidad');
-    const rachaMensaje = document.getElementById('rachaMensaje');
     const rachaBadge = document.getElementById('rachaBadge');
     rachaTexto.textContent = dias;
     rachaUnidad.textContent = dias === 1 ? 'día' : 'días';
@@ -101,17 +100,11 @@ export function crearPaneles({
     rachaContexto.setAttribute('aria-label', descripcion);
     rachaContexto.title = descripcion;
 
-    if (dias === 0) {
-      rachaMensaje.textContent = 'Completa un test o responde 10 preguntas de repaso inteligente para iniciar tu racha.';
-      rachaBadge.textContent = 'Sin racha activa';
-      rachaBadge.classList.remove('completado');
-    } else if (practicoHoy) {
-      rachaMensaje.textContent = '¡Gran ritmo! Ya has sumado práctica en el día de hoy.';
-      rachaBadge.textContent = 'Objetivo de hoy cumplido';
+    if (practicoHoy) {
+      rachaBadge.textContent = '¡Gran ritmo! Objetivo de hoy cumplido';
       rachaBadge.classList.add('completado');
     } else {
-      rachaMensaje.textContent = 'Completa un test o responde 10 preguntas de repaso inteligente para avanzar; la racha solo se pierde tras dos días seguidos sin actividad.';
-      rachaBadge.textContent = 'Pendiente hoy';
+      rachaBadge.textContent = dias === 0 ? 'Sin racha activa' : 'Pendiente hoy';
       rachaBadge.classList.remove('completado');
     }
   }

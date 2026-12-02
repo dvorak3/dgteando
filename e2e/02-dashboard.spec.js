@@ -26,6 +26,32 @@ test('muestra el icono de la app junto al nombre de marca', async ({ page, app }
   expect(accentBackground[2]).toBeGreaterThan(accentBackground[1]);
 });
 
+test('muestra el estado pendiente solo en la píldora y conserva el skeleton compacto', async ({ page, app }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await app.seedProgress({
+    _meta: { diasRepasoInteligente: [activityDate(-1)] },
+    _tarjetas: {}
+  });
+  await page.goto('index.html');
+
+  const badge = page.locator('#rachaBadge');
+  await expect(badge).toHaveText('Pendiente hoy');
+  await expect(badge).not.toHaveClass(/completado/);
+  await expect(page.locator('#rachaMensaje, .racha-mensaje')).toHaveCount(0);
+
+  const resumen = page.locator('.resumen-examenes');
+  const alturasNormales = await resumen.locator('.widget-card').evaluateAll((cards) =>
+    cards.map((card) => card.getBoundingClientRect().height)
+  );
+  expect(alturasNormales.every((altura) => altura < 199)).toBe(true);
+
+  await page.evaluate(() => document.documentElement.classList.add('home-skeleton-loading'));
+  const alturasSkeleton = await resumen.locator('.widget-card').evaluateAll((cards) =>
+    cards.map((card) => card.getBoundingClientRect().height)
+  );
+  expect(alturasSkeleton).toEqual(alturasNormales);
+});
+
 test('mantiene ocultas las tarjetas hasta cargar datos e imágenes y calcula su layout antes de animar', async ({ page, app }) => {
   await app.seedProgress({
     _meta: { ankiInicializado: true },
@@ -163,6 +189,8 @@ test('actualiza fecha, racha, resumen Anki y tabla desde el progreso sembrado', 
   await page.goto('index.html');
 
   await expect(page.locator('#rachaDiasTexto')).toHaveText('2');
+  await expect(page.locator('#rachaBadge')).toHaveText('¡Gran ritmo! Objetivo de hoy cumplido');
+  await expect(page.locator('#rachaBadge')).toHaveClass(/completado/);
   await expect(page.locator('#ankiTotalSeguimiento')).toHaveText('3 en seguimiento');
   await expect(page.locator('#ankiCuotaNum')).toHaveText('1');
   const testOne = page.locator('.fila-test[data-num="001"]');
