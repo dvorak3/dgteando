@@ -4,6 +4,7 @@
  */
 
 import { calcularProgresoRegistrarFallosEnMazo } from "./mazo.js";
+import { resultadoTestDesdeJSON } from "../datos/resultado-test.js";
 
 /**
  * @typedef {Object<string, *>} ProgresoUsuario
@@ -63,14 +64,14 @@ function calcularProgresoGuardarResultadoTest(
 
   let nuevoProgreso = {
     ...progreso,
-    [claveTest]: {
+    [claveTest]: resultadoTestDesdeJSON({
       intentos: (anterior.intentos || 0) + 1,
       aciertos,
       fallos,
       total,
       ultimo: fechaActividad,
       historial
-    }
+    })
   };
 
   const testId = parseInt(String(claveTest).replace(/\D/g, ""), 10);

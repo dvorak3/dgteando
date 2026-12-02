@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  calcularProgresoRegistrarFallosEnMazo,
   crearTarjeta,
   incorporarPreguntasAlMazo
 } from "../js/motor/mazo.js";
@@ -15,7 +16,15 @@ test("crearTarjeta conserva exactamente las propiedades actuales", () => {
     fallos: 0,
     aciertosSeguidos: 0,
     intervaloDias: 0,
-    proximaRevision: HOY
+    proximaRevision: HOY,
+    categoria: undefined,
+    introducida: undefined,
+    ultimaRevision: undefined,
+    revisiones: undefined,
+    ultimoTiempoSeg: undefined,
+    tiempoMedioSeg: undefined,
+    nTiempos: undefined,
+    mejorTiempoSeg: undefined
   });
   assert.deepStrictEqual(crearTarjeta(7, 1, HOY, "Velocidad"), {
     testId: 7,
@@ -25,8 +34,41 @@ test("crearTarjeta conserva exactamente las propiedades actuales", () => {
     aciertosSeguidos: 0,
     intervaloDias: 0,
     proximaRevision: HOY,
-    categoria: "Velocidad"
+    categoria: "Velocidad",
+    introducida: undefined,
+    ultimaRevision: undefined,
+    revisiones: undefined,
+    ultimoTiempoSeg: undefined,
+    tiempoMedioSeg: undefined,
+    nTiempos: undefined,
+    mejorTiempoSeg: undefined
   });
+});
+
+test("tarjetas nuevas y antiguas sin opcionales tienen la misma forma", () => {
+  const antigua = {
+    testId: 7,
+    preguntaIdx: 0,
+    madurez: "nueva",
+    fallos: 0,
+    aciertosSeguidos: 0,
+    intervaloDias: 0,
+    proximaRevision: HOY
+  };
+  const salidaAntigua = calcularProgresoRegistrarFallosEnMazo(
+    { _tarjetas: { "007_01": antigua } },
+    7,
+    [0],
+    null,
+    HOY,
+    8,
+    {}
+  );
+
+  assert.deepStrictEqual(
+    Object.keys(crearTarjeta(7, 0, HOY)),
+    Object.keys(salidaAntigua._tarjetas["007_01"])
+  );
 });
 
 test("incorporarPreguntasAlMazo cuenta como omitidas las preguntas no válidas", () => {
@@ -116,7 +158,13 @@ test("incorporarPreguntasAlMazo añade tarjetas, completa categorías y omite re
       intervaloDias: 4,
       proximaRevision: "2026-12-06",
       introducida: "2026-11-20",
-      categoria: "Velocidad"
+      categoria: "Velocidad",
+      ultimaRevision: undefined,
+      revisiones: undefined,
+      ultimoTiempoSeg: undefined,
+      tiempoMedioSeg: undefined,
+      nTiempos: undefined,
+      mejorTiempoSeg: undefined
     },
     "070_03": {
       testId: 70,
@@ -126,7 +174,14 @@ test("incorporarPreguntasAlMazo añade tarjetas, completa categorías y omite re
       aciertosSeguidos: 0,
       intervaloDias: 0,
       proximaRevision: HOY,
-      categoria: "Señales"
+      categoria: "Señales",
+      introducida: undefined,
+      ultimaRevision: undefined,
+      revisiones: undefined,
+      ultimoTiempoSeg: undefined,
+      tiempoMedioSeg: undefined,
+      nTiempos: undefined,
+      mejorTiempoSeg: undefined
     },
     "071_01": {
       testId: 71,
@@ -136,7 +191,14 @@ test("incorporarPreguntasAlMazo añade tarjetas, completa categorías y omite re
       aciertosSeguidos: 0,
       intervaloDias: 0,
       proximaRevision: HOY,
-      categoria: "Velocidad"
+      categoria: "Velocidad",
+      introducida: undefined,
+      ultimaRevision: undefined,
+      revisiones: undefined,
+      ultimoTiempoSeg: undefined,
+      tiempoMedioSeg: undefined,
+      nTiempos: undefined,
+      mejorTiempoSeg: undefined
     }
   });
 });

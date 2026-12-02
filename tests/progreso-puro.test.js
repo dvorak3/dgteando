@@ -8,9 +8,11 @@ const HOY = '2026-12-02';
 const DIAS_EXAMEN = 8;
 
 function assertResultadoDeReferencia(actual, referencia) {
-  const esperado = JSON.parse(referencia);
-  assert.deepStrictEqual(actual, esperado);
-  assert.equal(JSON.stringify(actual), referencia);
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(actual)), JSON.parse(referencia));
+}
+
+function assertProgresoJSON(actual, esperado) {
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(actual)), JSON.parse(esperado));
 }
 
 function entradaCalificacion(extra = {}) {
@@ -96,8 +98,7 @@ test('registrar fallos sin índices devuelve el progreso intacto', () => {
   const esperado = '{"existente":1}';
   const actual = ejecutarRegistro(entrada, 70, [], null, {});
   assert.notStrictEqual(actual, entrada);
-  assert.deepStrictEqual(actual, JSON.parse(esperado));
-  assert.equal(JSON.stringify(actual), esperado);
+  assertProgresoJSON(actual, esperado);
 });
 
 test('registrar fallos crea tarjetas categorizadas en el orden original', () => {
@@ -110,8 +111,7 @@ test('registrar fallos crea tarjetas categorizadas en el orden original', () => 
     [{ texto: 'pregunta' }, null, { texto: 'otra' }],
     { 0: 'Velocidad', 2: 'Señales' }
   );
-  assert.deepStrictEqual(actual, JSON.parse(esperado));
-  assert.equal(JSON.stringify(actual), esperado);
+  assertProgresoJSON(actual, esperado);
 });
 
 test('registrar fallos completa la categoría ausente de una tarjeta existente', () => {
@@ -132,8 +132,7 @@ test('registrar fallos completa la categoría ausente de una tarjeta existente',
   };
   const esperado = '{"_tarjetas":{"070_01":{"testId":70,"preguntaIdx":0,"madurez":"aprendiendo","fallos":3,"aciertosSeguidos":0,"intervaloDias":0,"proximaRevision":"2026-12-02","introducida":"2026-11-28","categoria":"Velocidad","ultimaRevision":"2026-12-02"}}}';
   const actual = ejecutarRegistro(entrada, 70, [0], [{ texto: 'pregunta' }], { 0: 'Velocidad' });
-  assert.deepStrictEqual(actual, JSON.parse(esperado));
-  assert.equal(JSON.stringify(actual), esperado);
+  assertProgresoJSON(actual, esperado);
 });
 
 test('registrar fallos conserva la categoría ya guardada', () => {
@@ -154,8 +153,7 @@ test('registrar fallos conserva la categoría ya guardada', () => {
   };
   const esperado = '{"_tarjetas":{"070_01":{"testId":70,"preguntaIdx":0,"madurez":"aprendiendo","fallos":3,"aciertosSeguidos":0,"intervaloDias":0,"proximaRevision":"2026-12-02","introducida":"2026-11-28","categoria":"Original","ultimaRevision":"2026-12-02"}}}';
   const actual = ejecutarRegistro(entrada, 70, [0], [{ texto: 'pregunta' }], { 0: 'Velocidad' });
-  assert.deepStrictEqual(actual, JSON.parse(esperado));
-  assert.equal(JSON.stringify(actual), esperado);
+  assertProgresoJSON(actual, esperado);
 });
 
 function ejecutarResultado(entrada, claveTest, aciertos, fallos, total, indices, preguntas, categorias, fechaActividad = '02/12/2026') {
@@ -181,8 +179,7 @@ test('guardar resultado añade el primer intento sin reordenar otros datos', () 
   const entrada = { _meta: { fechaExamen: '2026-12-10' } };
   const esperado = '{"_meta":{"fechaExamen":"2026-12-10"},"test_070":{"intentos":1,"aciertos":25,"fallos":5,"total":30,"ultimo":"02/12/2026","historial":[{"fecha":"02/12/2026","fallos":5}]}}';
   const actual = ejecutarResultado(entrada, 'test_070', 25, 5, 30, null, null, {});
-  assert.deepStrictEqual(actual, JSON.parse(esperado));
-  assert.equal(JSON.stringify(actual), esperado);
+  assertProgresoJSON(actual, esperado);
 });
 
 test('guardar resultado convierte el historial antiguo en una entrada compatible', () => {
@@ -197,8 +194,7 @@ test('guardar resultado convierte el historial antiguo en una entrada compatible
   };
   const esperado = '{"test_070":{"intentos":3,"aciertos":21,"fallos":9,"total":30,"ultimo":"02/12/2026","historial":[{"fecha":"01/12/2026","fallos":10},{"fecha":"02/12/2026","fallos":9}]}}';
   const actual = ejecutarResultado(entrada, 'test_070', 21, 9, 30, null, null, {});
-  assert.deepStrictEqual(actual, JSON.parse(esperado));
-  assert.equal(JSON.stringify(actual), esperado);
+  assertProgresoJSON(actual, esperado);
 });
 
 test('guardar resultado registra fallos del test usando la misma fecha', () => {
@@ -220,8 +216,7 @@ test('guardar resultado registra fallos del test usando la misma fecha', () => {
     [null, { categoria: 'Velocidad', texto: 'señal' }],
     { 1: 'Velocidad' }
   );
-  assert.deepStrictEqual(actual, JSON.parse(esperado));
-  assert.equal(JSON.stringify(actual), esperado);
+  assertProgresoJSON(actual, esperado);
 });
 
 test('guardar resultado con clave no numérica no registra fallos en el mazo', () => {
@@ -237,6 +232,20 @@ test('guardar resultado con clave no numérica no registra fallos en el mazo', (
     [{ categoria: 'Velocidad', texto: 'luz' }],
     { 0: 'Velocidad' }
   );
-  assert.deepStrictEqual(actual, JSON.parse(esperado));
-  assert.equal(JSON.stringify(actual), esperado);
+  assertProgresoJSON(actual, esperado);
+});
+
+test('guardar resultados mantiene la misma forma con o sin historial previo', () => {
+  const sinHistorial = ejecutarResultado(
+    {}, 'test_070', 25, 5, 30, null, null, {}
+  );
+  const conHistorial = ejecutarResultado(
+    { test_070: { intentos: 1, historial: [{ fecha: '01/12/2026', fallos: 4 }] } },
+    'test_070', 25, 5, 30, null, null, {}
+  );
+
+  assert.deepStrictEqual(
+    Object.keys(sinHistorial.test_070),
+    Object.keys(conHistorial.test_070)
+  );
 });

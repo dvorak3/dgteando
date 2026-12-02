@@ -3,8 +3,7 @@
  * @remarks Cálculos puros de las tarjetas de repetición espaciada.
  */
 
-import { claveTarjeta } from "../datos/tarjeta.js";
-import { nuevaTarjeta } from "../datos/tarjeta.js";
+import { claveTarjeta, nuevaTarjeta, tarjetaDesdeJSON } from "../datos/tarjeta.js";
 import { preguntasDeDatosTest } from "../datos/pregunta.js";
 import { calcularNuevoEstadoTarjeta } from "./srs.js";
 
@@ -81,8 +80,7 @@ function calcularProgresoRegistrarFallosEnMazo(progreso, testId, indicesFallados
  * @returns {TarjetaAnki} Tarjeta nueva, aún no estudiada.
  */
 function crearTarjeta(testId, preguntaIdx, hoy, categoria = null) {
-  const tarjeta = nuevaTarjeta(testId, preguntaIdx, hoy, categoria);
-  return Object.fromEntries(Object.entries(tarjeta).filter(([, valor]) => valor !== undefined));
+  return tarjetaDesdeJSON(nuevaTarjeta(testId, preguntaIdx, hoy, categoria));
 }
 
 /**
@@ -109,7 +107,10 @@ function incorporarPreguntasAlMazo(progreso, cargas, hoy, categoriasPorCarga) {
         progreso._tarjetas[clave] = crearTarjeta(n, idx, hoy, categoriasPorCarga[cargaIdx][idx]);
         anadidasTest++;
       } else if (!existente.categoria) {
-        existente.categoria = categoriasPorCarga[cargaIdx][idx];
+        progreso._tarjetas[clave] = tarjetaDesdeJSON({
+          ...existente,
+          categoria: categoriasPorCarga[cargaIdx][idx]
+        });
         r.categorizadas++;
       }
     });

@@ -12,9 +12,12 @@ const propiedadesTarjeta = [
   'intervaloDias',
   'proximaRevision',
   'categoria',
+  'introducida',
+  'ultimaRevision',
   'revisiones',
   'ultimoTiempoSeg',
   'tiempoMedioSeg',
+  'nTiempos',
   'mejorTiempoSeg'
 ];
 
@@ -28,9 +31,12 @@ test('tarjetaDesdeJSON conserva tarjetas completas al serializarlas', () => {
     intervaloDias: 4,
     proximaRevision: '2026-12-06',
     categoria: 'Señales',
+    introducida: '2026-11-29',
+    ultimaRevision: '2026-12-02',
     revisiones: 4,
     ultimoTiempoSeg: 5.2,
     tiempoMedioSeg: 6.1,
+    nTiempos: 5,
     mejorTiempoSeg: 3.8
   };
 
@@ -70,9 +76,12 @@ test('nuevaTarjeta usa los valores iniciales de crearTarjeta', () => {
     intervaloDias: 0,
     proximaRevision: '2026-12-02',
     categoria: undefined,
+    introducida: undefined,
+    ultimaRevision: undefined,
     revisiones: undefined,
     ultimoTiempoSeg: undefined,
     tiempoMedioSeg: undefined,
+    nTiempos: undefined,
     mejorTiempoSeg: undefined
   });
 });

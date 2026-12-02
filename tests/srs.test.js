@@ -1,11 +1,16 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  calcularProgresoCalificarTarjetaAnki,
   calcularNuevoEstadoTarjeta,
   intervaloPorConfianza,
   normalizarTiempoSeg,
   revisionesDeTarjeta
 } from '../js/motor/srs.js';
+
+function assertTarjetaJSON(actual, esperado) {
+  assert.deepStrictEqual(JSON.parse(JSON.stringify(actual)), esperado);
+}
 
 test('normalizarTiempoSeg rechaza valores ausentes y negativos', () => {
   assert.equal(normalizarTiempoSeg(null), null);
@@ -63,7 +68,7 @@ test('intervalo again is zero', () => {
 });
 
 test('a new card failure is scheduled for today', () => {
-  assert.deepEqual(
+  assertTarjetaJSON(
     calcularNuevoEstadoTarjeta(
       { madurez: 'nueva', fallos: 0, aciertosSeguidos: 0, intervaloDias: 0, proximaRevision: '2026-12-02' },
       'again',
@@ -83,7 +88,7 @@ test('a new card failure is scheduled for today', () => {
 });
 
 test('a new card hard success gets one day', () => {
-  assert.deepEqual(
+  assertTarjetaJSON(
     calcularNuevoEstadoTarjeta(
       { madurez: 'nueva', fallos: 0, aciertosSeguidos: 0, intervaloDias: 0, proximaRevision: '2026-12-02' },
       'hard',
@@ -103,7 +108,7 @@ test('a new card hard success gets one day', () => {
 });
 
 test('a young card medium success is capped by a near exam', () => {
-  assert.deepEqual(
+  assertTarjetaJSON(
     calcularNuevoEstadoTarjeta(
       { madurez: 'joven', fallos: 1, aciertosSeguidos: 1, intervaloDias: 1, proximaRevision: '2026-12-02', introducida: '2026-12-01' },
       'medium',
@@ -123,7 +128,7 @@ test('a young card medium success is capped by a near exam', () => {
 });
 
 test('a mature card medium success uses the far-exam interval', () => {
-  assert.deepEqual(
+  assertTarjetaJSON(
     calcularNuevoEstadoTarjeta(
       { madurez: 'madura', fallos: 2, aciertosSeguidos: 4, intervaloDias: 5, proximaRevision: '2026-12-02', introducida: '2026-11-01' },
       'medium',
@@ -143,7 +148,7 @@ test('a mature card medium success uses the far-exam interval', () => {
 });
 
 test('a mature card easy success remains mature', () => {
-  assert.deepEqual(
+  assertTarjetaJSON(
     calcularNuevoEstadoTarjeta(
       { madurez: 'madura', fallos: 2, aciertosSeguidos: 4, intervaloDias: 5, proximaRevision: '2026-12-02', introducida: '2026-11-01' },
       'easy',
@@ -159,5 +164,29 @@ test('a mature card easy success remains mature', () => {
       introducida: '2026-11-01',
       ultimaRevision: '2026-12-02'
     }
+  );
+});
+
+test('calificar devuelve la misma forma con y sin tiempo medido', () => {
+  const tarjeta = {
+    testId: 7,
+    preguntaIdx: 0,
+    madurez: 'nueva',
+    fallos: 0,
+    aciertosSeguidos: 0,
+    intervaloDias: 0,
+    proximaRevision: '2026-12-02'
+  };
+  const progreso = { _tarjetas: { '007_01': tarjeta } };
+  const conTiempo = calcularProgresoCalificarTarjetaAnki(
+    progreso, '007_01', 'easy', 2, true, 8, '2026-12-02'
+  );
+  const sinTiempo = calcularProgresoCalificarTarjetaAnki(
+    progreso, '007_01', 'easy', null, true, 8, '2026-12-02'
+  );
+
+  assert.deepStrictEqual(
+    Object.keys(conTiempo._tarjetas['007_01']),
+    Object.keys(sinTiempo._tarjetas['007_01'])
   );
 });

@@ -23,7 +23,7 @@ function claveTarjeta(testId, preguntaIdx) {
  * @returns {import('./tipos.js').Tarjeta}
  */
 function nuevaTarjeta(testId, preguntaIdx, hoy, categoria) {
-  return {
+  return tarjetaDesdeJSON({
     testId: Number(testId),
     preguntaIdx: Number(preguntaIdx),
     madurez: "nueva",
@@ -32,11 +32,14 @@ function nuevaTarjeta(testId, preguntaIdx, hoy, categoria) {
     intervaloDias: 0,
     proximaRevision: hoy,
     categoria: categoria || undefined,
+    introducida: undefined,
+    ultimaRevision: undefined,
     revisiones: undefined,
     ultimoTiempoSeg: undefined,
     tiempoMedioSeg: undefined,
+    nTiempos: undefined,
     mejorTiempoSeg: undefined
-  };
+  });
 }
 
 /**
@@ -45,7 +48,7 @@ function nuevaTarjeta(testId, preguntaIdx, hoy, categoria) {
  * @returns {import('./tipos.js').Tarjeta}
  */
 function tarjetaDesdeJSON(cruda) {
-  return {
+  const tarjeta = {
     testId: cruda.testId,
     preguntaIdx: cruda.preguntaIdx,
     madurez: cruda.madurez,
@@ -54,11 +57,15 @@ function tarjetaDesdeJSON(cruda) {
     intervaloDias: cruda.intervaloDias,
     proximaRevision: cruda.proximaRevision,
     categoria: cruda.categoria,
+    introducida: cruda.introducida,
+    ultimaRevision: cruda.ultimaRevision,
     revisiones: cruda.revisiones,
     ultimoTiempoSeg: cruda.ultimoTiempoSeg,
     tiempoMedioSeg: cruda.tiempoMedioSeg,
+    nTiempos: cruda.nTiempos,
     mejorTiempoSeg: cruda.mejorTiempoSeg
   };
+  return tarjeta;
 }
 
 export { claveTarjeta, nuevaTarjeta, tarjetaDesdeJSON };

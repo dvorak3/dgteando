@@ -23,6 +23,7 @@
  */
 
 import { sumarDiasISO } from "./fechas.js";
+import { tarjetaDesdeJSON } from "../datos/tarjeta.js";
 
 // Intervalo en días según confianza, acotado para no programar más allá del examen
 /**
@@ -91,7 +92,7 @@ function calcularNuevoEstadoTarjeta(tarjeta, nivelConfianza, diasRestantes, hoy)
 
   if (!tarjeta.introducida && tarjeta.madurez === "nueva") nueva.introducida = hoy; // día en que se estudió por 1ª vez
   nueva.ultimaRevision = hoy;
-  return nueva;
+  return tarjetaDesdeJSON(nueva);
 }
 
 const ANKI_TOPE_TIEMPO_SEG = 60; // tope para estadísticas (ausencias, pausas...)
@@ -150,7 +151,7 @@ function calcularProgresoCalificarTarjetaAnki(progreso, clave, nivelConfianza, t
   const tarjetas = Array.isArray(progreso._tarjetas)
     ? Object.assign([...progreso._tarjetas], progreso._tarjetas)
     : { ...progreso._tarjetas };
-  tarjetas[clave] = nueva;
+  tarjetas[clave] = tarjetaDesdeJSON(nueva);
 
   return {
     ...progreso,
