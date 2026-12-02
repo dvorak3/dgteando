@@ -8,7 +8,7 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
   base: '/dgteando/',
-  publicDir: false,
+  publicDir: 'public',
   plugins: [
     createHtmlPlugin({
       minify: {
