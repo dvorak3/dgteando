@@ -204,22 +204,9 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
 .brand-icon {
   width: 40px;
   height: 40px;
-  border-radius: var(--radius-xl);
-  background-color: var(--acierto-fondo);
-  color: var(--primario);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  border-radius: 22%;
+  object-fit: cover;
   flex-shrink: 0;
-  border: 1px solid var(--primario-velo);
-}
-
-.brand-icon svg {
-  width: 22px;
-  height: 22px;
-  stroke: currentColor;
-  stroke-width: 2;
-  fill: none;
 }
 
 .brand-text {

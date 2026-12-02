@@ -1,6 +1,17 @@
 import { test, expect } from './fixtures.js';
 import { activityDate, localDate } from './helpers.js';
 
+test('muestra el icono de la app junto al nombre de marca', async ({ page, app }) => {
+  await app.seedProgress({});
+  await page.goto('index.html');
+
+  const icon = page.locator('.brand-icon');
+  await expect(icon).toBeVisible();
+  await expect(icon).toHaveAttribute('src', /\/icons\/dgteando-180\.png$/);
+  await expect(page.locator('.brand-name')).toHaveText('dgt-eando');
+  await expect.poll(() => icon.evaluate((image) => image.naturalWidth)).toBe(180);
+});
+
 test('actualiza fecha, racha, resumen Anki y tabla desde el progreso sembrado', async ({ page, app }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   const seeded = {
