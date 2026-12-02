@@ -24,7 +24,9 @@ test("crearTarjeta conserva exactamente las propiedades actuales", () => {
     ultimoTiempoSeg: undefined,
     tiempoMedioSeg: undefined,
     nTiempos: undefined,
-    mejorTiempoSeg: undefined
+    mejorTiempoSeg: undefined,
+    nota: undefined,
+    notaActualizadaEn: undefined
   });
   assert.deepStrictEqual(crearTarjeta(7, 1, HOY, "Velocidad"), {
     testId: 7,
@@ -41,7 +43,9 @@ test("crearTarjeta conserva exactamente las propiedades actuales", () => {
     ultimoTiempoSeg: undefined,
     tiempoMedioSeg: undefined,
     nTiempos: undefined,
-    mejorTiempoSeg: undefined
+    mejorTiempoSeg: undefined,
+    nota: undefined,
+    notaActualizadaEn: undefined
   });
 });
 
@@ -164,7 +168,9 @@ test("incorporarPreguntasAlMazo añade tarjetas, completa categorías y omite re
       ultimoTiempoSeg: undefined,
       tiempoMedioSeg: undefined,
       nTiempos: undefined,
-      mejorTiempoSeg: undefined
+      mejorTiempoSeg: undefined,
+      nota: undefined,
+      notaActualizadaEn: undefined
     },
     "070_03": {
       testId: 70,
@@ -181,7 +187,9 @@ test("incorporarPreguntasAlMazo añade tarjetas, completa categorías y omite re
       ultimoTiempoSeg: undefined,
       tiempoMedioSeg: undefined,
       nTiempos: undefined,
-      mejorTiempoSeg: undefined
+      mejorTiempoSeg: undefined,
+      nota: undefined,
+      notaActualizadaEn: undefined
     },
     "071_01": {
       testId: 71,
@@ -198,7 +206,9 @@ test("incorporarPreguntasAlMazo añade tarjetas, completa categorías y omite re
       ultimoTiempoSeg: undefined,
       tiempoMedioSeg: undefined,
       nTiempos: undefined,
-      mejorTiempoSeg: undefined
+      mejorTiempoSeg: undefined,
+      nota: undefined,
+      notaActualizadaEn: undefined
     }
   });
 });

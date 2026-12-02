@@ -6,6 +6,8 @@
 
 import { escaparHTML } from '../comun/dom.js';
 import { ICONO_BANDERA, letras } from './presentacion.js';
+import { crearControlNota } from './notas.js';
+import { guardarNotaTarjeta } from '../../servicios/notas.js';
 
 /**
  * Pregunta normalizada que consume el examen, tanto desde los JSON como desde los parches locales.
@@ -282,6 +284,34 @@ export function crearExamen(deps) {
     if (info && guardado) {
       info.innerHTML = ` | Veces realizado: <strong>${guardado.intentos}</strong>`;
     }
+    pintarNotasRespondidas();
+  }
+
+  /**
+   * Pinta notas solo para preguntas con tarjeta existente y resultado revelado.
+   * @returns {void}
+   */
+  function pintarNotasRespondidas() {
+    const progreso = obtenerProgreso();
+    const tarjetas = progreso._tarjetas && typeof progreso._tarjetas === 'object'
+      ? progreso._tarjetas
+      : {};
+
+    PREGUNTAS.forEach((pregunta, idx) => {
+      const articulo = document.getElementById(`pregunta-${idx}`);
+      if (!articulo) return;
+      const anterior = articulo.querySelector('.nota-tarjeta');
+      if (anterior) anterior.remove();
+
+      const clave = claveTarjeta(window.TEST_ID, idx);
+      const tarjeta = tarjetas[clave];
+      if (!tarjeta) return;
+      articulo.appendChild(crearControlNota({
+        tarjeta,
+        claveTarjeta: clave,
+        guardarNotaTarjeta
+      }));
+    });
   }
 
   /**

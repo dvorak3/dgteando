@@ -1963,6 +1963,63 @@ html.transicion-entrada-pendiente .test-column {
   box-shadow: var(--anillo-foco-verde);
 }
 
+.nota-tarjeta {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.nota-tarjeta-recuadro {
+  width: 100%;
+  padding: 10px 12px;
+  border-left: 3px solid var(--aviso);
+  border-radius: var(--radius-sm);
+  background: var(--aviso-fondo);
+  color: var(--texto-principal);
+}
+
+.nota-tarjeta-recuadro[hidden] {
+  display: none;
+}
+
+.nota-tarjeta-texto {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.nota-tarjeta-editor {
+  display: grid;
+  width: 100%;
+  gap: 8px;
+}
+
+.nota-tarjeta-editor[hidden] {
+  display: none;
+}
+
+.nota-tarjeta-contador {
+  justify-self: end;
+  color: var(--texto-secundario);
+  font-size: var(--text-xs);
+}
+
+.nota-tarjeta-error {
+  margin: 0;
+  color: var(--fallo);
+  font-size: var(--text-xs);
+}
+
+.nota-tarjeta-error[hidden] {
+  display: none;
+}
+
+.nota-tarjeta-acciones {
+  display: flex;
+  gap: 8px;
+}
+
 .input-texto:disabled {
   background-color: var(--bg-suave);
   color: var(--texto-tenue);

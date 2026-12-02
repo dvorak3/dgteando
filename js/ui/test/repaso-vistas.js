@@ -8,6 +8,8 @@ import { el, prefiereMovimientoReducido } from '../comun/dom.js';
 import { etiquetaIntervalo, fechaCortaISO, fmtSeg } from '../comun/formato.js';
 import { ICONO_BANDERA, ICONO_CHECK, ICONO_ASPA, NIVELES } from './presentacion.js';
 import { botonHTML, crearMarkupCarga, plantillaResultado, plantillaTarjeta } from './plantillas.js';
+import { crearControlNota } from './notas.js';
+import { guardarNotaTarjeta } from '../../servicios/notas.js';
 
 /**
  * Crea las funciones de representación del repaso.
@@ -232,6 +234,17 @@ export function crearRepasoVistas(deps) {
     panel.querySelectorAll('.repaso-btn-confianza').forEach((btn) => {
       btn.addEventListener('click', () => getCalificar()(btn.dataset.nivel));
     });
+    const stage = el('repasoStage');
+    const controlNotaAnterior = stage.querySelector('.nota-tarjeta');
+    if (controlNotaAnterior) controlNotaAnterior.remove();
+    const tarjeta = obtenerTarjetas()[estadoTarjeta.claveActual];
+    if (tarjeta) {
+      panel.appendChild(crearControlNota({
+        tarjeta,
+        claveTarjeta: estadoTarjeta.claveActual,
+        guardarNotaTarjeta
+      }));
+    }
 
     const ayuda = el('repasoAyuda');
     if (ayuda) ayuda.innerHTML = '<kbd>Espacio</kbd>/<kbd>Enter</kbd> acepta la sugerida y pasa a la siguiente';

@@ -4,6 +4,8 @@
  */
 
 // Clave de tarjeta: "070_04" = test 70, pregunta nº 4 (preguntaIdx 3)
+const NOTA_MAX = 280;
+
 /**
  * Construye la clave estable de una tarjeta a partir de sus índices.
  * @param {number|string} testId Identificador del test.
@@ -63,9 +65,11 @@ function tarjetaDesdeJSON(cruda) {
     ultimoTiempoSeg: cruda.ultimoTiempoSeg,
     tiempoMedioSeg: cruda.tiempoMedioSeg,
     nTiempos: cruda.nTiempos,
-    mejorTiempoSeg: cruda.mejorTiempoSeg
+    mejorTiempoSeg: cruda.mejorTiempoSeg,
+    nota: cruda.nota,
+    notaActualizadaEn: cruda.notaActualizadaEn
   };
   return tarjeta;
 }
 
-export { claveTarjeta, nuevaTarjeta, tarjetaDesdeJSON };
+export { NOTA_MAX, claveTarjeta, nuevaTarjeta, tarjetaDesdeJSON };

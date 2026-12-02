@@ -36,7 +36,7 @@ import {
 } from "../infra/almacen-local.js";
 
 /**
- * Descarga el progreso remoto y lo fusiona con los parches locales más recientes.
+ * Descarga el progreso remoto y conserva las notas de tarjetas y parches locales más recientes.
  * @returns {Promise<ProgresoUsuario>} Progreso remoto fusionado o el local si falla la lectura.
  */
 async function sincronizarDesdeNube() {
@@ -88,12 +88,13 @@ function obtenerParchePregunta(testId, preguntaIdx) {
 }
 
 /**
- * Fusiona los parches locales que sean más recientes que sus equivalentes de la nube.
+ * Fusiona las notas de tarjetas y preserva los parches locales más recientes.
  * @param {ProgresoUsuario} datosNube Progreso descargado para mutar y devolver.
  * @returns {ProgresoUsuario} Progreso con parches locales preservados.
  */
 function conservarParchesLocalesMasRecientes(datosNube) {
-  const locales = obtenerProgreso()._parchesPreguntas;
+  const progresoLocal = obtenerProgreso();
+  const locales = progresoLocal._parchesPreguntas;
   if (!locales || typeof locales !== "object") return datosNube;
 
   Object.entries(locales).forEach(([clave, local]) => {

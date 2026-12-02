@@ -12,6 +12,8 @@
  * @property {number|undefined} ultimoTiempoSeg
  * @property {number|undefined} tiempoMedioSeg
  * @property {number|undefined} mejorTiempoSeg
+ * @property {string|undefined} nota
+ * @property {string|undefined} notaActualizadaEn
  */
 
 /**

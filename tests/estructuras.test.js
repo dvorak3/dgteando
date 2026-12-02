@@ -18,7 +18,9 @@ const propiedadesTarjeta = [
   'ultimoTiempoSeg',
   'tiempoMedioSeg',
   'nTiempos',
-  'mejorTiempoSeg'
+  'mejorTiempoSeg',
+  'nota',
+  'notaActualizadaEn'
 ];
 
 test('tarjetaDesdeJSON conserva tarjetas completas al serializarlas', () => {
@@ -55,6 +57,7 @@ test('tarjetaDesdeJSON conserva tarjetas antiguas sin campos opcionales', () => 
   };
 
   assert.deepStrictEqual(JSON.parse(JSON.stringify(tarjetaDesdeJSON(tarjeta))), tarjeta);
+  assert.deepStrictEqual(Object.keys(tarjetaDesdeJSON(tarjeta)), propiedadesTarjeta);
 });
 
 test('todas las tarjetas exponen las mismas propiedades en el mismo orden', () => {
@@ -82,7 +85,9 @@ test('nuevaTarjeta usa los valores iniciales de crearTarjeta', () => {
     ultimoTiempoSeg: undefined,
     tiempoMedioSeg: undefined,
     nTiempos: undefined,
-    mejorTiempoSeg: undefined
+    mejorTiempoSeg: undefined,
+    nota: undefined,
+    notaActualizadaEn: undefined
   });
 });
 

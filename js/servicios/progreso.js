@@ -32,9 +32,15 @@ import {
   calcularProgresoActualizarResultadoTest,
   calcularProgresoGuardarResultadoTest
 } from "../motor/resultados.js";
-import { obtenerProgreso, guardarProgreso } from "../infra/almacen-local.js";
+import { fusionarNotasEnProgreso } from "../motor/notas.js";
+import {
+  configurarFusionProgreso,
+  obtenerProgreso,
+  guardarProgreso
+} from "../infra/almacen-local.js";
 
 const FECHA_EXAMEN_DEFECTO = "2026-12-10";
+configurarFusionProgreso(fusionarNotasEnProgreso);
 
 /**
  * Obtiene la fecha de examen configurada, validándola como AAAA-MM-DD.
