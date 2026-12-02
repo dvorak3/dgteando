@@ -40,7 +40,9 @@ test('califica con teclas 1-4, actualiza SRS y llega al final con categor√≠as d√
   expect(retried).toMatchObject({ intervaloDias: 0, proximaRevision: due, fallos: 2 });
 
   for (let answer = 0; answer < 2; answer += 1) {
+    await expect(page.locator('.opcion--tarjeta').first()).toBeEnabled();
     await page.locator('.opcion--tarjeta').first().click();
+    await page.waitForTimeout(250);
     await page.keyboard.press(answer === 0 ? '1' : '3');
     await page.waitForTimeout(250);
   }

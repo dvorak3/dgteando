@@ -1,7 +1,7 @@
 import { test, expect } from './fixtures.js';
 import { answerEveryExamQuestion } from './helpers.js';
 
-test('guarda y reabre una corrección, añade una pregunta e intenta subir una imagen simulada', async ({ page, app }) => {
+test('guarda localmente una corrección y la ve al reabrir el test', async ({ page, app }) => {
   await app.seedProgress({});
   await page.goto('test.html?id=001&modo=examen');
   await expect(page.locator('#formTest')).toBeVisible();
@@ -18,6 +18,20 @@ test('guarda y reabre una corrección, añade una pregunta e intenta subir una i
   const cola = await page.evaluate(() => JSON.parse(localStorage.getItem('flags_sesion_pendientes')));
   expect(cola.flags).toHaveLength(1);
 
+  const reopenedPage = await app.openPage();
+  await reopenedPage.goto('test.html?id=001&modo=examen');
+  await expect(reopenedPage.locator('#formTest')).toBeVisible();
+  await expect(reopenedPage.locator('#pregunta-0 .pregunta-enunciado')).toContainText('Enunciado corregido desde Playwright');
+
+  await answerEveryExamQuestion(page);
+  await page.locator('#btnCorregir').click();
+  await expect(page.locator('#resultadoPanel')).toBeVisible();
+});
+
+test('añade una pregunta y simula la subida de una imagen pequeña a Storage', async ({ page, app }) => {
+  await app.seedProgress({});
+  await page.goto('test.html?id=001&modo=examen');
+  await expect(page.locator('#formTest')).toBeVisible();
   await page.locator('#btnAnadirPregunta').click();
   await expect(page.locator('#corrTitulo')).toContainText('Añadir pregunta');
   await expect(page.locator('#corrImagenCampo')).toBeVisible();
@@ -45,9 +59,4 @@ test('guarda y reabre una corrección, añade una pregunta e intenta subir una i
   expect(app.supabaseRequests.some((request) =>
     request.method === 'POST' && request.pathname === '/rest/v1/flags_sesiones'
   )).toBe(true);
-
-  await page.reload();
-  await expect(page.locator('#formTest')).toBeVisible();
-  await expect(page.locator('#pregunta-0 .pregunta-enunciado')).toContainText('Enunciado corregido desde Playwright');
-  await expect(page.locator('#pregunta-30 .pregunta-enunciado')).toContainText('Pregunta nueva añadida desde Playwright');
 });

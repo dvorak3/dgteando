@@ -16,90 +16,98 @@ export const test = base.extend({
     };
     const supabaseRequests = [];
 
-    page.on('console', (message) => {
-      if (message.type() === 'error') diagnostics.consoleErrors.push(message.text());
-      if (message.type() === 'warning') diagnostics.consoleWarnings.push(message.text());
-    });
-    page.on('pageerror', (error) => diagnostics.pageErrors.push(error.message));
-    page.on('response', (response) => {
-      const url = response.url();
-      if (isLocalhost(url) && response.status() >= 400) {
-        diagnostics.httpErrors.push(`${response.status()} ${response.request().method()} ${url}`);
-      }
-    });
-    page.on('requestfailed', (request) => {
-      if (isLocalhost(request.url())) {
-        diagnostics.requestFailures.push(`${request.method()} ${request.url()}: ${request.failure()?.errorText || 'failed'}`);
-      }
-    });
-
-    await page.route('**/*.supabase.co/**', async (route) => {
-      const request = route.request();
-      const url = new URL(request.url());
-      supabaseRequests.push({
-        method: request.method(),
-        url: request.url(),
-        pathname: url.pathname,
-        body: request.postData()
+    const configurePage = async (targetPage) => {
+      targetPage.on('console', (message) => {
+        if (message.type() === 'error') diagnostics.consoleErrors.push(message.text());
+        if (message.type() === 'warning') diagnostics.consoleWarnings.push(message.text());
+      });
+      targetPage.on('pageerror', (error) => diagnostics.pageErrors.push(error.message));
+      targetPage.on('response', (response) => {
+        const url = response.url();
+        if (isLocalhost(url) && response.status() >= 400) {
+          diagnostics.httpErrors.push(`${response.status()} ${response.request().method()} ${url}`);
+        }
+      });
+      targetPage.on('requestfailed', (request) => {
+        if (isLocalhost(request.url())) {
+          diagnostics.requestFailures.push(`${request.method()} ${request.url()}: ${request.failure()?.errorText || 'failed'}`);
+        }
       });
 
-      if (url.pathname.includes('/auth/v1/')) {
-        const now = new Date().toISOString();
-        const session = {
-          access_token: 'e2e-simulated-access-token',
-          token_type: 'bearer',
-          expires_in: 3600,
-          expires_at: Math.floor(Date.now() / 1000) + 3600,
-          refresh_token: 'e2e-simulated-refresh-token',
-          user: {
-            id: '00000000-0000-4000-8000-000000000001',
-            aud: 'authenticated',
-            role: 'authenticated',
-            email: null,
-            app_metadata: { provider: 'anonymous', providers: ['anonymous'] },
-            user_metadata: {},
-            created_at: now,
-            is_anonymous: true
-          }
-        };
-        await route.fulfill({
-          status: 200,
-          contentType: 'application/json',
-          body: JSON.stringify({ ...session, user: session.user })
+      await targetPage.route('**/*.supabase.co/**', async (route) => {
+        const request = route.request();
+        const url = new URL(request.url());
+        supabaseRequests.push({
+          method: request.method(),
+          url: request.url(),
+          pathname: url.pathname,
+          body: request.postData()
         });
-        return;
-      }
 
-      if (url.pathname.includes('/storage/v1/object/')) {
-        const isPublicObject = request.method() === 'GET';
-        await route.fulfill(isPublicObject
-          ? { status: 200, contentType: 'image/png', body: TRANSPARENT_PNG }
-          : { status: 200, contentType: 'application/json', body: JSON.stringify({ Key: url.pathname }) });
-        return;
-      }
-
-      if (url.pathname.startsWith('/rest/v1/')) {
-        if (request.method() === 'GET' && url.pathname.endsWith('/progreso')) {
-          await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+        if (url.pathname.includes('/auth/v1/')) {
+          const now = new Date().toISOString();
+          const session = {
+            access_token: 'e2e-simulated-access-token',
+            token_type: 'bearer',
+            expires_in: 3600,
+            expires_at: Math.floor(Date.now() / 1000) + 3600,
+            refresh_token: 'e2e-simulated-refresh-token',
+            user: {
+              id: '00000000-0000-4000-8000-000000000001',
+              aud: 'authenticated',
+              role: 'authenticated',
+              email: null,
+              app_metadata: { provider: 'anonymous', providers: ['anonymous'] },
+              user_metadata: {},
+              created_at: now,
+              is_anonymous: true
+            }
+          };
+          await route.fulfill({
+            status: 200,
+            contentType: 'application/json',
+            body: JSON.stringify({ ...session, user: session.user })
+          });
           return;
         }
-        await route.fulfill({ status: 204, body: '' });
-        return;
-      }
 
-      await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
-    });
+        if (url.pathname.includes('/storage/v1/object/')) {
+          const isPublicObject = request.method() === 'GET';
+          await route.fulfill(isPublicObject
+            ? { status: 200, contentType: 'image/png', body: TRANSPARENT_PNG }
+            : { status: 200, contentType: 'application/json', body: JSON.stringify({ Key: url.pathname }) });
+          return;
+        }
 
-    await page.route('https://fonts.googleapis.com/**', (route) =>
-      route.fulfill({ status: 200, contentType: 'text/css', body: '' })
-    );
-    await page.route('https://fonts.gstatic.com/**', (route) =>
-      route.fulfill({ status: 200, contentType: 'font/woff2', body: '' })
-    );
+        if (url.pathname.startsWith('/rest/v1/')) {
+          if (request.method() === 'GET' && url.pathname.endsWith('/progreso')) {
+            await route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
+            return;
+          }
+          await route.fulfill({ status: 204, body: '' });
+          return;
+        }
+
+        await route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+      });
+
+      await targetPage.route('https://fonts.googleapis.com/**', (route) =>
+        route.fulfill({ status: 200, contentType: 'text/css', body: '' })
+      );
+      await targetPage.route('https://fonts.gstatic.com/**', (route) =>
+        route.fulfill({ status: 200, contentType: 'font/woff2', body: '' })
+      );
+    };
+    await configurePage(page);
 
     await use({
       supabaseRequests,
       diagnostics,
+      openPage: async () => {
+        const newPage = await page.context().newPage();
+        await configurePage(newPage);
+        return newPage;
+      },
       seedProgress: (progress, sessionStorage = {}) => page.addInitScript(
         ({ seededProgress, seededSessionStorage }) => {
           if (localStorage.getItem('progreso_tests') === null) {
