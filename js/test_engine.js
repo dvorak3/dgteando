@@ -231,7 +231,7 @@ import { crearRepaso } from './ui/test/repaso.js';
   function mostrarEstadoGuardado(tipo, texto) {
     const colores = {
       guardando: 'var(--texto-secundario)',
-      ok: 'var(--primario)',
+      ok: 'var(--exito)',
       aviso: 'var(--aviso)'
     };
     estadoGuardado.style.cssText = `margin-top:12px;font-size:var(--text-base);font-weight:var(--weight-semibold);color:${colores[tipo] || 'var(--texto-secundario)'};`;

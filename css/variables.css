@@ -23,8 +23,10 @@
   --borde-fuerte: #c9c8c0;  /* Bordes de inputs, botones y hover; interruptor apagado */
 
   /* ===== MARCA Y ESTADOS ===== */
-  --primario: #15803d;  /* Verde señalética: acciones, aciertos, progreso, aprobado */
-  --primario-hover: #166534;  /* Hover del primario y texto sobre fondo de acierto */
+  --primario: hsl(220 71.81208053691275% 29.215686274509807%);  /* Azul de marca para acciones y progreso */
+  --primario-hover: hsl(220 64.22764227642277% 24.117647058823529%);  /* Hover de la marca */
+  --exito: #15803d;  /* Verde semántico para aciertos, éxito y confirmación */
+  --exito-hover: #166534;  /* Verde de texto y hover en estados de éxito */
   --acierto-fondo: #dcfce7;  /* Fondo verde suave (acierto, seleccionado, píldoras) */
   --fallo: #b91c1c;  /* Rojo señal: errores, texto de fallo, suspenso */
   --fallo-fondo: #fee2e2;  /* Fondo rojo suave (fallo, acciones destructivas) */
@@ -52,7 +54,7 @@
   --bandera-borde: color-mix(in srgb, var(--aviso) 35%, transparent);
   --bandera-fondo-hover: color-mix(in srgb, var(--aviso) 16%, var(--aviso-fondo));
   --bandera-anillo-foco: 0 0 0 3px color-mix(in srgb, var(--aviso) 32%, transparent);
-  --bandera-corregida: var(--primario);
+  --bandera-corregida: var(--exito);
 
   /* ===== TIPOGRAFÍA ===== */
   /* Familias */
@@ -135,13 +137,13 @@
   --sombra-elevada: 0 1px 2px color-mix(in srgb, var(--texto-principal) 5%, transparent), 0 8px 24px color-mix(in srgb, var(--texto-principal) 7%, transparent);  /* Tarjeta del repaso y panel de confianza */
   --sombra-modal: 0 16px 36px color-mix(in srgb, var(--texto-principal) 18%, transparent);  /* Modales */
   /* Anillos de foco / sugerencia (sombra sólida de 3px) */
-  --anillo-foco-verde: 0 0 0 3px color-mix(in srgb, var(--primario) 12%, transparent);  /* Foco de inputs y selects */
+  --anillo-foco-verde: 0 0 0 3px color-mix(in srgb, var(--primario) 12%, transparent);  /* Foco de inputs y selects basado en marca */
   --anillo-error: 0 0 0 3px color-mix(in srgb, var(--fallo) 10%, transparent);  /* Input inválido */
   --anillo-again: 0 0 0 3px color-mix(in srgb, var(--fallo) 22%, transparent);  /* Botón sugerido Again */
   --anillo-again-antiguo: 0 0 0 3px color-mix(in srgb, var(--fallo) 25%, transparent);  /* Botón sugerido Again (repaso.css) */
   --anillo-hard: 0 0 0 3px color-mix(in srgb, var(--aviso) 32%, transparent);  /* Botón sugerido Hard */
   --anillo-medium: 0 0 0 3px color-mix(in srgb, var(--info) 30%, transparent);  /* Botón sugerido Medium */
-  --anillo-easy: 0 0 0 3px color-mix(in srgb, var(--primario) 32%, transparent);  /* Botón sugerido Easy */
+  --anillo-easy: 0 0 0 3px color-mix(in srgb, var(--exito) 32%, transparent);  /* Botón sugerido Easy */
 
   /* ===== ANIMACIÓN E ICONOS ===== */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);  /* Curva de las animaciones de entrada */

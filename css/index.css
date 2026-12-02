@@ -988,7 +988,7 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
   color: var(--texto-secundario);
 }
 
-.anki-mant-msg.ok { color: var(--primario); }
+.anki-mant-msg.ok { color: var(--exito); }
 
 .anki-mant-msg.error { color: var(--fallo); }
 

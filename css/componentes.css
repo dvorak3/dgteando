@@ -241,7 +241,7 @@ html.transicion-entrada-pendiente .test-column {
 
 .badge--acierto {
   background: var(--acierto-fondo);
-  color: var(--primario-hover);
+  color: var(--exito-hover);
 }
 
 .badge--fallo {
@@ -263,7 +263,7 @@ html.transicion-entrada-pendiente .test-column {
 
 .badge.completado {
   background: var(--acierto-fondo);
-  color: var(--primario);
+  color: var(--exito);
 }
 
 .optical-left {
@@ -374,7 +374,7 @@ html.transicion-entrada-pendiente .test-column {
   height: 34px;
   border-radius: var(--radius-lg);
   background-color: var(--acierto-fondo);
-  color: var(--primario);
+  color: var(--exito);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -877,7 +877,7 @@ html.transicion-entrada-pendiente .test-column {
 }
 
 .opcion--correcta input[type="radio"] {
-  border-color: var(--primario);
+  border-color: var(--exito);
   background-color: var(--acierto-fondo);
 }
 
@@ -912,8 +912,8 @@ html.transicion-entrada-pendiente .test-column {
 
 .opcion--correcta {
   background-color: var(--acierto-fondo);
-  border-color: var(--primario);
-  color: var(--primario-hover);
+  border-color: var(--exito);
+  color: var(--exito-hover);
 }
 
 .opcion--fallo {
@@ -949,8 +949,8 @@ html.transicion-entrada-pendiente .test-column {
 
 .resultado-panel.apto {
   background-color: var(--acierto-fondo);
-  border-color: var(--primario);
-  color: var(--primario-hover);
+  border-color: var(--exito);
+  color: var(--exito-hover);
 }
 
 .resultado-panel.no-apto {
@@ -1078,11 +1078,11 @@ html.transicion-entrada-pendiente .test-column {
 
 .madurez-joven {
   background: var(--acierto-fondo);
-  color: var(--primario-hover);
+  color: var(--exito-hover);
 }
 
 .madurez-madura {
-  background: var(--primario-hover);
+  background: var(--exito-hover);
   color: var(--acierto-fondo);
 }
 
@@ -1189,17 +1189,17 @@ html.transicion-entrada-pendiente .test-column {
 }
 
 .opcion--tarjeta.opcion--correcta .opcion-letra {
-  color: var(--primario-hover);
+  color: var(--exito-hover);
 }
 
 .opcion--tarjeta.opcion--correcta .repaso-tecla {
   background: var(--acierto-fondo);
-  border-color: var(--primario);
-  color: var(--primario-hover);
+  border-color: var(--exito);
+  color: var(--exito-hover);
 }
 
 .opcion--tarjeta.opcion--correcta .repaso-opcion-icono {
-  background: var(--primario);
+  background: var(--exito);
   color: var(--texto-inverso);
   animation: iconPop 500ms var(--ease) 80ms forwards;
 }
@@ -1331,13 +1331,13 @@ html.transicion-entrada-pendiente .test-column {
 }
 
 .repaso-btn-confianza.btn-easy {
-  background: var(--primario);
-  border-color: var(--primario);
+  background: var(--exito);
+  border-color: var(--exito);
   color: var(--texto-inverso);
 }
 
 .repaso-btn-confianza.btn-easy:hover:not(:disabled) {
-  background: var(--primario-hover);
+  background: var(--exito-hover);
 }
 
 .repaso-btn-confianza.btn-easy .repaso-tecla {
@@ -1414,7 +1414,7 @@ html.transicion-entrada-pendiente .test-column {
   place-items: center;
   border-radius: var(--radius-circulo);
   background: var(--acierto-fondo);
-  color: var(--primario);
+  color: var(--exito);
   font-size: var(--text-rem-200);
   font-weight: var(--weight-extrabold);
   animation: pop 520ms var(--ease) 120ms both;
@@ -1479,7 +1479,7 @@ html.transicion-entrada-pendiente .test-column {
   flex-direction: column;
   align-items: center;
   margin: 18px 0;
-  color: var(--primario);
+  color: var(--exito);
 }
 
 .repaso-bloque-puntuacion strong {
@@ -1674,7 +1674,7 @@ html.transicion-entrada-pendiente .test-column {
   color: var(--texto-principal);
 }
 
-.repaso-sugerencia.nivel-easy .repaso-sugerencia-tag   { background: var(--acierto-fondo); color: var(--primario-hover); }
+.repaso-sugerencia.nivel-easy .repaso-sugerencia-tag   { background: var(--acierto-fondo); color: var(--exito-hover); }
 
 .repaso-sugerencia.nivel-medium .repaso-sugerencia-tag { background: var(--info-fondo);  color: var(--info-oscuro); }
 
@@ -1749,7 +1749,7 @@ html.transicion-entrada-pendiente .test-column {
 
 .repaso-tiempos-mejora.hay-mejora {
   background: var(--acierto-fondo);
-  color: var(--primario-hover);
+  color: var(--exito-hover);
 }
 
 .repaso-tiempos-nota {
