@@ -58,6 +58,8 @@ import { normalizarParchePregunta } from "./datos/parche-pregunta.js";
 import { preguntasDeDatosTest } from './datos/pregunta.js';
 import { claveTarjeta } from "./datos/tarjeta.js";
 import { fechaISOLocal, hoyISO, sumarDiasISO, diasEntreISO, formatearFechaActividad } from './motor/fechas.js';
+import { SIN_CATEGORIA, estadisticasPorCategoria, categoriasDebiles } from "./motor/estadisticas.js";
+import { rachaEstudio } from "./motor/racha.js";
 import {
   intervaloPorConfianza,
   calcularNuevoEstadoTarjeta,
@@ -72,7 +74,6 @@ const STORAGE_KEY = "progreso_tests";
 const USER_ROW_ID = "mi_progreso";
 const FECHA_EXAMEN_DEFECTO = "2026-12-10";
 const ANKI_MAX_TEST = 90; // se intenta cargar data/test_001.json ... data/test_090.json
-const DIAS_SIN_PRACTICA_PARA_PERDER_RACHA = 2;
 let sincronizacionFlagsEnCurso = null;
 
 const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -221,69 +222,7 @@ async function guardarConfigAnki(nuevaConfig) {
  * @returns {{dias: number, practicoHoy: boolean}} Días practicados en la racha vigente y actividad de hoy.
  */
 function calcularRachaEstudio() {
-  const progreso = obtenerProgreso();
-  const fechasUnicas = new Set();
-
-  Object.keys(progreso).forEach((clave) => {
-    if (!clave.startsWith("test_")) return;
-    const item = progreso[clave];
-    if (!item || typeof item !== "object") return;
-
-    if (typeof item.ultimo === "string" && /^\d{2}\/\d{2}\/\d{4}$/.test(item.ultimo)) {
-      fechasUnicas.add(item.ultimo);
-    }
-
-    if (Array.isArray(item.historial)) {
-      item.historial.forEach((h) => {
-        if (h && typeof h.fecha === "string" && /^\d{2}\/\d{2}\/\d{4}$/.test(h.fecha)) {
-          fechasUnicas.add(h.fecha);
-        }
-      });
-    }
-  });
-
-  const actividadRepaso = progreso._meta && Array.isArray(progreso._meta.diasRepasoInteligente)
-    ? progreso._meta.diasRepasoInteligente
-    : [];
-  actividadRepaso.forEach((fecha) => {
-    if (typeof fecha === "string" && /^\d{2}\/\d{2}\/\d{4}$/.test(fecha)) {
-      fechasUnicas.add(fecha);
-    }
-  });
-
-  const hoy = new Date();
-  hoy.setHours(0, 0, 0, 0);
-
-  const ayer = new Date(hoy);
-  ayer.setDate(ayer.getDate() - 1);
-  const anteayer = new Date(hoy);
-  anteayer.setDate(anteayer.getDate() - 2);
-
-  const hoyStr = formatearFechaActividad(hoy);
-  const practicoHoy = fechasUnicas.has(hoyStr);
-  const inicioRacha = [hoy, ayer, anteayer].find((fecha) => (
-    fechasUnicas.has(formatearFechaActividad(fecha))
-  ));
-
-  if (!inicioRacha) {
-    return { dias: 0, practicoHoy: false };
-  }
-
-  let racha = 0;
-  let diasSinPracticar = 0;
-  const cursor = new Date(inicioRacha);
-
-  while (diasSinPracticar < DIAS_SIN_PRACTICA_PARA_PERDER_RACHA) {
-    if (fechasUnicas.has(formatearFechaActividad(cursor))) {
-      racha += 1;
-      diasSinPracticar = 0;
-    } else {
-      diasSinPracticar += 1;
-    }
-    cursor.setDate(cursor.getDate() - 1);
-  }
-
-  return { dias: racha, practicoHoy };
+  return rachaEstudio(obtenerProgreso(), hoyISO());
 }
 
 /**
@@ -756,7 +695,6 @@ async function ejecutarSincronizacionFlagsSesion(keepalive) {
  *  CATEGORÍAS: la clasificación vive en js/categorias.js (cargar antes que este archivo)
  * ===================================================================== */
 
-const SIN_CATEGORIA = "Sin clasificar";
 const CATEGORIA_FALLBACK = "Normativa general"; // solo si categorias.js no estuviera cargado
 
 // Categoría de una pregunta del JSON: respeta su campo "categoria" y, si no, la calcula
@@ -1088,19 +1026,7 @@ function registrarFallosEnMazo(progreso, testId, indicesFallados, preguntas = nu
  * @returns {Object<string, {categoria: string, tarjetas: number, fallos: number, revisiones: number, tasaFallo: number}>} Estadísticas por categoría.
  */
 function calcularEstadisticasCategorias(tarjetas) {
-  const lista = Array.isArray(tarjetas) ? tarjetas : Object.values(obtenerTarjetas());
-  const stats = {};
-  lista.forEach((t) => {
-    const nombre = t.categoria || SIN_CATEGORIA;
-    if (!stats[nombre]) stats[nombre] = { categoria: nombre, tarjetas: 0, fallos: 0, revisiones: 0, tasaFallo: 0 };
-    stats[nombre].tarjetas++;
-    stats[nombre].fallos += Number(t.fallos) || 0;
-    stats[nombre].revisiones += revisionesDeTarjeta(t);
-  });
-  Object.values(stats).forEach((c) => {
-    c.tasaFallo = Math.min(1, Math.max(0, c.fallos / Math.max(1, c.revisiones)));
-  });
-  return stats;
+  return estadisticasPorCategoria(Array.isArray(tarjetas) ? tarjetas : obtenerTarjetas());
 }
 
 // Las categorías más flojas según el historial real (mayor tasa de fallo).
@@ -1112,10 +1038,7 @@ function calcularEstadisticasCategorias(tarjetas) {
  * @returns {Array<{categoria: string, tarjetas: number, fallos: number, revisiones: number, tasaFallo: number}>} Categorías ordenadas por debilidad.
  */
 function obtenerCategoriasDebiles(max = 3, minRevisiones = 3) {
-  return Object.values(calcularEstadisticasCategorias())
-    .filter((c) => c.categoria !== SIN_CATEGORIA && c.revisiones >= minRevisiones && c.fallos > 0)
-    .sort((a, b) => b.tasaFallo - a.tasaFallo || b.fallos - a.fallos || b.revisiones - a.revisiones)
-    .slice(0, max);
+  return categoriasDebiles(obtenerTarjetas(), max, minRevisiones);
 }
 
 // Fisher–Yates (modifica y devuelve el array)
