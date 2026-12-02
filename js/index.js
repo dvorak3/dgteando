@@ -34,6 +34,7 @@ import {
 import { TEMAS_DGT } from './categorias.js';
 import { iniciarTransicionEntrada, transicionarSalida } from './transiciones.js';
 import { abrirGraficaTest, cerrarModalGrafica } from './ui/dashboard/grafica.js';
+import { crearCopiaSeguridad } from './ui/dashboard/copia-seguridad.js';
 import { crearModalAnki } from './ui/dashboard/modal-anki.js';
 import { crearPaneles } from './ui/dashboard/paneles.js';
 import { crearTabla } from './ui/dashboard/tabla.js';
@@ -115,12 +116,12 @@ crearModalAnki({
   alCambiar: paneles.renderAnki
 });
 
-document.getElementById('btnExportarJSON').addEventListener('click', exportarJSON);
-
-document.getElementById('inputJson').addEventListener('change', (e) => {
-  if (e.target.files[0]) {
-    importarJSON(e.target.files[0], renderDashboard);
-  }
+const copiaSeguridad = crearCopiaSeguridad({
+  exportarJSON,
+  importarJSON,
+  sincronizarDesdeNube,
+  sincronizarTestsSiToca,
+  alCambiar: renderDashboard
 });
 
 // Pinta al instante con lo local y luego actualiza desde Supabase
@@ -146,6 +147,4 @@ if (raizPanel.classList.contains('home-skeleton-loading')) {
     });
   });
 }
-sincronizarDesdeNube()
-  .then(() => { renderDashboard(); return sincronizarTestsSiToca(); })
-  .then((r) => { if (r && r.anadidas > 0) renderDashboard(); });
+copiaSeguridad.sincronizar();
