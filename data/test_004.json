@@ -279,6 +279,18 @@
         "ceder el paso a los vehículos que se aproximen por su derecha."
       ],
       "correcta": 0
+    },
+    {
+      "id": "004_30",
+      "texto": "¿Está exento de utilizar el cinturón de seguridad el conductor de un taxi que circula en servicio por una vía urbana?",
+      "opciones": [
+        "No, está obligado a utilizarlo en todo momento.",
+        "Sí, cuando circula en servicio por vías urbanas.",
+        "Sí, siempre que circule a una velocidad reducida."
+      ],
+      "correcta": 0,
+      "imagen": "../img/test_004_pregunta_30_36744d9245f7.jpg",
+      "corregida": true
     }
   ]
 }
