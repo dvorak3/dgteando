@@ -21,9 +21,18 @@ Regla general: **ui → servicios → motor/infra → datos**. `motor` e `infra`
 - Mantener puros los núcleos del dominio: inyectar `hoy` y la fuente de azar en vez de leer el reloj o `Math.random` dentro del núcleo.
 - Para dependencias cuyo valor puede cambiar, inyectar una función lectora (`get...`) y leer el valor al usarlo; no capturar una instantánea.
 
+## Cómo añadir código
+
+- Dato nuevo → `js/datos/`.
+- Regla de negocio → `js/motor/`, con `hoy` y `azar` por parámetro cuando corresponda.
+- Acceso a red o `localStorage` → `js/infra/`.
+- Caso de uso → `js/servicios/`.
+- DOM → `js/ui/`.
+- Cada módulo exporta lo mínimo necesario.
+
 ## Árbol resumido
 
-Árbol JavaScript según `git ls-files js`:
+Árbol versionado según `git ls-files js scripts tests tools e2e` (sufijos omitidos):
 
 - `js/`: `index.js`, `test_engine.js`, `test-mode.js`.
 - `js/datos/`: `config-anki`, `config-repaso`, `estado-tarjeta`, `parche-pregunta`, `pregunta`, `resultado-test`, `sesion-repaso`, `tarjeta`, `tipos`.
@@ -32,10 +41,11 @@ Regla general: **ui → servicios → motor/infra → datos**. `motor` e `infra`
 - `js/servicios/`: `flags`, `mazo`, `parches`, `progreso`, `revision`.
 - `js/ui/comun/`: `dom`, `formato`, `transiciones`; `js/ui/correccion/`: `modal-correccion`.
 - `js/ui/dashboard/`: `copia-seguridad`, `grafica`, `modal-anki`, `paneles`, `tabla`, `temas`.
-- `js/ui/test/`: `examen`, `plantillas`, `presentacion`, `repaso`, `temporizador`.
+- `js/ui/test/`: `examen`, `plantillas`, `presentacion`, `repaso`, `repaso-vistas`, `repaso-flujo`, `temporizador`.
 - `scripts/`: `aplicar_flags`, `copy-static-assets`, `correcciones`, `mensaje_commit`.
 - `tests/`: `call_graph`, `capas`, `categorias`, `cola-repaso`, `correcciones`, `datos`, `dom`, `estadisticas`, `estructuras`, `examen`, `fechas`, `flags`, `formato`, `mazo`, `mensaje_commit`, `parches`, `plantillas`, `progreso-puro`, `proyecto`, `sesion-repaso`, `srs` (`*.test.js`).
 - `tools/`: `comprobar-capas`, `generate-call-graph`.
+- `e2e/`: `01-persistencia`, `02-dashboard`, `03-grafica`, `04-modo-examen`, `05-modo-repaso-srs`, `06-parches` (`*.spec.js`), `fixtures`, `helpers` (`*.js`).
 
 Decisión de cierre: se conserva la composición existente y solo se reubica `transiciones.js` en `js/ui/comun/`.
 
