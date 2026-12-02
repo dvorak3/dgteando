@@ -76,79 +76,19 @@ import {
 } from './motor/srs.js';
 import { calcularProgresoRegistrarFallosEnMazo } from "./motor/mazo.js";
 import { calcularProgresoGuardarResultadoTest } from "./motor/resultados.js";
-import { createClient } from '@supabase/supabase-js';
+import { SUPABASE_KEY, SUPABASE_URL, supabaseClient } from './infra/supabase.js';
+import {
+  STORAGE_KEY,
+  USER_ROW_ID,
+  obtenerProgreso,
+  guardarProgreso,
+  esperarGuardadoProgreso,
+  ultimaSincronizacionOk
+} from './infra/almacen-local.js';
+import { cargarDatosTest, descargarTodosLosTests } from './infra/tests-remotos.js';
 
-const SUPABASE_URL = "https://ypjqxvkqsuyouoriddsk.supabase.co";
-const SUPABASE_KEY = "sb_publishable_Abw6VRU3DRyyZImLyg0w-A_94w0qIND";
-const STORAGE_KEY = "progreso_tests";
-const USER_ROW_ID = "mi_progreso";
 const FECHA_EXAMEN_DEFECTO = "2026-12-10";
-const ANKI_MAX_TEST = 90; // se intenta cargar data/test_001.json ... data/test_090.json
 let sincronizacionFlagsEnCurso = null;
-
-const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
-
-// Resultado de la última subida a Supabase (la UI lo consulta para avisar si solo quedó guardado en local)
-let ultimaSincronizacionOk = true;
-let ultimaOperacionGuardarProgreso = Promise.resolve(true);
-
-/**
- * Lee y decodifica el progreso guardado localmente.
- * @returns {ProgresoUsuario} Progreso local o un objeto vacío si no existe o no se puede leer.
- */
-function obtenerProgreso() {
-  try {
-    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-  } catch {
-    return {};
-  }
-}
-
-/**
- * Persiste el progreso local de inmediato y encola una subida ordenada a Supabase.
- * @param {ProgresoUsuario} progreso Estado completo a guardar.
- * @returns {Promise<boolean>} true si Supabase confirmó la escritura.
- */
-function guardarProgreso(progreso) {
-  const serializado = JSON.stringify(progreso);
-  localStorage.setItem(STORAGE_KEY, serializado);
-  const datosNube = JSON.parse(serializado);
-
-  const operacion = ultimaOperacionGuardarProgreso.then(async () => {
-    try {
-      const { error } = await supabaseClient
-        .from("progreso")
-        .upsert({
-          id: USER_ROW_ID,
-          datos: datosNube,
-          updated_at: new Date().toISOString()
-        });
-
-      if (error) {
-        console.error("Error guardando en Supabase:", error);
-        ultimaSincronizacionOk = false;
-        return false;
-      }
-    } catch (err) {
-      console.error("Error guardando en Supabase:", err);
-      ultimaSincronizacionOk = false;
-      return false;
-    }
-
-    ultimaSincronizacionOk = true;
-    return true;
-  });
-  ultimaOperacionGuardarProgreso = operacion;
-  return operacion;
-}
-
-/**
- * Devuelve la promesa de la última escritura remota encolada.
- * @returns {Promise<boolean>} Resultado de la última sincronización.
- */
-function esperarGuardadoProgreso() {
-  return ultimaOperacionGuardarProgreso;
-}
 
 /**
  * Descarga el progreso remoto y lo fusiona con los parches locales más recientes.
@@ -262,26 +202,6 @@ async function registrarActividadRepasoInteligente() {
  */
 function calcularDiasHastaExamen() {
   return Math.max(1, diasEntreISO(hoyISO(), obtenerFechaExamen()));
-}
-
-// Carga data/test_XXX.json (con fallback sin cero inicial: test_73.json). Devuelve null si no existe.
-/**
- * Descarga un test probando nombres con y sin ceros iniciales.
- * @param {number|string} n Número identificador del test.
- * @returns {Promise<*|null>} JSON del test o null si no se pudo cargar.
- */
-async function cargarDatosTest(n) {
-  const nombres = [...new Set([String(n).padStart(3, "0"), String(n)])];
-  for (const nombre of nombres) {
-    try {
-      const resp = await fetch(`data/test_${nombre}.json`);
-      if (!resp.ok) continue; // 404: ese test no está disponible
-      return await resp.json();
-    } catch {
-      // red o JSON inválido: se prueba el siguiente nombre
-    }
-  }
-  return null;
 }
 
 /* =====================================================================
@@ -763,19 +683,6 @@ function necesitaInicializarMazo() {
   const hayTarjetas = progreso._tarjetas && Object.keys(progreso._tarjetas).length > 0;
   const inicializado = Boolean(progreso._meta && progreso._meta.ankiInicializado);
   return !hayTarjetas || !inicializado;
-}
-
-// Descarga en paralelo todos los tests de data/ (1..ANKI_MAX_TEST)
-/**
- * Descarga en paralelo los tests configurados para alimentar el mazo.
- * @returns {Promise<Array<{n: number, data: *}>>} Pares de ID de test y contenido descargado.
- */
-function descargarTodosLosTests() {
-  return Promise.all(
-    Array.from({ length: ANKI_MAX_TEST }, (_, i) =>
-      cargarDatosTest(i + 1).then((data) => ({ n: i + 1, data }))
-    )
-  );
 }
 
 // Incorpora al mazo (en el objeto progreso, sin guardar) las preguntas que aún no tienen tarjeta
