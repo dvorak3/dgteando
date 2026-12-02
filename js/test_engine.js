@@ -42,10 +42,12 @@ import { calcularMediana, calcularReferencia } from './motor/examen.js';
 import { aplicarParcheAPregunta, aplicarParchesATest, normalizarImagen } from './motor/parches.js';
 import { etiquetaIntervalo, fechaCortaISO, fmtSeg } from './ui/comun/formato.js';
 import { DURACION_EXAMEN_SEGUNDOS, UMBRAL_AVISO_TIEMPO_SEGUNDOS, PUESTOS_REENCOLAR, TAMANO_BLOQUE_REPASO, TOPE_TIEMPO_SEG } from './datos/config-repaso.js';
-import { letras, ETIQUETA_MADUREZ, ETIQUETA_NIVEL, NIVELES, TECLA_A_NIVEL, MS_SALIDA, SVG_ATTRS, ICONO_CHECK, ICONO_BANDERA, ICONO_ASPA } from './ui/test/presentacion.js';
+import { letras, NIVELES, TECLA_A_NIVEL, MS_SALIDA, SVG_ATTRS, ICONO_CHECK, ICONO_BANDERA, ICONO_ASPA } from './ui/test/presentacion.js';
+import { botonHTML, crearMarkupCarga, plantillaFinal, plantillaResultado, plantillaResumenBloque, plantillaTarjeta } from './ui/test/plantillas.js';
 import { crearTemporizadorExamen } from './ui/test/temporizador.js';
 import { crearModalCorreccion } from './ui/correccion/modal-correccion.js';
 import { nuevoEstadoTarjeta } from './datos/estado-tarjeta.js';
+import { nuevaSesionRepaso } from './datos/sesion-repaso.js';
 
 /**
  * Pregunta normalizada que consume el motor, tanto desde los JSON como desde los parches locales.
@@ -217,15 +219,6 @@ import { nuevoEstadoTarjeta } from './datos/estado-tarjeta.js';
     aviso.style.cssText = 'display:block;padding:18px 20px;margin:24px 0;border-radius:var(--radius-2xl);' +
       'background:var(--aviso-fondo);border:1px solid var(--aviso-fondo);color:var(--aviso);line-height:1.5;';
     aviso.innerHTML = html + '<p style="margin:12px 0 0;"><a href="index.html">← Volver a la lista de tests</a></p>';
-  }
-
-  /**
-   * Crea el HTML accesible del indicador de carga.
-   * @param {string} texto Texto que se mostrará mientras carga.
-   * @returns {string} Marcado del indicador de carga.
-   */
-  function crearMarkupCarga(texto) {
-    return `<div class="repaso-carga" role="status" aria-live="polite"><div class="repaso-spinner" aria-hidden="true"></div><p>${escaparHTML(texto)}</p></div>`;
   }
 
   /**
@@ -943,36 +936,18 @@ import { nuevoEstadoTarjeta } from './datos/estado-tarjeta.js';
       const categoria = tarjeta.categoria
         || (typeof categoriaDePregunta === 'function' ? categoriaDePregunta(estadoTarjeta.pregActual) : '');
 
-      const opcionesHTML = estadoTarjeta.ordenVisual.map((idxOriginal, i) => `
-        <button type="button" class="opcion opcion--tarjeta" data-op="${i}">
-          <span class="repaso-tecla" aria-hidden="true">${i + 1}</span>
-          <span class="repaso-opcion-texto"><span class="opcion-letra">${letras[i]})</span> ${escaparHTML(estadoTarjeta.pregActual.opciones[idxOriginal])}</span>
-          <span class="repaso-opcion-icono" aria-hidden="true"></span>
-        </button>
-      `).join('');
-
-      stage.innerHTML = `
-        <article class="repaso-tarjeta ${imagenSrc ? 'con-imagen' : ''}" id="repasoTarjeta">
-          <div class="repaso-contexto">
-            <span class="repaso-contexto-izq">
-              <span>Test ${escaparHTML(refTest)} · Pregunta ${escaparHTML(refPregunta)}</span>
-              ${categoria ? `<span class="badge badge--neutro badge--sm">${escaparHTML(categoria)}</span>` : ''}
-            </span>
-            <span class="repaso-contexto-der">
-              ${repeticion}
-              <span class="badge badge--mayus madurez-${escaparHTML(tarjeta.madurez)} optical-right">${ETIQUETA_MADUREZ[tarjeta.madurez] || escaparHTML(tarjeta.madurez)}</span>
-            </span>
-          </div>
-          <div class="repaso-cuerpo">
-            <h2 class="repaso-enunciado">${escaparHTML(estadoTarjeta.pregActual.texto)}</h2>
-            ${imagenSrc ? `<div class="repaso-media"><img src="${escaparHTML(imagenSrc)}" alt="Imagen de la pregunta"></div>` : ''}
-            <div class="repaso-opciones" role="group" aria-label="Respuestas">${opcionesHTML}</div>
-          </div>
-        </article>
-        <section class="repaso-confianza" id="repasoConfianza" aria-label="Calibrar confianza" hidden></section>
-        <p class="repaso-ayuda" id="repasoAyuda">Pulsa <kbd>1</kbd> <kbd>2</kbd>${estadoTarjeta.numOpciones > 2 ? ' <kbd>3</kbd>' : ''} para responder</p>
-        <p class="repaso-aviso-nube" id="repasoAvisoNube" hidden>⚠ No se pudo sincronizar con la nube; el avance está guardado en este dispositivo.</p>
-      `;
+      stage.innerHTML = plantillaTarjeta({
+        imagenSrc,
+        repeticion,
+        refTest,
+        refPregunta,
+        categoria,
+        madurez: tarjeta.madurez,
+        textoPregunta: estadoTarjeta.pregActual.texto,
+        opciones: estadoTarjeta.pregActual.opciones,
+        ordenVisual: estadoTarjeta.ordenVisual,
+        numOpciones: estadoTarjeta.numOpciones
+      });
 
       stage.querySelectorAll('.opcion--tarjeta').forEach((btn) => {
         btn.addEventListener('click', () => seleccionarOpcion(Number(btn.dataset.op)));
@@ -1073,37 +1048,20 @@ import { nuevoEstadoTarjeta } from './datos/estado-tarjeta.js';
       const intervalos = previsualizarIntervalosTarjeta(estadoTarjeta.claveActual) || {};
       const panel = el('repasoConfianza');
       const hoyStr = hoyISO();
-      /**
-       * Genera el botón de evaluación para un nivel de confianza.
-       * @param {{nivel: string, tecla: string, etiqueta: string}} n Definición del nivel.
-       * @returns {string} Fragmento HTML del botón.
-       */
-      const botonHTML = (n) => {
+      const generarBotonHTML = (n) => {
         const dias = intervalos[n.nivel];
         const fecha = n.nivel !== 'again' && dias > 0 ? fechaCortaISO(sumarDiasISO(hoyStr, dias)) : '';
-        return `
-        <button type="button" class="repaso-btn-confianza btn-${n.nivel} ${sug.nivel === n.nivel ? 'sugerido' : ''}" data-nivel="${n.nivel}">
-          <span class="repaso-btn-linea"><span class="repaso-tecla">${n.tecla}</span> ${n.etiqueta}</span>
-          <span class="repaso-btn-dias">${etiquetaIntervalo(n.nivel, dias)}</span>
-          ${fecha ? `<span class="repaso-btn-fecha">${escaparHTML(fecha)}</span>` : ''}
-        </button>`;
+        return botonHTML(n, etiquetaIntervalo(n.nivel, dias), fecha, sug.nivel);
       };
-
-      panel.innerHTML = `
-        <div class="repaso-confianza-cab">
-          <span class="repaso-confianza-titulo">Calibrar confianza</span>
-          <span class="badge ${acierto ? 'badge--acierto' : 'badge--fallo'} optical-right">${acierto ? '¡Correcto!' : 'Incorrecta'}</span>
-        </div>
-        <p class="repaso-sugerencia nivel-${sug.nivel}">
-          <span class="repaso-sugerencia-tag optical-left">Sugerida: ${escaparHTML(ETIQUETA_NIVEL[sug.nivel])}</span>
-          <span class="repaso-sugerencia-texto">${escaparHTML(sug.texto)}</span>
-        </p>
-        <div class="repaso-confianza-botones">
-          ${NIVELES.filter((n) => n.nivel !== 'again').map(botonHTML).join('')}
-          <span class="repaso-confianza-sep" aria-hidden="true"></span>
-          ${botonHTML(NIVELES.find((n) => n.nivel === 'again'))}
-        </div>
-      `;
+      const botones = NIVELES.filter((n) => n.nivel !== 'again').map(generarBotonHTML).join('')
+        + '\n          <span class="repaso-confianza-sep" aria-hidden="true"></span>\n          '
+        + generarBotonHTML(NIVELES.find((n) => n.nivel === 'again'));
+      panel.innerHTML = plantillaResultado({
+        acierto,
+        nivelSugerido: sug.nivel,
+        textoSugerencia: sug.texto,
+        botonesHTML: botones
+      });
       panel.hidden = false;
       panel.querySelectorAll('.repaso-btn-confianza').forEach((btn) => {
         btn.addEventListener('click', () => calificar(btn.dataset.nivel));
@@ -1294,22 +1252,13 @@ import { nuevoEstadoTarjeta } from './datos/estado-tarjeta.js';
       const titulo = porcentaje >= 70 ? '¡Muy bien!' : 'Bloque completado';
       const textoBoton = quedanPreguntas ? 'Continuar con las siguientes' : 'Ver resumen de la sesión';
 
-      cont.innerHTML = `
-        <section class="repaso-final repaso-bloque-resumen" role="status" aria-live="polite" aria-labelledby="repasoBloqueTitulo">
-          <div class="repaso-bloque-encabezado">
-            <div class="repaso-final-icono">${ICONO_CHECK}</div>
-            <p class="badge badge--acierto badge--mayus">Bloque ${sesion.numeroBloque}</p>
-            <h2 id="repasoBloqueTitulo">${titulo}</h2>
-          </div>
-          <div class="repaso-bloque-puntuacion" aria-label="${correctas} correctas de ${respondidas}">
-            <strong>${correctas}<span>/${respondidas}</span></strong>
-            <span>correctas</span>
-          </div>
-          <div class="repaso-bloque-acciones">
-            <button type="button" class="btn btn--primario btn--lg" id="btnContinuarBloque">${textoBoton}</button>
-            <a class="repaso-bloque-salir" href="index.html">Ir al panel</a>
-          </div>
-        </section>`;
+      cont.innerHTML = plantillaResumenBloque({
+        numeroBloque: sesion.numeroBloque,
+        correctas,
+        respondidas,
+        titulo,
+        textoBoton
+      });
       el('btnContinuarBloque').focus();
     }
 
@@ -1378,26 +1327,8 @@ import { nuevoEstadoTarjeta } from './datos/estado-tarjeta.js';
       const hayMas = MODO === 'repaso' && e.colaHoy.length > 0;
       const tema = MODO === 'tema' ? obtenerTemaDGT(TEMA_ID) : null;
 
-      // Categorías más flojas según el historial real (mayor % de fallos)
       const debiles = typeof obtenerCategoriasDebiles === 'function' ? obtenerCategoriasDebiles(3) : [];
-      const bloqueDebiles = debiles.length ? `
-        <div class="repaso-debiles">
-          <h3 class="repaso-debiles-titulo">Categorías a reforzar</h3>
-          <ul class="repaso-debiles-lista">
-            ${debiles.map((c) => {
-              const pct = Math.round(c.tasaFallo * 100);
-              return `
-              <li class="repaso-debil-item">
-                <span class="repaso-debil-nombre">${escaparHTML(c.categoria)}</span>
-                <span class="repaso-debil-barra" aria-hidden="true"><span style="width:${pct}%"></span></span>
-                <span class="repaso-debil-pct">${pct} % de fallos</span>
-              </li>`;
-            }).join('')}
-          </ul>
-        </div>` : '';
-
-      // Resumen de tiempos de la sesión vs. límite oficial del examen (60 s/pregunta)
-      let bloqueTiempos = '';
+      let tiempos = null;
       if (tiemposSesion.length) {
         const nMejoradas = sesion ? sesion.mejoradas.size : 0;
         const nComparables = sesion ? sesion.comparables.size : 0;
@@ -1409,47 +1340,30 @@ import { nuevoEstadoTarjeta } from './datos/estado-tarjeta.js';
         const mediana = calcularMediana(tiemposSesion);
         const media = tiemposSesion.reduce((a, b) => a + b, 0) / tiemposSesion.length;
         const pct = Math.min(100, Math.round((media / TOPE_TIEMPO_SEG) * 100));
-        bloqueTiempos = `
-          <div class="repaso-tiempos">
-            <div class="repaso-tiempos-fila">
-              <div class="repaso-tiempo-item"><strong>${fmtSeg(mediana)}</strong><span>Mediana de hoy</span></div>
-              <div class="repaso-tiempo-item"><strong>${fmtSeg(media)}</strong><span>Media por pregunta</span></div>
-              <div class="repaso-tiempo-item limite"><strong>${TOPE_TIEMPO_SEG}s</strong><span>Límite DGT</span></div>
-            </div>
-            <div class="repaso-tiempos-barra" aria-hidden="true"><div class="repaso-tiempos-relleno" style="width:${pct}%"></div></div>
-            <p class="repaso-tiempos-mejora ${nMejoradas > 0 ? 'hay-mejora' : ''}">${textoMejora}</p>
-            <p class="repaso-tiempos-nota">Usas de media el ${pct} % del tiempo por pregunta del examen (${tiemposSesion.length} ${tiemposSesion.length === 1 ? 'respuesta' : 'respuestas'} cronometradas).</p>
-          </div>`;
+        tiempos = {
+          nMejoradas,
+          textoMejora,
+          mediana: fmtSeg(mediana),
+          media: fmtSeg(media),
+          pct,
+          cantidad: tiemposSesion.length,
+          limite: TOPE_TIEMPO_SEG
+        };
       }
 
-      cont.innerHTML = `
-        <div class="repaso-final">
-          <div class="repaso-final-icono" aria-hidden="true">✓</div>
-          <h2>${MODO === 'tema'
-            ? repasadas ? `¡Tema ${escaparHTML(tema.titulo)} completado!` : `No hay preguntas disponibles en ${escaparHTML(tema.titulo)}`
-            : MODO === 'falladas'
-            ? repasadas ? '¡Repaso de falladas completado!' : 'No tienes preguntas falladas'
-            : repasadas ? '¡Repaso de hoy completado!' : '¡Estás al día!'}</h2>
-          <p class="repaso-final-sub">${repasadas
-            ? `Has repasado ${repasadas} ${repasadas === 1 ? 'tarjeta' : 'tarjetas'} (${c.again} ${c.again === 1 ? 'repetición' : 'repeticiones'} por «Again»).`
-            : MODO === 'tema' ? `No hay preguntas clasificadas en el tema ${escaparHTML(tema.titulo)}.`
-              : MODO === 'falladas' ? 'No hay preguntas con fallos anteriores en tu mazo.' : 'No tienes tarjetas pendientes para hoy.'}</p>
-          ${rachaMax > 0 ? `<div class="badge badge--aviso badge--lg repaso-racha-final">🔥 Mejor racha: ${rachaMax}</div>` : ''}
-          <div class="repaso-resumen">
-            <div class="repaso-resumen-item madurez-nueva"><strong>${e.nuevas}</strong><span>Nuevas</span></div>
-            <div class="repaso-resumen-item madurez-aprendiendo"><strong>${e.aprendiendo}</strong><span>Aprendiendo</span></div>
-            <div class="repaso-resumen-item madurez-joven"><strong>${e.jovenes}</strong><span>Jóvenes</span></div>
-            <div class="repaso-resumen-item madurez-madura"><strong>${e.maduras}</strong><span>Maduras</span></div>
-          </div>
-          ${bloqueTiempos}
-          ${bloqueDebiles}
-          ${falloSincronizacionProgreso ? '<p class="repaso-aviso-nube" role="status">⚠ No se pudo sincronizar todo el progreso; sigue guardado en este dispositivo.</p>' : ''}
-          ${falloSincronizacionFlags ? '<p class="repaso-aviso-nube" role="status">⚠ No se pudieron enviar todas las correcciones; siguen guardadas en este dispositivo.</p>' : ''}
-          <p class="repaso-final-sub">${e.totalMazo} preguntas en seguimiento · examen en ${e.diasRestantes} ${e.diasRestantes === 1 ? 'día' : 'días'}</p>
-          ${hayMas ? `<a class="btn btn--contorno btn--lg" href="test.html?modo=repaso">Seguir con ${e.colaHoy.length} ${e.colaHoy.length === 1 ? 'tarjeta más' : 'tarjetas más'}</a>` : ''}
-          <a class="btn btn--primario btn--lg" href="index.html">Volver al panel <kbd>Enter</kbd></a>
-        </div>
-      `;
+      cont.innerHTML = plantillaFinal({
+        modo: MODO,
+        repasadas,
+        temaTitulo: MODO === 'tema' ? tema.titulo : '',
+        contadores: c,
+        rachaMax,
+        cola: e,
+        tiempos,
+        debiles,
+        falloSincronizacionProgreso,
+        falloSincronizacionFlags,
+        hayMas
+      });
     }
 
     cont.addEventListener('click', (event) => {
@@ -1545,14 +1459,7 @@ import { nuevoEstadoTarjeta } from './datos/estado-tarjeta.js';
         return;
       }
 
-      sesion = {
-        pendientes: [], siguientes: [], total: 0, hechas: 0,
-        numeroBloque: 1, respondidasBloque: 0, correctasBloque: 0,
-        contadores: { hard: 0, medium: 0, easy: 0, again: 0 },
-        repetidas: new Set(),
-        racha: 0, rachaMax: 0,
-        vistas: new Set(), comparables: new Set(), mejoradas: new Set()
-      };
+      sesion = nuevaSesionRepaso();
       const colaInicial = MODO === 'falladas'
         ? Object.entries(obtenerTarjetas())
           .filter(([, tarjeta]) => Number(tarjeta.fallos) > 0)
