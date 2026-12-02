@@ -3,9 +3,22 @@ import test from 'node:test';
 import {
   diasEntreISO,
   fechaISOLocal,
+  formatearFechaActividad,
   hoyISO,
   sumarDiasISO
 } from '../js/motor/fechas.js';
+
+test('formatea fechas locales como DD/MM/AAAA', () => {
+  assert.equal(formatearFechaActividad(new Date(2026, 0, 5)), '05/01/2026');
+});
+
+test('formatea correctamente fin de año', () => {
+  assert.equal(formatearFechaActividad(new Date(2026, 11, 31)), '31/12/2026');
+});
+
+test('formatea correctamente el día bisiesto', () => {
+  assert.equal(formatearFechaActividad(new Date(2024, 1, 29)), '29/02/2024');
+});
 
 test('suma días de calendario entre años y años bisiestos', () => {
   assert.equal(sumarDiasISO('2026-12-31', 1), '2027-01-01');

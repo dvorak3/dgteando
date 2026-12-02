@@ -55,9 +55,15 @@ import {
 } from "./categorias.js";
 import { normalizarConfigAnki } from "./datos/config-anki.js";
 import { normalizarParchePregunta } from "./datos/parche-pregunta.js";
+import { preguntasDeDatosTest } from './datos/pregunta.js';
 import { claveTarjeta } from "./datos/tarjeta.js";
-import { fechaISOLocal, hoyISO, sumarDiasISO, diasEntreISO } from './motor/fechas.js';
-import { intervaloPorConfianza, calcularNuevoEstadoTarjeta } from './motor/srs.js';
+import { fechaISOLocal, hoyISO, sumarDiasISO, diasEntreISO, formatearFechaActividad } from './motor/fechas.js';
+import {
+  intervaloPorConfianza,
+  calcularNuevoEstadoTarjeta,
+  normalizarTiempoSeg,
+  revisionesDeTarjeta
+} from './motor/srs.js';
 import { createClient } from '@supabase/supabase-js';
 
 const SUPABASE_URL = "https://ypjqxvkqsuyouoriddsk.supabase.co";
@@ -211,18 +217,6 @@ async function guardarConfigAnki(nuevaConfig) {
 }
 
 /**
- * Formatea una fecha local como clave DD/MM/AAAA para la actividad de estudio.
- * @param {Date} dateObj Fecha local.
- * @returns {string} Fecha normalizada.
- */
-function formatearFechaActividad(dateObj) {
-  const d = String(dateObj.getDate()).padStart(2, "0");
-  const m = String(dateObj.getMonth() + 1).padStart(2, "0");
-  const y = dateObj.getFullYear();
-  return `${d}/${m}/${y}`;
-}
-
-/**
  * Calcula la racha de estudio a partir de los intentos y las sesiones de repaso inteligente.
  * @returns {{dias: number, practicoHoy: boolean}} Días practicados en la racha vigente y actividad de hoy.
  */
@@ -339,16 +333,6 @@ async function cargarDatosTest(n) {
     }
   }
   return null;
-}
-
-/**
- * Extrae el array de preguntas tanto de JSON en array como de objetos con propiedad preguntas.
- * @param {*} data JSON decodificado del test.
- * @returns {PreguntaDatos[]|null} Preguntas del test o null si la forma no es válida.
- */
-function preguntasDeDatosTest(data) {
-  if (Array.isArray(data)) return data;
-  return data && Array.isArray(data.preguntas) ? data.preguntas : null;
 }
 
 /* =====================================================================
@@ -1017,20 +1001,6 @@ function previsualizarIntervalosTarjeta(clave) {
   return resultado;
 }
 
-const ANKI_TOPE_TIEMPO_SEG = 60; // tope para estadísticas (ausencias, pausas...)
-
-// Tiempo válido (segundos, con tope y 1 decimal) o null si no es un número utilizable
-/**
- * Valida y limita un tiempo de respuesta para estadísticas.
- * @param {*} tiempoSegundos Valor recibido.
- * @returns {?number} Tiempo normalizado o null si no es utilizable.
- */
-function normalizarTiempoSeg(tiempoSegundos) {
-  const t = Number(tiempoSegundos);
-  if (tiempoSegundos === null || tiempoSegundos === undefined || !Number.isFinite(t) || t < 0) return null;
-  return Math.round(Math.min(ANKI_TOPE_TIEMPO_SEG, t) * 10) / 10;
-}
-
 // Califica una tarjeta ("again" | "hard" | "medium" | "easy"), la guarda y devuelve su nuevo estado.
 // El botón elegido manda al 100 % sobre intervalo y madurez: el tiempo solo alimenta estadísticas.
 // "acierto" (opcional): si la respuesta fue correcta; sirve para el récord mejorTiempoSeg
@@ -1109,19 +1079,6 @@ function registrarFallosEnMazo(progreso, testId, indicesFallados, preguntas = nu
 /* =====================================================================
  *  ESTADÍSTICAS POR CATEGORÍA Y SELECCIÓN VARIADA DE LA COLA
  * ===================================================================== */
-
-// Revisiones de una tarjeta (con estimación para tarjetas antiguas sin el campo "revisiones")
-/**
- * Obtiene el número de revisiones, estimándolo para tarjetas de versiones antiguas.
- * @param {TarjetaAnki} t Tarjeta que se consulta.
- * @returns {number} Revisiones estimadas o almacenadas.
- */
-function revisionesDeTarjeta(t) {
-  const fallos = Number(t.fallos) || 0;
-  const rev = Number(t.revisiones);
-  if (rev > 0) return Math.max(rev, fallos);
-  return Math.max(fallos + (Number(t.aciertosSeguidos) || 0), fallos, t.madurez !== "nueva" ? 1 : 0);
-}
 
 // { "Velocidad": { categoria, tarjetas, fallos, revisiones, tasaFallo }, ... }
 // tasaFallo = fallos / max(1, revisiones), acotada a [0, 1]

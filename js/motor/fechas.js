@@ -47,3 +47,15 @@ export function diasEntreISO(desde, hasta) {
   const [y2, m2, d2] = hasta.split("-").map(Number);
   return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
 }
+
+/**
+ * Formatea una fecha local como clave DD/MM/AAAA para la actividad de estudio.
+ * @param {Date} dateObj Fecha local.
+ * @returns {string} Fecha normalizada.
+ */
+export function formatearFechaActividad(dateObj) {
+  const d = String(dateObj.getDate()).padStart(2, "0");
+  const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+  const y = dateObj.getFullYear();
+  return `${d}/${m}/${y}`;
+}

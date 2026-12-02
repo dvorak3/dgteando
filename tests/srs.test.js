@@ -2,8 +2,45 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   calcularNuevoEstadoTarjeta,
-  intervaloPorConfianza
+  intervaloPorConfianza,
+  normalizarTiempoSeg,
+  revisionesDeTarjeta
 } from '../js/motor/srs.js';
+
+test('normalizarTiempoSeg rechaza valores ausentes y negativos', () => {
+  assert.equal(normalizarTiempoSeg(null), null);
+  assert.equal(normalizarTiempoSeg(undefined), null);
+  assert.equal(normalizarTiempoSeg(-1), null);
+});
+
+test('normalizarTiempoSeg convierte y redondea a una décima', () => {
+  assert.equal(normalizarTiempoSeg('1.26'), 1.3);
+});
+
+test('normalizarTiempoSeg limita los valores al tope de estadísticas', () => {
+  assert.equal(normalizarTiempoSeg(75), 60);
+});
+
+test('revisionesDeTarjeta respeta revisiones almacenadas y como mínimo los fallos', () => {
+  assert.equal(revisionesDeTarjeta({
+    revisiones: 2,
+    fallos: 4,
+    aciertosSeguidos: 9,
+    madurez: 'madura'
+  }), 4);
+});
+
+test('revisionesDeTarjeta estima revisiones a partir de fallos y aciertos seguidos', () => {
+  assert.equal(revisionesDeTarjeta({ fallos: 2, aciertosSeguidos: 3, madurez: 'joven' }), 5);
+});
+
+test('revisionesDeTarjeta asigna una revisión mínima a una tarjeta existente', () => {
+  assert.equal(revisionesDeTarjeta({ fallos: 0, aciertosSeguidos: 0, madurez: 'madura' }), 1);
+});
+
+test('revisionesDeTarjeta no inventa revisiones para una tarjeta nueva', () => {
+  assert.equal(revisionesDeTarjeta({ fallos: 0, aciertosSeguidos: 0, madurez: 'nueva' }), 0);
+});
 
 test('intervalo medium near exam', () => {
   assert.equal(intervaloPorConfianza('medium', 2), 2);

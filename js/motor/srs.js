@@ -3,6 +3,18 @@
  * @remarks Lógica pura de repetición espaciada para el mazo Anki.
  */
 
+/**
+ * @typedef {Object} TarjetaAnki Estado de repetición de una pregunta.
+ * @property {number} testId Test de origen.
+ * @property {number} preguntaIdx Índice de pregunta desde cero.
+ * @property {'nueva'|'aprendiendo'|'joven'|'madura'} madurez Nivel actual.
+ * @property {number} fallos Número acumulado de fallos.
+ * @property {number} aciertosSeguidos Número de aciertos consecutivos.
+ * @property {number} intervaloDias Intervalo actual en días.
+ * @property {string} proximaRevision Fecha ISO de próxima revisión.
+ * @property {string} [categoria] Categoría DGT.
+ */
+
 import { sumarDiasISO } from "./fechas.js";
 
 // Intervalo en días según confianza, acotado para no programar más allá del examen
@@ -75,4 +87,36 @@ function calcularNuevoEstadoTarjeta(tarjeta, nivelConfianza, diasRestantes, hoy)
   return nueva;
 }
 
-export { intervaloPorConfianza, calcularNuevoEstadoTarjeta };
+const ANKI_TOPE_TIEMPO_SEG = 60; // tope para estadísticas (ausencias, pausas...)
+
+// Tiempo válido (segundos, con tope y 1 decimal) o null si no es un número utilizable
+/**
+ * Valida y limita un tiempo de respuesta para estadísticas.
+ * @param {*} tiempoSegundos Valor recibido.
+ * @returns {?number} Tiempo normalizado o null si no es utilizable.
+ */
+function normalizarTiempoSeg(tiempoSegundos) {
+  const t = Number(tiempoSegundos);
+  if (tiempoSegundos === null || tiempoSegundos === undefined || !Number.isFinite(t) || t < 0) return null;
+  return Math.round(Math.min(ANKI_TOPE_TIEMPO_SEG, t) * 10) / 10;
+}
+
+// Revisiones de una tarjeta (con estimación para tarjetas antiguas sin el campo "revisiones")
+/**
+ * Obtiene el número de revisiones, estimándolo para tarjetas de versiones antiguas.
+ * @param {TarjetaAnki} t Tarjeta que se consulta.
+ * @returns {number} Revisiones estimadas o almacenadas.
+ */
+function revisionesDeTarjeta(t) {
+  const fallos = Number(t.fallos) || 0;
+  const rev = Number(t.revisiones);
+  if (rev > 0) return Math.max(rev, fallos);
+  return Math.max(fallos + (Number(t.aciertosSeguidos) || 0), fallos, t.madurez !== "nueva" ? 1 : 0);
+}
+
+export {
+  intervaloPorConfianza,
+  calcularNuevoEstadoTarjeta,
+  normalizarTiempoSeg,
+  revisionesDeTarjeta
+};

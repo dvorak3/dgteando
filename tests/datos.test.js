@@ -2,7 +2,26 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { normalizarConfigAnki } from '../js/datos/config-anki.js';
 import { normalizarParchePregunta } from '../js/datos/parche-pregunta.js';
+import { preguntasDeDatosTest } from '../js/datos/pregunta.js';
 import { claveTarjeta } from '../js/datos/tarjeta.js';
+
+test('preguntasDeDatosTest devuelve un array directo', () => {
+  const preguntas = [{ texto: 'directa' }];
+  assert.deepEqual(preguntasDeDatosTest(preguntas), preguntas);
+});
+
+test('preguntasDeDatosTest devuelve preguntas dentro de un objeto', () => {
+  const preguntas = [{ texto: 'anidada' }];
+  assert.deepEqual(preguntasDeDatosTest({ preguntas }), preguntas);
+});
+
+test('preguntasDeDatosTest devuelve null para null', () => {
+  assert.equal(preguntasDeDatosTest(null), null);
+});
+
+test('preguntasDeDatosTest devuelve null si preguntas no es un array', () => {
+  assert.equal(preguntasDeDatosTest({ preguntas: 'no-array' }), null);
+});
 
 test('normalizarConfigAnki aplica valores por defecto a una entrada vacía', () => {
   assert.deepEqual(normalizarConfigAnki(null), {
