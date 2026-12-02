@@ -1,0 +1,78 @@
+/**
+ * @module
+ * @remarks Lógica pura de repetición espaciada para el mazo Anki.
+ */
+
+import { sumarDiasISO } from "./fechas.js";
+
+// Intervalo en días según confianza, acotado para no programar más allá del examen
+/**
+ * Calcula el intervalo nominal para una calificación antes de limitarlo al examen.
+ * @param {'hard'|'medium'|'easy'|'again'} nivel Nivel de confianza.
+ * @param {number} diasRestantes Días que faltan para el examen.
+ * @returns {number} Intervalo nominal en días.
+ */
+function intervaloPorConfianza(nivel, diasRestantes) {
+  if (nivel === "medium") {
+    return Math.min(3, Math.max(2, Math.floor(diasRestantes / 3)));
+  }
+  if (nivel === "easy") {
+    return Math.min(5, Math.max(3, Math.floor(diasRestantes / 2)));
+  }
+  return 0;
+}
+
+// Función pura: devuelve el nuevo estado de la tarjeta sin modificar la original
+/**
+ * Calcula el próximo estado de una tarjeta sin mutar el objeto original.
+ * @param {TarjetaAnki} tarjeta Estado actual.
+ * @param {'again'|'hard'|'medium'|'easy'} nivelConfianza Calificación elegida.
+ * @param {number} diasRestantes Días que faltan para el examen.
+ * @param {string} hoy Fecha de referencia AAAA-MM-DD.
+ * @returns {TarjetaAnki} Copia actualizada de la tarjeta.
+ * @throws {Error} Si el nivel de confianza no está admitido.
+ */
+function calcularNuevoEstadoTarjeta(tarjeta, nivelConfianza, diasRestantes, hoy) {
+  const asi = Number(tarjeta.aciertosSeguidos) || 0;
+  const nueva = { ...tarjeta };
+
+  switch (nivelConfianza) {
+    case "again":
+      nueva.fallos = (Number(tarjeta.fallos) || 0) + 1;
+      nueva.aciertosSeguidos = 0;
+      nueva.intervaloDias = 0;
+      nueva.madurez = "aprendiendo";
+      nueva.proximaRevision = hoy;
+      break;
+
+    case "hard":
+      nueva.aciertosSeguidos = Math.max(1, asi);
+      nueva.intervaloDias = 1;
+      nueva.madurez = "aprendiendo";
+      nueva.proximaRevision = sumarDiasISO(hoy, 1);
+      break;
+
+    case "medium":
+      nueva.aciertosSeguidos = asi + 1;
+      nueva.intervaloDias = Math.max(1, Math.min(intervaloPorConfianza("medium", diasRestantes), diasRestantes));
+      nueva.madurez = nueva.aciertosSeguidos >= 2 ? "joven" : "aprendiendo";
+      nueva.proximaRevision = sumarDiasISO(hoy, nueva.intervaloDias);
+      break;
+
+    case "easy":
+      nueva.aciertosSeguidos = asi + 2;
+      nueva.intervaloDias = Math.max(1, Math.min(intervaloPorConfianza("easy", diasRestantes), diasRestantes));
+      nueva.madurez = nueva.aciertosSeguidos >= 3 ? "madura" : "joven";
+      nueva.proximaRevision = sumarDiasISO(hoy, nueva.intervaloDias);
+      break;
+
+    default:
+      throw new Error(`Nivel de confianza no válido: ${nivelConfianza}`);
+  }
+
+  if (!tarjeta.introducida && tarjeta.madurez === "nueva") nueva.introducida = hoy; // día en que se estudió por 1ª vez
+  nueva.ultimaRevision = hoy;
+  return nueva;
+}
+
+export { intervaloPorConfianza, calcularNuevoEstadoTarjeta };
