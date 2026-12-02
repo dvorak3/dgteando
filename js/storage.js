@@ -53,6 +53,9 @@ import {
   normalizarCategoriaDGT,
   obtenerTemaDGT
 } from "./categorias.js";
+import { normalizarConfigAnki } from "./datos/config-anki.js";
+import { normalizarParchePregunta } from "./datos/parche-pregunta.js";
+import { claveTarjeta } from "./datos/tarjeta.js";
 import { fechaISOLocal, hoyISO, sumarDiasISO, diasEntreISO } from './motor/fechas.js';
 import { intervaloPorConfianza, calcularNuevoEstadoTarjeta } from './motor/srs.js';
 import { createClient } from '@supabase/supabase-js';
@@ -184,48 +187,6 @@ async function guardarFechaExamen(nuevaFechaISO) {
 /* =====================================================================
  *  ANKI: configuración (progreso._meta.ankiConfig, sincronizada con Supabase)
  * ===================================================================== */
-
-const ANKI_CONFIG_DEFECTO = Object.freeze({
-  modoLimite: "auto",        // "auto" (ajustado al examen) | "personalizado" | "ilimitado"
-  limiteDiario: 50,          // solo se usa con modoLimite === "personalizado"
-  limiteNuevas: 0,           // 0 = sin tope específico de tarjetas nuevas
-  orden: "prioridad",        // "prioridad" | "aleatorio" | "nuevas_primero"
-  barajarOpciones: false,    // baraja a/b/c en modo repaso
-  limiteEstricto: false      // personalizado: true = respeta el límite exacto aunque haya más vencidas
-});
-const ANKI_MODOS_LIMITE = ["auto", "personalizado", "ilimitado"];
-const ANKI_ORDENES = ["prioridad", "aleatorio", "nuevas_primero"];
-
-/**
- * Valida y completa una configuración Anki usando los valores predeterminados.
- * @param {*} cruda Configuración posiblemente incompleta o corrupta.
- * @returns {Object} Configuración normalizada para el mazo.
- */
-function normalizarConfigAnki(cruda) {
-  const c = cruda && typeof cruda === "object" ? cruda : {};
-  const D = ANKI_CONFIG_DEFECTO;
-  /**
-   * Normaliza un valor entero acotándolo al rango permitido.
-   * @param {*} v Valor de entrada.
-   * @param {number} def Valor por defecto.
-   * @param {number} min Límite inferior.
-   * @param {number} max Límite superior.
-   * @returns {number} Valor entero validado.
-   */
-  const entero = (v, def, min, max) => {
-    if (v === null || v === undefined || v === "") return def;
-    const n = Math.floor(Number(v));
-    return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
-  };
-  return {
-    modoLimite: ANKI_MODOS_LIMITE.includes(c.modoLimite) ? c.modoLimite : D.modoLimite,
-    limiteDiario: entero(c.limiteDiario, D.limiteDiario, 1, 999),
-    limiteNuevas: entero(c.limiteNuevas, D.limiteNuevas, 0, 999),
-    orden: ANKI_ORDENES.includes(c.orden) ? c.orden : D.orden,
-    barajarOpciones: c.barajarOpciones === true,
-    limiteEstricto: c.limiteEstricto === true
-  };
-}
 
 /**
  * Lee la configuración del mazo y devuelve su forma normalizada.
@@ -390,17 +351,6 @@ function preguntasDeDatosTest(data) {
   return data && Array.isArray(data.preguntas) ? data.preguntas : null;
 }
 
-// Clave de tarjeta: "070_04" = test 70, pregunta nº 4 (preguntaIdx 3)
-/**
- * Construye la clave estable de una tarjeta a partir de sus índices.
- * @param {number|string} testId Identificador del test.
- * @param {number} preguntaIdx Índice de pregunta desde cero.
- * @returns {string} Clave normalizada, por ejemplo 070_04.
- */
-function claveTarjeta(testId, preguntaIdx) {
-  return `${String(testId).padStart(3, "0")}_${String(preguntaIdx + 1).padStart(2, "0")}`;
-}
-
 /* =====================================================================
  *  PREGUNTAS DEFECTUOSAS: parches locales + flags en Supabase
  * ===================================================================== */
@@ -418,44 +368,6 @@ const TIPOS_IMAGEN_FLAG = Object.freeze({
 });
 let colaFlagsSesionMemoria = null;
 let sesionFlagsPromise = null;
-
-/**
- * Valida y normaliza una corrección procedente del almacenamiento local o remoto.
- * @param {*} crudo Datos sin validar.
- * @returns {ParchePregunta|null} Parche normalizado o null si el contenido es inválido.
- */
-function normalizarParchePregunta(crudo) {
-  if (!crudo || typeof crudo !== "object") return null;
-  /**
-   * Convierte un valor textual a cadena recortada o a cadena vacía.
-   * @param {*} valor Valor que se normaliza.
-   * @returns {string} Texto limpio.
-   */
-  const texto = (valor) => (typeof valor === "string" ? valor.trim() : "");
-  const enunciado = texto(crudo.enunciado);
-  const opciones = Array.isArray(crudo.opciones) ? crudo.opciones.map(texto) : [];
-  const { correcta, testId, preguntaIdx } = crudo;
-
-  if (!enunciado || opciones.length < 2 || opciones.length > 3 || opciones.some((opcion) => !opcion)) return null;
-  if (!Number.isInteger(correcta) || correcta < 0 || correcta >= opciones.length) return null;
-  if (!Number.isInteger(testId) || testId < 1 || !Number.isInteger(preguntaIdx) || preguntaIdx < 0) return null;
-
-  return {
-    testId,
-    preguntaIdx,
-    enunciado,
-    opciones,
-    correcta,
-    esNueva: crudo.esNueva === true,
-    explicacion: texto(crudo.explicacion),
-    nota: texto(crudo.nota),
-    imagen: texto(crudo.imagen),
-    imagenStoragePath: texto(crudo.imagenStoragePath),
-    creadoEn: typeof crudo.creadoEn === "string" ? crudo.creadoEn : "",
-    actualizadoEn: typeof crudo.actualizadoEn === "string" ? crudo.actualizadoEn : "",
-    sincronizado: crudo.sincronizado === true
-  };
-}
 
 /**
  * Devuelve los parches locales válidos indexados por clave de tarjeta.
