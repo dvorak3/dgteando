@@ -1,0 +1,64 @@
+import { test, expect } from './fixtures.js';
+import { localDate } from './helpers.js';
+
+test('inicializa el mazo desde los JSON locales al abrir el modo repaso', async ({ page, app }) => {
+  await app.seedProgress({ _meta: {}, _tarjetas: {} });
+  await page.goto('test.html?modo=repaso');
+  await expect(page.locator('#repasoStage')).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator('.opcion--tarjeta').first()).toBeVisible();
+  const mazo = await page.evaluate(() => JSON.parse(localStorage.getItem('progreso_tests')));
+  expect(mazo._meta.ankiInicializado).toBe(true);
+  expect(Object.keys(mazo._tarjetas).length).toBeGreaterThan(0);
+  expect(mazo._tarjetas['001_01']).toBeDefined();
+});
+
+test('califica con teclas 1-4, actualiza SRS y llega al final con categorías débiles', async ({ page, app }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const due = localDate();
+  const seededCards = {
+    '001_01': { testId: 1, preguntaIdx: 0, madurez: 'aprendiendo', fallos: 1, aciertosSeguidos: 0, intervaloDias: 0, proximaRevision: due, categoria: 'Velocidad', revisiones: 1 },
+    '001_02': { testId: 1, preguntaIdx: 1, madurez: 'aprendiendo', fallos: 1, aciertosSeguidos: 0, intervaloDias: 0, proximaRevision: due, categoria: 'Velocidad', revisiones: 1 },
+    '001_03': { testId: 1, preguntaIdx: 2, madurez: 'madura', fallos: 1, aciertosSeguidos: 1, intervaloDias: 7, proximaRevision: localDate(7), categoria: 'Velocidad', revisiones: 1 }
+  };
+  await app.seedProgress({
+    _meta: { ankiInicializado: true, fechaExamen: localDate(30) },
+    _tarjetas: seededCards
+  }, { anki_sync_tests: '1' });
+  await page.goto('test.html?modo=repaso');
+  await expect(page.locator('#repasoStage')).toBeVisible();
+
+  const firstQuestion = page.locator('.opcion--tarjeta').first();
+  await firstQuestion.click();
+  await page.waitForTimeout(250);
+  await page.keyboard.press('4');
+  await expect.poll(() => page.evaluate(() => {
+    const cards = JSON.parse(localStorage.getItem('progreso_tests'))._tarjetas;
+    return Object.values(cards).filter((card) => card.revisiones === 2).length;
+  })).toBe(1);
+  let state = await page.evaluate(() => JSON.parse(localStorage.getItem('progreso_tests'))._tarjetas);
+  const retried = Object.values(state).find((card) => card.revisiones === 2);
+  expect(retried).toMatchObject({ intervaloDias: 0, proximaRevision: due, fallos: 2 });
+
+  for (let answer = 0; answer < 2; answer += 1) {
+    await page.locator('.opcion--tarjeta').first().click();
+    await page.keyboard.press(answer === 0 ? '1' : '3');
+    await page.waitForTimeout(250);
+  }
+  await expect(page.locator('.repaso-final')).toBeVisible();
+  await expect(page.locator('.repaso-debiles')).toContainText('Velocidad');
+});
+
+test('expone una acción para deshacer la calificación', async ({ page, app }) => {
+  await app.seedProgress({
+    _meta: { ankiInicializado: true, fechaExamen: localDate(30) },
+    _tarjetas: {
+      '001_01': { testId: 1, preguntaIdx: 0, madurez: 'nueva', fallos: 0, aciertosSeguidos: 0, intervaloDias: 0, proximaRevision: localDate(), categoria: 'Velocidad' }
+    }
+  }, { anki_sync_tests: '1' });
+  await page.goto('test.html?modo=repaso');
+  await expect(page.locator('#repasoStage')).toBeVisible();
+  await page.locator('.opcion--tarjeta').first().click();
+  await page.keyboard.press('1');
+  await expect(page.locator('.repaso-btn-confianza')).toHaveCount(4);
+  await expect(page.getByRole('button', { name: /deshacer/i })).toBeVisible();
+});
