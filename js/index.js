@@ -47,9 +47,9 @@ import {
   sincronizarDesdeNube,
   sincronizarNuevosTestsAlMazo,
   sincronizarTestsSiToca
-} from './storage.js?v=14';
-import { TEMAS_DGT } from './categorias.js?v=2';
-import { iniciarTransicionEntrada, transicionarSalida } from './transiciones.js?v=1';
+} from './storage.js';
+import { TEMAS_DGT } from './categorias.js';
+import { iniciarTransicionEntrada, transicionarSalida } from './transiciones.js';
 
 /** @type {number} Número total de tests mostrados en el panel. */
 const TOTAL_TESTS = 90;

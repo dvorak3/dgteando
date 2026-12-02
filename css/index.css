@@ -35,14 +35,55 @@ html.home-skeleton-loading .app-shell :where(.card, .tabla-wrapper, .tabla-heade
   visibility: visible;
   background-color: var(--bg-suave) !important;
   border-color: var(--borde) !important;
-  box-shadow: none !important;
 }
 
 html.home-skeleton-loading .app-shell .fila-test {
   visibility: visible;
   background-color: var(--bg-tarjeta) !important;
   border-color: var(--borde) !important;
-  box-shadow: none !important;
+}
+
+html.home-skeleton-loading .app-shell .card {
+  box-shadow: var(--sombra-tarjeta) !important;
+}
+
+html.home-skeleton-loading .app-shell .tabla-header {
+  background-color: var(--info) !important;
+}
+
+html.home-skeleton-loading .app-shell :where(.sidebar-widgets .card, .tabla-wrapper) {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+html.home-skeleton-loading .app-shell :where(.sidebar-widgets .card, .tabla-wrapper)::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--borde) 55%, transparent),
+    transparent
+  );
+  transform: translate3d(-100%, 0, 0);
+  animation: home-skeleton-shimmer 1.8s linear infinite;
+  pointer-events: none;
+  will-change: transform;
+}
+
+html.home-skeleton-loading .app-shell .tabla-wrapper::after {
+  top: 40px;
+}
+
+@keyframes home-skeleton-shimmer {
+  to {
+    transform: translate3d(250%, 0, 0);
+  }
 }
 
 html.home-skeleton-atomic-update .app-shell :where(*) {
@@ -910,6 +951,10 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html.home-skeleton-loading .app-shell :where(.sidebar-widgets .card, .tabla-wrapper)::after {
+    animation: none;
+  }
+
   .anki-detalle-wrap {
     transition: none;
   }

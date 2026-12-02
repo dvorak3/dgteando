@@ -52,7 +52,7 @@ import {
   clasificarCategoriaDGT,
   normalizarCategoriaDGT,
   obtenerTemaDGT
-} from "./categorias.js?v=2";
+} from "./categorias.js";
 
 const SUPABASE_URL = "https://ypjqxvkqsuyouoriddsk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Abw6VRU3DRyyZImLyg0w-A_94w0qIND";

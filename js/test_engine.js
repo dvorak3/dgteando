@@ -34,8 +34,8 @@ import {
   sumarDiasISO,
   esperarGuardadoProgreso,
   ultimaSincronizacionOk
-} from './storage.js?v=14';
-import { obtenerTemaDGT } from './categorias.js?v=2';
+} from './storage.js';
+import { obtenerTemaDGT } from './categorias.js';
 
 /**
  * Pregunta normalizada que consume el motor, tanto desde los JSON como desde los parches locales.
