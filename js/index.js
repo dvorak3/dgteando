@@ -50,12 +50,13 @@ import {
 } from './storage.js';
 import { TEMAS_DGT } from './categorias.js';
 import { iniciarTransicionEntrada, transicionarSalida } from './transiciones.js';
+import Chart from 'chart.js/auto';
 
 /** @type {number} Número total de tests mostrados en el panel. */
 const TOTAL_TESTS = 90;
 const MODO_TEST_STORAGE_KEY = 'modo_test_preferido';
 const MODOS_TEST_VALIDOS = new Set(['estudio', 'examen']);
-/** @type {Chart|null} Instancia activa de la gráfica de evolución de fallos. */
+/** @type {import('chart.js').Chart|null} Instancia activa de la gráfica de evolución de fallos. */
 let chartInstancia = null;
 
 /**
@@ -248,7 +249,6 @@ const dashboardPrincipal = document.getElementById('dashboardPrincipal');
 const vistaTemas = document.getElementById('vista-temas');
 const listaTemas = document.getElementById('listaTemas');
 const estadoTemas = document.getElementById('estadoTemas');
-const tituloTemas = document.getElementById('temasTitulo');
 const btnAbrirTemas = document.getElementById('btnAbrirTemas');
 const btnVolverPanel = document.getElementById('btnVolverPanel');
 let cargaTemasEnCurso = null;
@@ -287,7 +287,6 @@ function escaparHTML(valor) {
  */
 async function renderTemas() {
   const temas = TEMAS_DGT.filter((tema) => tema.activo);
-  tituloTemas.textContent = 'Temas';
   listaTemas.innerHTML = `
     <a class="card tema-card tema-card--fallos" href="test.html?modo=falladas" data-fallos-frecuentes aria-label="Tus fallos más frecuentes">
       <div class="tema-card-superior">

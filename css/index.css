@@ -982,19 +982,6 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
   flex-wrap: wrap;
 }
 
-.temas-encabezado {
-  display: grid;
-  gap: var(--espaciado-tema-detalle);
-  flex: 1;
-  min-width: 0;
-}
-
-.temas-titulo {
-  font-size: var(--text-xl);
-  font-weight: var(--weight-extrabold);
-  color: var(--texto-principal);
-}
-
 .temas-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

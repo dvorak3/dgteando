@@ -2,13 +2,14 @@
   "$schema": "https://typedoc.org/schema.json",
   "name": "dgt-eando",
   "entryPoints": [
-    "js/**/*.js",
-    "scripts/**/*.js"
+    "js",
+    "scripts"
   ],
   "entryPointStrategy": "expand",
   "alwaysCreateEntryPointModule": true,
+  "readme": "docs-api-readme.md",
   "tsconfig": "tsconfig.json",
-  "out": "docs",
+  "out": "docs/api",
   "disableSources": false,
   "excludeNotDocumented": false,
   "hideGenerator": true,

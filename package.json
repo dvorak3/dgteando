@@ -9,9 +9,12 @@
     "build": "vite build && node scripts/copy-static-assets.js",
     "preview": "vite preview",
     "test": "node --test tests/*.test.js",
-    "docs": "npm run docs:api && npm run graph",
+    "docs": "npm run docs:api && npm run docs:functions",
     "docs:api": "typedoc --options typedoc.json",
-    "graph": "madge --extensions js --image docs/graph.svg js scripts"
+    "docs:functions": "node tools/generate-call-graph.js --reference",
+    "graph": "madge --extensions js --image docs/graph.svg js scripts",
+    "graph:calls": "node tools/generate-call-graph.js",
+    "docs:all": "npm run docs && npm run graph && npm run graph:calls"
   },
   "repository": {
     "type": "git",
@@ -27,6 +30,12 @@
   "devDependencies": {
     "madge": "^8.0.0",
     "typedoc": "^0.28.20",
-    "vite": "^6.4.6"
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vite-plugin-html": "^3.2.2"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
+    "chart.js": "^4.6.2"
   }
 }

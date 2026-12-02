@@ -53,6 +53,7 @@ import {
   normalizarCategoriaDGT,
   obtenerTemaDGT
 } from "./categorias.js";
+import { createClient } from '@supabase/supabase-js';
 
 const SUPABASE_URL = "https://ypjqxvkqsuyouoriddsk.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Abw6VRU3DRyyZImLyg0w-A_94w0qIND";
@@ -63,7 +64,7 @@ const ANKI_MAX_TEST = 90; // se intenta cargar data/test_001.json ... data/test_
 const DIAS_SIN_PRACTICA_PARA_PERDER_RACHA = 2;
 let sincronizacionFlagsEnCurso = null;
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const supabaseClient = createClient(SUPABASE_URL, SUPABASE_KEY);
 
 // Resultado de la última subida a Supabase (la UI lo consulta para avisar si solo quedó guardado en local)
 let ultimaSincronizacionOk = true;
