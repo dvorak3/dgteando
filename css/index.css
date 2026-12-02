@@ -11,6 +11,10 @@
   padding: 0;
 }
 
+html {
+  background-color: var(--bg-pagina);
+}
+
 body {
   background-color: var(--bg-pagina);
   color: var(--texto-principal);
