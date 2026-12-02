@@ -796,6 +796,11 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
   height: 270px;
 }
 
+.chart-error {
+  color: var(--fallo);
+  text-align: center;
+}
+
 @media (max-width: 480px) {
   .chart-wrapper {
       height: 230px;

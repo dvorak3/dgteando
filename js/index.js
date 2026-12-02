@@ -50,7 +50,6 @@ import {
 } from './storage.js';
 import { TEMAS_DGT } from './categorias.js';
 import { iniciarTransicionEntrada, transicionarSalida } from './transiciones.js';
-import Chart from 'chart.js/auto';
 
 /** @type {number} Número total de tests mostrados en el panel. */
 const TOTAL_TESTS = 90;
@@ -680,7 +679,7 @@ const lineaLimitePlugin = {
  * @param {string} numStr Número de test con el formato usado en sus claves de progreso.
  * @returns {void}
  */
-function abrirGraficaTest(numStr) {
+async function abrirGraficaTest(numStr) {
   const clave = `test_${numStr}`;
   /** @type {HistorialIntentoTest[]} */
   const historial = typeof obtenerHistorialTest === 'function' ? obtenerHistorialTest(clave) : [];
@@ -688,6 +687,19 @@ function abrirGraficaTest(numStr) {
   document.getElementById('modalTitulo').textContent = `Evolución Test ${numStr}`;
   const modal = document.getElementById('modalGrafica');
   modal.classList.add('activo');
+  const chartError = document.getElementById('chartError');
+  chartError.hidden = false;
+  chartError.textContent = 'Cargando gráfica…';
+
+  let Chart;
+  try {
+    ({ default: Chart } = await import('chart.js/auto'));
+  } catch (error) {
+    chartError.textContent = 'No se pudo cargar la gráfica. Comprueba tu conexión e inténtalo de nuevo.';
+    console.error('No se pudo cargar Chart.js:', error);
+    return;
+  }
+  chartError.hidden = true;
 
   const etiquetas = historial.map((item, idx) => {
     const numIntento = item.intento || (idx + 1);

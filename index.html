@@ -9,6 +9,8 @@
     document.documentElement.setAttribute('aria-busy', 'true');
   </script>
   <!-- Hojas de estilo · orden obligatorio: 1º variables.css · 2º componentes.css · 3º CSS de la página -->
+  <link rel="dns-prefetch" href="//ypjqxvkqsuyouoriddsk.supabase.co">
+  <link rel="preconnect" href="https://ypjqxvkqsuyouoriddsk.supabase.co" crossorigin>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="css/variables.css?v=12">
@@ -247,6 +249,7 @@
         <span class="leyenda-item"><span class="leyenda-punto leyenda-punto-suspenso"></span>Suspenso (&gt; 3)</span>
         <span class="leyenda-item"><span class="leyenda-linea"></span>Límite (3)</span>
       </div>
+      <p class="chart-error" id="chartError" role="status" hidden></p>
       <div class="chart-wrapper">
         <canvas id="canvasEvolucion"></canvas>
       </div>
