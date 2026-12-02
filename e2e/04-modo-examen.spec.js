@@ -60,6 +60,12 @@ test('recalcula fallos del último intento y Anki al cambiar una respuesta corre
   await page.locator('#corrGuardar').click();
 
   await expect(page.locator('#resultadoPanel')).toContainText('Fallos: 1');
+  await expect(page.locator('#resultadoPanel')).toContainText('Aciertos: 29');
+  await expect(page.locator('#resultadoPanel')).toContainText('Veces realizado: 1');
+  await expect(page.locator('#lbl-0-0')).toHaveClass(/opcion--fallo/);
+  await expect(page.locator('#lbl-0-1')).toHaveClass(/opcion--correcta/);
+  await expect(page.locator('input[name="p_0"][value="0"]')).toBeChecked();
+  await expect(page.locator('input[name="p_0"][value="1"]')).not.toBeChecked();
   await expect(page.locator('#estadoGuardado')).toContainText('1 fallo añadido al repaso Anki');
   await expect.poll(() => page.evaluate(() => {
     const progreso = JSON.parse(localStorage.getItem('progreso_tests'));
@@ -74,5 +80,29 @@ test('recalcula fallos del último intento y Anki al cambiar una respuesta corre
     fallos: 1,
     fallosEnHistorial: 1,
     falloTarjeta: 1
+  });
+
+  await page.locator('.btn-bandera-test').first().click();
+  await page.locator('#corrRadio0').check();
+  await page.locator('#corrGuardar').click();
+
+  await expect(page.locator('#resultadoPanel')).toContainText('Fallos: 0');
+  await expect(page.locator('#resultadoPanel')).toContainText('Aciertos: 30');
+  await expect(page.locator('#resultadoPanel')).toContainText('Veces realizado: 1');
+  await expect(page.locator('#lbl-0-0')).toHaveClass(/opcion--correcta/);
+  await expect(page.locator('#lbl-0-1')).not.toHaveClass(/opcion--correcta/);
+  await expect(page.locator('input[name="p_0"][value="0"]')).toBeChecked();
+  await expect(page.locator('input[name="p_0"][value="1"]')).not.toBeChecked();
+  await expect.poll(() => page.evaluate(() => {
+    const progreso = JSON.parse(localStorage.getItem('progreso_tests'));
+    return {
+      intentos: progreso.test_001.intentos,
+      fallos: progreso.test_001.fallos,
+      fallosEnHistorial: progreso.test_001.historial.at(-1).fallos
+    };
+  })).toEqual({
+    intentos: 1,
+    fallos: 0,
+    fallosEnHistorial: 0
   });
 });

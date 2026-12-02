@@ -135,10 +135,10 @@ export function crearExamen(deps) {
         if (respuesta !== null && MODO === 'estudio') {
           marcarCorreccionPregunta(preguntaIdx, respuesta);
         }
-        if (corrigiendo && cambioRespuestaCorrecta) {
+        if (corrigiendo) {
           const resultado = calcularResultadoTestActual();
           mostrarPanelResultado(resultado);
-          await actualizarResultadoGuardado(resultado);
+          if (cambioRespuestaCorrecta) await actualizarResultadoGuardado(resultado);
         }
       },
       alCerrar: () => {
@@ -276,6 +276,12 @@ export function crearExamen(deps) {
       Fallos: <strong>${fallos}</strong>
       <span id="infoIntentos"></span>
     `;
+    const clave = `test_${String(window.TEST_ID).padStart(3, '0')}`;
+    const guardado = obtenerProgreso()[clave];
+    const info = document.getElementById('infoIntentos');
+    if (info && guardado) {
+      info.innerHTML = ` | Veces realizado: <strong>${guardado.intentos}</strong>`;
+    }
   }
 
   /**
