@@ -47,8 +47,9 @@
         "desde la vertical de la señal hasta la próxima intersección.",
         "en toda la población."
       ],
-      "correcta": 1,
-      "imagen": "../img/test_003_p05.jpg"
+      "correcta": 2,
+      "imagen": "../img/test_003_p05.jpg",
+      "corregida": true
     },
     {
       "texto": "Si se observa un incremento en el consumo de carburante de un vehículo, ¿qué se debe revisar?",
