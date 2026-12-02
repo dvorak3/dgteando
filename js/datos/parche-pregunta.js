@@ -4,6 +4,23 @@
  */
 
 /**
+ * @typedef {Object} ParchePregunta
+ * @property {number} testId
+ * @property {number} preguntaIdx
+ * @property {string} enunciado
+ * @property {string[]} opciones
+ * @property {number} correcta
+ * @property {boolean} esNueva
+ * @property {string} explicacion
+ * @property {string} nota
+ * @property {string} imagen
+ * @property {string} imagenStoragePath
+ * @property {string} creadoEn
+ * @property {string} actualizadoEn
+ * @property {boolean} sincronizado
+ */
+
+/**
  * Valida y normaliza una corrección procedente del almacenamiento local o remoto.
  * @param {*} crudo Datos sin validar.
  * @returns {ParchePregunta|null} Parche normalizado o null si el contenido es inválido.

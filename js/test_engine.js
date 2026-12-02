@@ -39,7 +39,7 @@ import { obtenerTemaDGT } from './categorias.js';
 import { el, escaparHTML, prefiereMovimientoReducido } from './ui/comun/dom.js';
 import { barajarEnSitio } from './motor/azar.js';
 import { calcularMediana, calcularReferencia } from './motor/examen.js';
-import { aplicarParcheAPregunta, aplicarParchesATest } from './motor/parches.js';
+import { aplicarParcheAPregunta, aplicarParchesATest, normalizarImagen } from './motor/parches.js';
 import { etiquetaIntervalo, fechaCortaISO, fmtSeg } from './ui/comun/formato.js';
 import { DURACION_EXAMEN_SEGUNDOS, UMBRAL_AVISO_TIEMPO_SEGUNDOS, PUESTOS_REENCOLAR, TAMANO_BLOQUE_REPASO, TOPE_TIEMPO_SEG } from './datos/config-repaso.js';
 import { letras, ETIQUETA_MADUREZ, ETIQUETA_NIVEL, NIVELES, TECLA_A_NIVEL, MS_SALIDA, SVG_ATTRS, ICONO_CHECK, ICONO_BANDERA, ICONO_ASPA } from './ui/test/presentacion.js';
