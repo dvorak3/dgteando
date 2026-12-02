@@ -1,6 +1,9 @@
 import os
 
-os.makedirs("tests", exist_ok=True)
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+CARPETA_TESTS = os.path.join(BASE_DIR, "tests")
+
+os.makedirs(CARPETA_TESTS, exist_ok=True)
 
 PLANTILLA = """<!DOCTYPE html>
 <html lang="es">
@@ -92,7 +95,7 @@ PLANTILLA = """<!DOCTYPE html>
 
 for i in range(1, 91):
     num_str = f"{i:03d}"
-    with open(f"tests/test_{num_str}.html", "w", encoding="utf-8") as f:
+    with open(os.path.join(CARPETA_TESTS, f"test_{num_str}.html"), "w", encoding="utf-8") as f:
         f.write(PLANTILLA.format(num=i, num_str=num_str))
 
-print("Generados test_001.html a test_090.html en /tests")
+print("Generados test_001.html a test_090.html en tests/")

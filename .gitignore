@@ -5,7 +5,12 @@ __pycache__/
 CEREBRO_DGTEANDO.md
 *.old
 diff*
+*.tmp
+*.diff
 docs/
+!docs/
+docs/*
+!docs/docs-api-readme.md
 node_modules/
 dist/
 test-results/

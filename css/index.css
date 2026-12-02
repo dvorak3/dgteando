@@ -33,14 +33,14 @@ html.home-skeleton-loading .app-shell :where(*) {
 
 html.home-skeleton-loading .app-shell :where(.card, .tabla-wrapper, .tabla-header) {
   visibility: visible;
-  background-color: color-mix(in srgb, var(--bg-suave) 80%, white) !important;
-  border-color: color-mix(in srgb, var(--borde) 80%, white) !important;
+  background-color: color-mix(in srgb, var(--bg-suave) 70%, white) !important;
+  border-color: color-mix(in srgb, var(--borde) 70%, white) !important;
 }
 
 html.home-skeleton-loading .app-shell .fila-test {
   visibility: visible;
-  background-color: color-mix(in srgb, var(--bg-tarjeta) 90%, var(--bg-suave) 10%) !important;
-  border-color: color-mix(in srgb, var(--borde) 80%, white) !important;
+  background-color: color-mix(in srgb, var(--bg-tarjeta) 80%, var(--bg-suave) 20%) !important;
+  border-color: color-mix(in srgb, var(--borde) 70%, white) !important;
 }
 
 html.home-skeleton-loading .app-shell .card {
@@ -48,7 +48,97 @@ html.home-skeleton-loading .app-shell .card {
 }
 
 html.home-skeleton-loading .app-shell .tabla-header {
-  background-color: color-mix(in srgb, var(--info) 78%, white) !important;
+  background-color: color-mix(in srgb, var(--info) 68%, white) !important;
+}
+
+html.home-skeleton-loading .app-shell .modo-selector {
+  visibility: visible;
+  flex: 0 0 313px;
+  width: 313px;
+  height: 34px;
+  background-color: color-mix(in srgb, var(--bg-pagina) 70%, white) !important;
+  border-color: color-mix(in srgb, var(--borde) 70%, white) !important;
+}
+
+/* Reserve the final-font layout while the skeleton is visible. */
+@media (max-width: 320px) {
+  html.home-skeleton-loading .app-shell .sidebar-widgets {
+    min-height: 656.02px;
+  }
+}
+
+@media (min-width: 321px) and (max-width: 340px) {
+  html.home-skeleton-loading .app-shell .sidebar-widgets {
+    min-height: 626.02px;
+  }
+}
+
+@media (min-width: 341px) and (max-width: 382px) {
+  html.home-skeleton-loading .app-shell .sidebar-widgets {
+    min-height: 622.39px;
+  }
+}
+
+@media (min-width: 383px) and (max-width: 860px) {
+  html.home-skeleton-loading .app-shell .sidebar-widgets {
+    min-height: 605.59px;
+  }
+}
+
+@media (max-width: 411px) {
+  html.home-skeleton-loading .app-shell .app-header {
+    height: 142px;
+    min-height: 142px;
+    max-height: 142px;
+  }
+}
+
+@media (min-width: 412px) and (max-width: 672px) {
+  html.home-skeleton-loading .app-shell .app-header {
+    height: 103px;
+    min-height: 103px;
+    max-height: 103px;
+  }
+}
+
+@media (max-width: 331px) {
+  html.home-skeleton-loading .app-shell .modo-selector {
+    flex: 0 0 285px;
+    width: 285px;
+    height: 42px;
+  }
+}
+
+@media (min-width: 332px) and (max-width: 358px) {
+  html.home-skeleton-loading .app-shell .modo-selector {
+    flex: 0 0 calc(100vw - 46px);
+    width: calc(100vw - 46px);
+    height: 42px;
+  }
+}
+
+@media (min-width: 541px) and (max-width: 608px),
+  (min-width: 861px) and (max-width: 877px) {
+  html.home-skeleton-loading .app-shell .tests-topbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  html.home-skeleton-loading .app-shell .modo-selector {
+    flex-basis: 34px;
+  }
+}
+
+@media (max-width: 608px) {
+  html.home-skeleton-loading .app-shell .modo-selector {
+    transform: translateY(1px);
+  }
+}
+
+@media (min-width: 861px) and (max-width: 877px) {
+  html.home-skeleton-loading .app-shell .modo-selector {
+    transform: translateY(1px);
+  }
 }
 
 html.home-skeleton-loading .app-shell :where(.sidebar-widgets .card, .tabla-wrapper) {

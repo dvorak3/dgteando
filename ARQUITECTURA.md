@@ -42,7 +42,7 @@ Regla general: **ui → servicios → motor/infra → datos**. `motor` e `infra`
 - `js/ui/comun/`: `dom`, `formato`, `transiciones`; `js/ui/correccion/`: `modal-correccion`.
 - `js/ui/dashboard/`: `copia-seguridad`, `grafica`, `modal-anki`, `paneles`, `tabla`, `temas`.
 - `js/ui/test/`: `examen`, `plantillas`, `presentacion`, `repaso`, `repaso-vistas`, `repaso-flujo`, `temporizador`.
-- `scripts/`: `aplicar_flags`, `copy-static-assets`, `correcciones`, `mensaje_commit`.
+- `scripts/`: `aplicar_flags`, `copy-static-assets`, `correcciones`, `mensaje_commit`, `generar_test.py`, `procesar_capturas.py`.
 - `tests/`: `call_graph`, `capas`, `categorias`, `cola-repaso`, `correcciones`, `datos`, `dom`, `estadisticas`, `estructuras`, `examen`, `fechas`, `flags`, `formato`, `mazo`, `mensaje_commit`, `parches`, `plantillas`, `progreso-puro`, `proyecto`, `sesion-repaso`, `srs` (`*.test.js`).
 - `tools/`: `comprobar-capas`, `generate-call-graph`.
 - `e2e/`: `01-persistencia`, `02-dashboard`, `03-grafica`, `04-modo-examen`, `05-modo-repaso-srs`, `06-parches` (`*.spec.js`), `fixtures`, `helpers` (`*.js`).

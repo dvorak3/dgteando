@@ -7,7 +7,7 @@
   ],
   "entryPointStrategy": "expand",
   "alwaysCreateEntryPointModule": true,
-  "readme": "docs-api-readme.md",
+  "readme": "docs/docs-api-readme.md",
   "tsconfig": "tsconfig.json",
   "out": "docs/api",
   "disableSources": false,

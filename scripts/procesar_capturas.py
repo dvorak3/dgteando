@@ -7,7 +7,7 @@ import cv2
 import numpy as np
 from rapidocr_onnxruntime import RapidOCR
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CARPETA_CAPTURAS_DEFAULT = os.path.join(BASE_DIR, "capturas_largas", "capturas")
 CARPETA_IMG = os.path.join(BASE_DIR, "img")
 CARPETA_DATA = os.path.join(BASE_DIR, "data")
@@ -677,16 +677,16 @@ def seleccionar_imagenes(imagenes):
 
 def parsear_argumentos():
     parser = argparse.ArgumentParser(
-        prog="procesar_capturas.py",
+        prog="scripts/procesar_capturas.py",
         description="Extrae preguntas, imágenes y respuestas correctas desde capturas largas de Todotest.",
         epilog=(
             "Ejemplos de uso:\n"
-            "  python procesar_capturas.py                                    Procesa capturas_largas/capturas/\n"
-            "  python procesar_capturas.py -i capturas_largas/capturas/test70.png\n"
-            "  python procesar_capturas.py -i capturas_largas/capturas/test70.png --debug\n"
-            "  python procesar_capturas.py --marcar-verificados 70 81        Protege esos JSON (no se sobrescriben)\n"
-            "  python procesar_capturas.py --marcar-verificados todos\n"
-            "  python procesar_capturas.py -i capturas_largas/capturas/test70.png --forzar   Regenera aunque esté verificado\n"
+            "  python scripts/procesar_capturas.py                                    Procesa capturas_largas/capturas/\n"
+            "  python scripts/procesar_capturas.py -i capturas_largas/capturas/test70.png\n"
+            "  python scripts/procesar_capturas.py -i capturas_largas/capturas/test70.png --debug\n"
+            "  python scripts/procesar_capturas.py --marcar-verificados 70 81        Protege esos JSON (no se sobrescriben)\n"
+            "  python scripts/procesar_capturas.py --marcar-verificados todos\n"
+            "  python scripts/procesar_capturas.py -i capturas_largas/capturas/test70.png --forzar   Regenera aunque esté verificado\n"
             "\n"
             "Genera data/test_XXX.json e img/test_XXX_pYY.jpg, que test.html consume directamente."
         ),
