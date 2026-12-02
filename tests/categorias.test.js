@@ -1,16 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import * as puente from '../js/categorias.js';
-import * as motor from '../js/motor/categorias.js';
+import * as categorias from '../js/motor/categorias.js';
 
 test('normalizarTextoDGT conserva los resultados actuales', () => {
   assert.deepEqual([
-    puente.normalizarTextoDGT('Árbol y SEÑALES'),
-    puente.normalizarTextoDGT('  LUCES DE CRUCE  '),
-    puente.normalizarTextoDGT(''),
-    puente.normalizarTextoDGT(null),
-    puente.normalizarTextoDGT(undefined),
-    puente.normalizarTextoDGT('XyZ_   45')
+    categorias.normalizarTextoDGT('Árbol y SEÑALES'),
+    categorias.normalizarTextoDGT('  LUCES DE CRUCE  '),
+    categorias.normalizarTextoDGT(''),
+    categorias.normalizarTextoDGT(null),
+    categorias.normalizarTextoDGT(undefined),
+    categorias.normalizarTextoDGT('XyZ_   45')
   ], [
     'arbol y senales',
     ' luz corta ',
@@ -23,12 +22,12 @@ test('normalizarTextoDGT conserva los resultados actuales', () => {
 
 test('normalizarCategoriaDGT conserva los resultados actuales', () => {
   assert.deepEqual([
-    puente.normalizarCategoriaDGT('Velocidád'),
-    puente.normalizarCategoriaDGT('  SEÑALES Y MARCAS VIALES  '),
-    puente.normalizarCategoriaDGT(''),
-    puente.normalizarCategoriaDGT(null),
-    puente.normalizarCategoriaDGT(undefined),
-    puente.normalizarCategoriaDGT('Categoría desconocida')
+    categorias.normalizarCategoriaDGT('Velocidád'),
+    categorias.normalizarCategoriaDGT('  SEÑALES Y MARCAS VIALES  '),
+    categorias.normalizarCategoriaDGT(''),
+    categorias.normalizarCategoriaDGT(null),
+    categorias.normalizarCategoriaDGT(undefined),
+    categorias.normalizarCategoriaDGT('Categoría desconocida')
   ], [
     'velocidad',
     'senales y marcas viales',
@@ -41,12 +40,12 @@ test('normalizarCategoriaDGT conserva los resultados actuales', () => {
 
 test('obtenerTemaDGT conserva los resultados actuales', () => {
   assert.deepEqual([
-    puente.obtenerTemaDGT('senales'),
-    puente.obtenerTemaDGT('velocidad'),
-    puente.obtenerTemaDGT('prioridad-cruces'),
-    puente.obtenerTemaDGT('otras-normas'),
-    puente.obtenerTemaDGT('desconocido'),
-    puente.obtenerTemaDGT('')
+    categorias.obtenerTemaDGT('senales'),
+    categorias.obtenerTemaDGT('velocidad'),
+    categorias.obtenerTemaDGT('prioridad-cruces'),
+    categorias.obtenerTemaDGT('otras-normas'),
+    categorias.obtenerTemaDGT('desconocido'),
+    categorias.obtenerTemaDGT('')
   ], [
     {
       id: 'senales',
@@ -83,12 +82,12 @@ test('obtenerTemaDGT conserva los resultados actuales', () => {
 
 test('clasificarCategoriaDGT conserva los resultados actuales', () => {
   assert.deepEqual([
-    puente.clasificarCategoriaDGT('¿Qué indican las señales de tráfico?'),
-    puente.clasificarCategoriaDGT('¿Cuál es la velocidad máxima?'),
-    puente.clasificarCategoriaDGT('¿Qué documentación hay que llevar?'),
-    puente.clasificarCategoriaDGT('', null, null),
-    puente.clasificarCategoriaDGT('Pregunta desconocida sin coincidencias xyz'),
-    puente.clasificarCategoriaDGT('Ignora enunciado', '  Categoría explícita  ', ['velocidad'])
+    categorias.clasificarCategoriaDGT('¿Qué indican las señales de tráfico?'),
+    categorias.clasificarCategoriaDGT('¿Cuál es la velocidad máxima?'),
+    categorias.clasificarCategoriaDGT('¿Qué documentación hay que llevar?'),
+    categorias.clasificarCategoriaDGT('', null, null),
+    categorias.clasificarCategoriaDGT('Pregunta desconocida sin coincidencias xyz'),
+    categorias.clasificarCategoriaDGT('Ignora enunciado', '  Categoría explícita  ', ['velocidad'])
   ], [
     'Señales y marcas viales',
     'Velocidad',
@@ -100,7 +99,7 @@ test('clasificarCategoriaDGT conserva los resultados actuales', () => {
 });
 
 test('obtenerCategoriasDGT conserva el orden actual', () => {
-  assert.deepEqual(puente.obtenerCategoriasDGT(), [
+  assert.deepEqual(categorias.obtenerCategoriasDGT(), [
     'Señales y marcas viales',
     'Velocidad',
     'Prioridad y cruces',
@@ -116,8 +115,8 @@ test('obtenerCategoriasDGT conserva el orden actual', () => {
 });
 
 test('los catálogos exportados conservan sus datos actuales', () => {
-  assert.equal(puente.CATEGORIA_POR_DEFECTO, 'Otras normas');
-  assert.deepEqual(puente.CATEGORIAS_DGT.map(({ nombre, patrones }) => [nombre, patrones.length]), [
+  assert.equal(categorias.CATEGORIA_POR_DEFECTO, 'Otras normas');
+  assert.deepEqual(categorias.CATEGORIAS_DGT.map(({ nombre, patrones }) => [nombre, patrones.length]), [
     ['Señales y marcas viales', 15],
     ['Velocidad', 8],
     ['Prioridad y cruces', 13],
@@ -129,7 +128,7 @@ test('los catálogos exportados conservan sus datos actuales', () => {
     ['Documentación y normativa', 26],
     ['Mecánica y mantenimiento', 26]
   ]);
-  assert.deepEqual(puente.TEMAS_DGT, [
+  assert.deepEqual(categorias.TEMAS_DGT, [
     {
       id: 'senales',
       titulo: 'Señales',
@@ -208,11 +207,4 @@ test('los catálogos exportados conservan sus datos actuales', () => {
       activo: true
     }
   ]);
-});
-
-test('el puente reexporta los mismos nombres y valores que el motor', () => {
-  assert.deepEqual(Object.keys(puente).sort(), Object.keys(motor).sort());
-  for (const nombre of Object.keys(motor)) {
-    assert.strictEqual(puente[nombre], motor[nombre]);
-  }
 });

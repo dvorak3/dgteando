@@ -2,40 +2,38 @@
  * @module
  * @remarks
  * Controla la carga, representación y corrección de los tests y del repaso Anki.
- * Importa explícitamente de storage.js la persistencia, la cola de correcciones y las operaciones del mazo.
+ * Importa explícitamente de sus módulos de origen la persistencia, la cola de correcciones y las operaciones del mazo.
  * La interfaz que controla está definida en test.html.
  */
 
+import { obtenerProgreso, esperarGuardadoProgreso, ultimaSincronizacionOk } from './infra/almacen-local.js';
+import { cargarDatosTest } from './infra/tests-remotos.js';
+import { obtenerParchesPreguntas, obtenerParchePregunta, sincronizarDesdeNube } from './servicios/parches.js';
 import {
-  calificarTarjetaAnki,
+  guardarResultadoTest,
+  obtenerConfigAnki,
+  registrarActividadRepasoInteligente
+} from './servicios/progreso.js';
+import { guardarFlagPregunta, sincronizarFlagsSesion } from './servicios/flags.js';
+import {
   asegurarCategoriasDGT,
   categoriaDePregunta,
-  claveTarjeta,
-  cargarDatosTest,
-  guardarFlagPregunta,
-  guardarResultadoTest,
-  hoyISO,
   inicializarMazoAnkiDesdeTests,
   necesitaInicializarMazo,
+  obtenerTarjetas,
+  sincronizarTestsSiToca
+} from './servicios/mazo.js';
+import {
+  calificarTarjetaAnki,
   obtenerCategoriasDebiles,
   obtenerColaRepasoHoy,
   obtenerColaPorTema,
-  obtenerConfigAnki,
-  obtenerParchePregunta,
-  obtenerParchesPreguntas,
-  obtenerProgreso,
-  obtenerTarjetas,
-  preguntasDeDatosTest,
-  previsualizarIntervalosTarjeta,
-  registrarActividadRepasoInteligente,
-  sincronizarDesdeNube,
-  sincronizarFlagsSesion,
-  sincronizarTestsSiToca,
-  sumarDiasISO,
-  esperarGuardadoProgreso,
-  ultimaSincronizacionOk
-} from './storage.js';
-import { obtenerTemaDGT } from './categorias.js';
+  previsualizarIntervalosTarjeta
+} from './servicios/revision.js';
+import { claveTarjeta } from './datos/tarjeta.js';
+import { preguntasDeDatosTest } from './datos/pregunta.js';
+import { hoyISO, sumarDiasISO } from './motor/fechas.js';
+import { obtenerTemaDGT } from './motor/categorias.js';
 import { barajarEnSitio } from './motor/azar.js';
 import { calcularMediana, calcularReferencia } from './motor/examen.js';
 import { aplicarParcheAPregunta, aplicarParchesATest, normalizarImagen } from './motor/parches.js';
@@ -278,9 +276,9 @@ import { crearRepaso } from './ui/test/repaso.js';
     return n >= 1 ? n : null;
   }
 
-  // Usa cargarDatosTest (storage.js): prueba data/test_070.json y luego data/test_70.json
+  // Usa el cargador compartido: prueba data/test_070.json y luego data/test_70.json
   /**
-   * Carga el JSON de un test mediante el cargador compartido de storage.js.
+   * Carga el JSON de un test mediante el cargador compartido.
    * @param {number} n ID numérico del test.
    * @returns {Promise<Object|PreguntaTest[]>} Datos del test.
    * @throws {Error} Si el archivo no existe o no puede cargarse.
