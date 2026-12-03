@@ -50,13 +50,13 @@ export function crearModalAnki({
   const btnConfigAnki = document.getElementById('btnConfigAnki');
   const ankiRadiosModo = document.querySelectorAll('input[name="ankiModoLimite"]');
   const ankiCampoPersonalizado = document.getElementById('ankiCampoPersonalizado');
-  const ankiSelectLimiteDiario = document.getElementById('ankiLimiteDiarioSelect');
   const ankiInputLimiteDiario = document.getElementById('ankiLimiteDiario');
-  const btnAnkiLimiteManual = document.getElementById('btnAnkiLimiteManual');
   /** @type {NodeListOf<HTMLButtonElement>} */
   const ankiBotonesDiasFaciles = document.querySelectorAll('.anki-dia-facil');
   const ankiChkEstricto = document.getElementById('ankiLimiteEstricto');
   const ankiInputNuevas = document.getElementById('ankiLimiteNuevas');
+  const ankiSelectNuevas = document.getElementById('ankiLimiteNuevasSelect');
+  const btnAnkiNuevasManual = document.getElementById('btnAnkiNuevasManual');
   const ankiChkSinLimiteNuevas = document.getElementById('ankiNuevasSinLimite');
   const ankiSelectOrden = document.getElementById('ankiOrden');
   const ankiChkBarajar = document.getElementById('ankiBarajar');
@@ -120,7 +120,10 @@ export function crearModalAnki({
     const modo = modoAnkiSeleccionado();
     ankiCampoPersonalizado.hidden = modo !== 'personalizado';
     ankiAyudaModo.textContent = AYUDA_MODO_ANKI[modo] || '';
-    ankiInputNuevas.disabled = ankiChkSinLimiteNuevas.checked;
+    const nuevasDeshabilitadas = ankiChkSinLimiteNuevas.checked;
+    ankiInputNuevas.disabled = nuevasDeshabilitadas;
+    ankiSelectNuevas.disabled = nuevasDeshabilitadas;
+    btnAnkiNuevasManual.disabled = nuevasDeshabilitadas;
   }
 
   /**
@@ -134,17 +137,17 @@ export function crearModalAnki({
     ankiMantMsg.className = 'anki-mant-msg' + (tipo ? ` ${tipo}` : '');
   }
 
-  const LIMITES_DIARIOS_PREDEFINIDOS = [5, 10, 20, 30, 50, 100, 200];
+  const LIMITES_NUEVAS_PREDEFINIDOS = [5, 10, 20, 30, 50, 100, 200];
 
   /**
-   * Alterna entre el selector predefinido y el cuadro numérico manual.
+   * Alterna entre el selector predefinido y el cuadro numérico de nuevas tarjetas.
    * @param {boolean} manual
    * @returns {void}
    */
-  function establecerModoLimiteManual(manual) {
-    ankiInputLimiteDiario.hidden = !manual;
-    ankiSelectLimiteDiario.hidden = manual;
-    btnAnkiLimiteManual.textContent = manual ? 'Elegir de la lista' : 'Quiero escribirlo yo >';
+  function establecerModoNuevasManual(manual) {
+    ankiInputNuevas.hidden = !manual;
+    ankiSelectNuevas.hidden = manual;
+    btnAnkiNuevasManual.textContent = manual ? 'Elegir de la lista' : 'Quiero escribirlo yo >';
   }
 
   /**
@@ -155,16 +158,21 @@ export function crearModalAnki({
     const cfg = obtenerConfigAnki();
     ankiRadiosModo.forEach(r => { r.checked = r.value === cfg.modoLimite; });
     ankiInputLimiteDiario.value = cfg.limiteDiario;
-    if (LIMITES_DIARIOS_PREDEFINIDOS.includes(cfg.limiteDiario)) {
-      ankiSelectLimiteDiario.value = String(cfg.limiteDiario);
-      establecerModoLimiteManual(false);
+    ankiSelectNuevas.value = '10';
+    if (cfg.limiteNuevas > 0 && LIMITES_NUEVAS_PREDEFINIDOS.includes(cfg.limiteNuevas)) {
+      ankiSelectNuevas.value = String(cfg.limiteNuevas);
+      establecerModoNuevasManual(false);
+    } else if (cfg.limiteNuevas > 0) {
+      ankiInputNuevas.value = cfg.limiteNuevas;
+      establecerModoNuevasManual(true);
     } else {
-      establecerModoLimiteManual(true);
+      ankiSelectNuevas.value = '10';
+      ankiInputNuevas.value = '10';
+      establecerModoNuevasManual(false);
     }
     pintarDiasFaciles(cfg.diasFaciles);
     ankiChkEstricto.checked = cfg.limiteEstricto;
     ankiChkSinLimiteNuevas.checked = cfg.limiteNuevas === 0;
-    ankiInputNuevas.value = cfg.limiteNuevas > 0 ? cfg.limiteNuevas : 10;
     ankiSelectOrden.value = cfg.orden;
     ankiChkBarajar.checked = cfg.barajarOpciones;
     ankiInputLimiteDiario.classList.remove('invalido');
@@ -221,25 +229,28 @@ export function crearModalAnki({
           return;
         }
         limiteDiario = n;
-      } else {
-        limiteDiario = Number(ankiSelectLimiteDiario.value) || previa.limiteDiario;
       }
-    } else {
-      limiteDiario = !ankiInputLimiteDiario.hidden
-        ? (enteroPositivo(ankiInputLimiteDiario.value) || previa.limiteDiario)
-        : (Number(ankiSelectLimiteDiario.value) || previa.limiteDiario);
     }
 
     let limiteNuevas = 0;
     if (!ankiChkSinLimiteNuevas.checked) {
-      const n = enteroPositivo(ankiInputNuevas.value);
-      if (n === null) {
-        ankiInputNuevas.classList.add('invalido');
-        ankiEstadoGuardado.textContent = 'El máximo de nuevas debe estar entre 1 y 999 (o marca «Sin límite»).';
-        ankiInputNuevas.focus();
-        return;
+      if (ankiInputNuevas.hidden) {
+        limiteNuevas = Number(ankiSelectNuevas.value);
+        if (!LIMITES_NUEVAS_PREDEFINIDOS.includes(limiteNuevas)) {
+          ankiEstadoGuardado.textContent = 'Selecciona un máximo de tarjetas nuevas válido.';
+          ankiSelectNuevas.focus();
+          return;
+        }
+      } else {
+        const n = enteroPositivo(ankiInputNuevas.value);
+        if (n === null || n > 200) {
+          ankiInputNuevas.classList.add('invalido');
+          ankiEstadoGuardado.textContent = 'El máximo de nuevas debe estar entre 1 y 200 (o marca «Sin límite»).';
+          ankiInputNuevas.focus();
+          return;
+        }
+        limiteNuevas = n;
       }
-      limiteNuevas = n;
     }
 
     /** @type {ConfiguracionAnkiFormulario} */
@@ -346,20 +357,20 @@ export function crearModalAnki({
     e.stopPropagation();
     abrir();
   });
-  btnAnkiLimiteManual.addEventListener('click', () => {
-    const pasarAManual = ankiInputLimiteDiario.hidden;
+  btnAnkiNuevasManual.addEventListener('click', () => {
+    const pasarAManual = ankiInputNuevas.hidden;
     if (pasarAManual) {
-      ankiInputLimiteDiario.value = ankiSelectLimiteDiario.value;
-      establecerModoLimiteManual(true);
-      ankiInputLimiteDiario.focus();
+      ankiInputNuevas.value = ankiSelectNuevas.value;
+      establecerModoNuevasManual(true);
+      ankiInputNuevas.focus();
     } else {
-      const n = enteroPositivo(ankiInputLimiteDiario.value);
-      if (n !== null && LIMITES_DIARIOS_PREDEFINIDOS.includes(n)) {
-        ankiSelectLimiteDiario.value = String(n);
+      const n = enteroPositivo(ankiInputNuevas.value);
+      if (n !== null && LIMITES_NUEVAS_PREDEFINIDOS.includes(n)) {
+        ankiSelectNuevas.value = String(n);
       }
-      ankiInputLimiteDiario.classList.remove('invalido');
-      establecerModoLimiteManual(false);
-      ankiSelectLimiteDiario.focus();
+      ankiInputNuevas.classList.remove('invalido');
+      establecerModoNuevasManual(false);
+      ankiSelectNuevas.focus();
     }
   });
   document.getElementById('btnCerrarModalAnki').addEventListener('click', cerrar);
@@ -380,7 +391,9 @@ export function crearModalAnki({
   });
   ankiChkSinLimiteNuevas.addEventListener('change', () => {
     actualizarCamposAnki();
-    if (!ankiChkSinLimiteNuevas.checked) ankiInputNuevas.focus();
+    if (!ankiChkSinLimiteNuevas.checked) {
+      (ankiInputNuevas.hidden ? ankiSelectNuevas : ankiInputNuevas).focus();
+    }
   });
   modalAnki.addEventListener('click', (e) => {
     if (e.target.id === 'modalAnki') cerrar();

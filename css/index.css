@@ -956,6 +956,12 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
   flex-wrap: wrap;
 }
 
+.anki-cfg-fila .anki-nuevas-select {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+}
+
 .anki-cfg-label {
   font-size: var(--text-sm);
   font-weight: var(--weight-semibold);

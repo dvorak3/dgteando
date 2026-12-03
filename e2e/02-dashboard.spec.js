@@ -26,6 +26,36 @@ test('muestra el icono de la app junto al nombre de marca', async ({ page, app }
   expect(accentBackground[2]).toBeGreaterThan(accentBackground[1]);
 });
 
+test('el selector de nuevas tarjetas está en la sección 2 y limita la entrada manual a 200', async ({ page, app }) => {
+  await app.seedProgress({});
+  await page.goto('index.html');
+  await page.locator('#btnConfigAnki').click();
+
+  const limiteDiario = page.locator('#ankiLimiteDiario');
+  await page.locator('label.opcion-pildora').filter({ hasText: 'Personalizado' }).click();
+  await expect(limiteDiario).toBeVisible();
+  await expect(limiteDiario).toHaveAttribute('max', '200');
+  await expect(page.locator('#ankiLimiteDiarioSelect')).toHaveCount(0);
+
+  const nuevasSelect = page.locator('#ankiLimiteNuevasSelect');
+  const nuevasInput = page.locator('#ankiLimiteNuevas');
+  const btnNuevasManual = page.locator('#btnAnkiNuevasManual');
+  await expect(nuevasSelect).toBeVisible();
+  await expect(nuevasSelect.locator('option')).toHaveCount(7);
+  await expect(nuevasSelect).toBeDisabled();
+  await page.locator('#ankiNuevasSinLimite').uncheck();
+  await expect(nuevasSelect).toBeEnabled();
+  await nuevasSelect.selectOption('20');
+  await btnNuevasManual.click();
+  await expect(nuevasInput).toBeVisible();
+  await expect(nuevasInput).toHaveValue('20');
+
+  await nuevasInput.fill('201');
+  await page.locator('#btnAnkiGuardar').click();
+  await expect(page.locator('#ankiEstadoGuardado')).toContainText('entre 1 y 200');
+  await expect(nuevasInput).toHaveClass(/invalido/);
+});
+
 test('muestra el estado pendiente solo en la píldora y conserva el skeleton compacto', async ({ page, app }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await app.seedProgress({

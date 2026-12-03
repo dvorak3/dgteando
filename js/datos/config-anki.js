@@ -43,7 +43,7 @@ function normalizarConfigAnki(cruda) {
   return {
     modoLimite: ANKI_MODOS_LIMITE.includes(c.modoLimite) ? c.modoLimite : D.modoLimite,
     limiteDiario: entero(c.limiteDiario, D.limiteDiario, 1, 999),
-    limiteNuevas: entero(c.limiteNuevas, D.limiteNuevas, 0, 999),
+    limiteNuevas: entero(c.limiteNuevas, D.limiteNuevas, 0, 200),
     diasFaciles: Array.from({ length: 7 }, (_, indice) =>
       estadosDiaFacil.includes(diasFaciles[indice])
         ? diasFaciles[indice]

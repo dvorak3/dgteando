@@ -67,7 +67,7 @@ test('normalizarConfigAnki acepta una configuración válida y acota sus límite
     modoLimite: 'ilimitado',
     orden: 'aleatorio',
     limiteDiario: 1000,
-    limiteNuevas: 3,
+    limiteNuevas: 999,
     diasFaciles: ['suave', 'minimo', 'normal'],
     requestRetention: 0.85,
     barajarOpciones: true,
@@ -75,7 +75,7 @@ test('normalizarConfigAnki acepta una configuración válida y acota sus límite
   }), {
     modoLimite: 'ilimitado',
     limiteDiario: 999,
-    limiteNuevas: 3,
+    limiteNuevas: 200,
     diasFaciles: ['suave', 'minimo', 'normal', 'normal', 'normal', 'normal', 'normal'],
     requestRetention: 0.85,
     orden: 'aleatorio',
