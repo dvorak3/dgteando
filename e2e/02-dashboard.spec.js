@@ -27,6 +27,7 @@ test('muestra el icono de la app junto al nombre de marca', async ({ page, app }
 });
 
 test('el selector de nuevas tarjetas está en la sección 2 y limita la entrada manual a 200', async ({ page, app }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
   await app.seedProgress({});
   await page.goto('index.html');
   await page.locator('#btnConfigAnki').click();
@@ -51,6 +52,21 @@ test('el selector de nuevas tarjetas está en la sección 2 y limita la entrada 
   await nuevasTrigger.click();
   await expect(nuevasDialog).toBeVisible();
   await expect(nuevasDialog.locator('[role="option"]')).toHaveCount(7);
+  const opcionesGrid = nuevasDialog.locator('.anki-ritmo-opciones');
+  expect(await opcionesGrid.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(2);
+  const opcionDoscientas = nuevasDialog.locator('[data-value="200"]');
+  await expect(opcionDoscientas).toHaveCSS('grid-column-start', '1');
+  await expect(opcionDoscientas).toHaveCSS('grid-column-end', '-1');
+  const opcionSeleccionada = nuevasDialog.locator('[aria-selected="true"]');
+  await expect(opcionSeleccionada).toHaveCSS('border-top-width', '2px');
+  expect(await opcionSeleccionada.locator('.anki-ritmo-opcion-titulo').evaluate((element) =>
+    getComputedStyle(element, '::after').content
+  )).toBe('"✓"');
+  const dimensionesDialogo = await nuevasDialog.evaluate((element) => ({
+    alto: element.clientHeight,
+    contenido: element.scrollHeight
+  }));
+  expect(dimensionesDialogo.contenido).toBeLessThanOrEqual(dimensionesDialogo.alto + 1);
   const opcionVeinte = nuevasDialog.locator('[data-value="20"]');
   await expect(opcionVeinte.locator('.anki-ritmo-badge--recomendado')).toHaveText('Recomendado');
   await expect(opcionVeinte.locator('.anki-ritmo-opcion-descripcion')).toContainText('El equilibrio perfecto');
@@ -64,7 +80,9 @@ test('el selector de nuevas tarjetas está en la sección 2 y limita la entrada 
   await expect(nuevasDialog).toBeHidden();
   await expect(page.locator('#modalAnki')).toHaveClass(/activo/);
 
+  await page.setViewportSize({ width: 390, height: 844 });
   await nuevasTrigger.click();
+  expect(await opcionesGrid.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(1);
   await page.mouse.click(5, 5);
   await expect(nuevasDialog).toBeHidden();
 
