@@ -76,8 +76,9 @@
         "Zona de estacionamiento limitado.",
         "Estacionamiento prohibido."
       ],
-      "correcta": 2,
-      "imagen": "../img/test_007_p08.jpg"
+      "correcta": 1,
+      "imagen": "../img/test_007_p08.jpg",
+      "corregida": true
     },
     {
       "texto": "Los peatones que transiten de noche por una vía fuera de poblado deberán llevar un...",
