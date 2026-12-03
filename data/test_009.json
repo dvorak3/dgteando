@@ -56,7 +56,8 @@
         "la reanudación de la marcha.",
         "la detención de los vehículos."
       ],
-      "correcta": 2
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "¿Cuál es la velocidad máxima a la que le está permitido circular por una autovía con una autocaravana de MMA inferior a 3.500 kg?",
@@ -121,8 +122,9 @@
         "ceñirse al borde izquierdo de la calzada.",
         "ceñirse al eje de la calzada sin invadir el sentido contrario."
       ],
-      "correcta": 1,
-      "imagen": "../img/test_009_p13.jpg"
+      "correcta": 2,
+      "imagen": "../img/test_009_p13.jpg",
+      "corregida": true
     },
     {
       "texto": "En esta vía interurbana es obligatorio utilizar la luz corta...",
@@ -131,8 +133,9 @@
         "solo cuando no se disponga de luz larga.",
         "siempre."
       ],
-      "correcta": 2,
-      "imagen": "../img/test_009_p14.jpg"
+      "correcta": 0,
+      "imagen": "../img/test_009_p14.jpg",
+      "corregida": true
     },
     {
       "texto": "¿Puede emplear en su vehículo luces adaptativas?",
