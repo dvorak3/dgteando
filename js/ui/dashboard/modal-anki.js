@@ -34,13 +34,13 @@ const DIAS_SEMANA = [
 const ESTADOS_DIA_FACIL = ['normal', 'suave', 'minimo'];
 const ETIQUETAS_DIA_FACIL = { normal: 'Normal', suave: 'Suave', minimo: 'Mínimo' };
 const METADATOS_RITMO_NUEVAS = {
-  5: { emoji: '🧘', badge: 'Suave', tono: 'suave' },
-  10: { emoji: '🌱', badge: 'Moderado', tono: 'moderado' },
-  20: { emoji: '⭐', badge: 'Recomendado', tono: 'recomendado' },
-  30: { emoji: '🏔️', badge: 'Exigente', tono: 'exigente' },
-  50: { emoji: '⚠️', badge: 'Intenso', tono: 'intenso' },
-  100: { emoji: '🔥', badge: 'Muy intenso', tono: 'muy-intenso' },
-  200: { emoji: '⛔', badge: 'No recomendado', tono: 'no-recomendado' }
+  5: { emoji: '🐢', badge: 'Suave', tono: 'suave', tiempo: 'Temario en ~17 meses' },
+  10: { emoji: '🧘', badge: 'Moderado', tono: 'moderado', tiempo: 'Temario en ~8,5 meses' },
+  20: { emoji: '⭐', badge: 'Recomendado', tono: 'recomendado', tiempo: 'Completarás todo el temario en ~4 meses y medio' },
+  30: { emoji: '🏔️', badge: 'Exigente', tono: 'exigente', tiempo: 'Temario en < 3 meses' },
+  50: { emoji: '⚠️', badge: 'Intenso', tono: 'intenso', tiempo: 'Examen en < 2 meses' },
+  100: { emoji: '🔥', badge: 'Muy intenso', tono: 'muy-intenso', tiempo: 'Examen en < 1 mes' },
+  200: { emoji: '⛔', badge: 'No recomendado', tono: 'no-recomendado', tiempo: 'Contrarreloj: ≤ 2 semanas' }
 };
 
 /**
@@ -263,7 +263,7 @@ export function crearModalAnki({
       emoji.setAttribute('aria-hidden', 'true');
       emoji.textContent = meta.emoji;
       const textoTitulo = document.createElement('strong');
-      textoTitulo.textContent = `${cantidad} tarjetas nuevas/día`;
+      textoTitulo.textContent = `${cantidad} tarjetas/día`;
       titulo.append(emoji, textoTitulo);
 
       const badge = document.createElement('span');
@@ -271,10 +271,14 @@ export function crearModalAnki({
       badge.textContent = meta.badge;
       cabecera.append(titulo, badge);
 
+      const tiempo = document.createElement('span');
+      tiempo.className = 'anki-ritmo-opcion-tiempo';
+      tiempo.textContent = meta.tiempo;
+
       const textoDescripcion = document.createElement('span');
       textoDescripcion.className = 'anki-ritmo-opcion-descripcion';
       textoDescripcion.textContent = descripcion;
-      opcion.append(cabecera, textoDescripcion);
+      opcion.append(cabecera, tiempo, textoDescripcion);
       opcion.addEventListener('click', () => {
         ankiSelectNuevas.value = opcionSelect.value;
         actualizarSelectorNuevas();

@@ -785,9 +785,9 @@ html.transicion-entrada-pendiente .test-column {
 .anki-nuevas-dialog {
   position: fixed;
   inset: 0;
-  width: min(640px, calc(100vw - 32px));
-  max-width: 640px;
-  max-height: 82vh;
+  width: min(520px, calc(100vw - 32px));
+  max-width: 520px;
+  max-height: 90vh;
   margin: auto;
   padding: 0;
   overflow: auto;
@@ -823,7 +823,8 @@ html.transicion-entrada-pendiente .test-column {
 .anki-ritmo-opciones {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  align-items: stretch;
+  gap: 10px;
   padding: 12px;
 }
 
@@ -831,9 +832,10 @@ html.transicion-entrada-pendiente .test-column {
   position: relative;
   display: flex;
   width: 100%;
+  min-height: 146px;
   flex-direction: column;
-  gap: 5px;
-  padding: 10px 12px;
+  gap: 8px;
+  padding: 12px;
   border: 1px solid var(--borde);
   border-radius: var(--radius-lg);
   background-color: var(--bg-tarjeta);
@@ -856,7 +858,7 @@ html.transicion-entrada-pendiente .test-column {
   transform: translateY(-1px);
 }
 
-.anki-ritmo-opcion[data-value="200"] {
+.anki-ritmo-opcion[data-value="20"] {
   grid-column: 1 / -1;
 }
 
@@ -875,8 +877,8 @@ html.transicion-entrada-pendiente .test-column {
 .anki-ritmo-opcion-titulo {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: var(--text-sm-plus);
+  gap: 6px;
+  font-size: var(--text-xs-plus);
 }
 
 .anki-ritmo-opcion-emoji {
@@ -916,14 +918,30 @@ html.transicion-entrada-pendiente .test-column {
 }
 
 .anki-ritmo-opcion-descripcion {
-  display: -webkit-box;
-  overflow: hidden;
   color: var(--texto-secundario);
-  font-size: var(--text-xs);
+  font-size: var(--text-sm);
   font-style: italic;
   line-height: 1.4;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
+}
+
+.anki-ritmo-opcion-tiempo {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-suave);
+  color: var(--texto-principal);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  line-height: 1.35;
+}
+
+.anki-ritmo-opcion[data-value="20"] .anki-ritmo-opcion-tiempo {
+  border-color: color-mix(in srgb, var(--primario) 24%, transparent);
+  background-color: var(--primario-fondo);
+  color: var(--primario);
 }
 
 .anki-ritmo-opcion[aria-selected="true"] .anki-ritmo-opcion-titulo::after {
@@ -945,6 +963,10 @@ html.transicion-entrada-pendiente .test-column {
 
   .anki-ritmo-opciones {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .anki-ritmo-opcion[data-value="20"] {
+    grid-column: auto;
   }
 }
 

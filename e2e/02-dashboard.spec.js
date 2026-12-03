@@ -54,9 +54,17 @@ test('el selector de nuevas tarjetas está en la sección 2 y limita la entrada 
   await expect(nuevasDialog.locator('[role="option"]')).toHaveCount(7);
   const opcionesGrid = nuevasDialog.locator('.anki-ritmo-opciones');
   expect(await opcionesGrid.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(2);
+  const opcionVeinte = nuevasDialog.locator('[data-value="20"]');
   const opcionDoscientas = nuevasDialog.locator('[data-value="200"]');
-  await expect(opcionDoscientas).toHaveCSS('grid-column-start', '1');
-  await expect(opcionDoscientas).toHaveCSS('grid-column-end', '-1');
+  await expect(nuevasDialog).toHaveCSS('max-width', '520px');
+  await expect(opcionVeinte).toHaveCSS('grid-column-start', '1');
+  await expect(opcionVeinte).toHaveCSS('grid-column-end', '-1');
+  await expect(opcionVeinte.locator('.anki-ritmo-opcion-titulo')).toContainText('20 tarjetas/día');
+  await expect(opcionVeinte.locator('.anki-ritmo-opcion-titulo')).not.toContainText('20 tarjetas nuevas/día');
+  await expect(nuevasDialog.locator('[data-value="5"] .anki-ritmo-opcion-titulo')).toContainText('🐢');
+  await expect(nuevasDialog.locator('[data-value="5"] .anki-ritmo-opcion-descripcion')).not.toContainText('🐢');
+  await expect(nuevasDialog.locator('[data-value="10"] .anki-ritmo-opcion-titulo')).toContainText('🧘');
+  await expect(nuevasDialog.locator('[data-value="10"] .anki-ritmo-opcion-descripcion')).not.toContainText('🧘');
   const opcionSeleccionada = nuevasDialog.locator('[aria-selected="true"]');
   await expect(opcionSeleccionada).toHaveCSS('border-top-width', '2px');
   expect(await opcionSeleccionada.locator('.anki-ritmo-opcion-titulo').evaluate((element) =>
@@ -67,9 +75,28 @@ test('el selector de nuevas tarjetas está en la sección 2 y limita la entrada 
     contenido: element.scrollHeight
   }));
   expect(dimensionesDialogo.contenido).toBeLessThanOrEqual(dimensionesDialogo.alto + 1);
-  const opcionVeinte = nuevasDialog.locator('[data-value="20"]');
+  const alturasTarjetas = await opcionesGrid.locator('.anki-ritmo-opcion').evaluateAll((opciones) =>
+    opciones.map((opcion) => opcion.getBoundingClientRect().height)
+  );
+  expect(alturasTarjetas[0]).toBe(alturasTarjetas[1]);
+  expect(alturasTarjetas[3]).toBe(alturasTarjetas[4]);
+  expect(alturasTarjetas[5]).toBe(alturasTarjetas[6]);
+  await expect(opcionVeinte.locator('.anki-ritmo-opcion-tiempo')).toHaveText('Completarás todo el temario en ~4 meses y medio');
   await expect(opcionVeinte.locator('.anki-ritmo-badge--recomendado')).toHaveText('Recomendado');
   await expect(opcionVeinte.locator('.anki-ritmo-opcion-descripcion')).toContainText('El equilibrio perfecto');
+  await expect(opcionVeinte.locator('.anki-ritmo-opcion-descripcion')).not.toHaveCSS('text-overflow', 'ellipsis');
+  const tiemposEsperados = [
+    ['5', 'Temario en ~17 meses'],
+    ['10', 'Temario en ~8,5 meses'],
+    ['20', 'Completarás todo el temario en ~4 meses y medio'],
+    ['30', 'Temario en < 3 meses'],
+    ['50', 'Examen en < 2 meses'],
+    ['100', 'Examen en < 1 mes'],
+    ['200', 'Contrarreloj: ≤ 2 semanas']
+  ];
+  for (const [cantidad, tiempo] of tiemposEsperados) {
+    await expect(nuevasDialog.locator(`[data-value="${cantidad}"] .anki-ritmo-opcion-tiempo`)).toHaveText(tiempo);
+  }
   expect(await modal.evaluate((element) => element.getBoundingClientRect().height)).toBe(alturaModal);
   await opcionVeinte.click();
   await expect(nuevasDialog).toBeHidden();
