@@ -38,14 +38,23 @@ test('el selector de nuevas tarjetas está en la sección 2 y limita la entrada 
   await expect(page.locator('#ankiLimiteDiarioSelect')).toHaveCount(0);
 
   const nuevasSelect = page.locator('#ankiLimiteNuevasSelect');
+  const nuevasTrigger = page.locator('#ankiLimiteNuevasTrigger');
+  const nuevasMenu = page.locator('#ankiLimiteNuevasMenu');
   const nuevasInput = page.locator('#ankiLimiteNuevas');
   const btnNuevasManual = page.locator('#btnAnkiNuevasManual');
-  await expect(nuevasSelect).toBeVisible();
+  await expect(nuevasTrigger).toBeVisible();
+  await expect(nuevasSelect).toBeHidden();
   await expect(nuevasSelect.locator('option')).toHaveCount(7);
-  await expect(nuevasSelect).toBeDisabled();
-  await page.locator('#ankiNuevasSinLimite').uncheck();
-  await expect(nuevasSelect).toBeEnabled();
-  await nuevasSelect.selectOption('20');
+  await expect(page.locator('#ankiNuevasSinLimite')).toHaveCount(0);
+  const modal = page.locator('.modal-anki');
+  const alturaModal = await modal.evaluate((element) => element.getBoundingClientRect().height);
+  await nuevasTrigger.click();
+  await expect(nuevasMenu).toBeVisible();
+  await expect(nuevasMenu.locator('[data-value="20"]')).toContainText('Suficiente para la mayoría');
+  expect(await modal.evaluate((element) => element.getBoundingClientRect().height)).toBe(alturaModal);
+  await nuevasMenu.locator('[data-value="20"]').click();
+  await expect(nuevasMenu).toBeHidden();
+  await expect(nuevasTrigger).toContainText('20 tarjetas nuevas/día');
   await btnNuevasManual.click();
   await expect(nuevasInput).toBeVisible();
   await expect(nuevasInput).toHaveValue('20');
@@ -54,6 +63,12 @@ test('el selector de nuevas tarjetas está en la sección 2 y limita la entrada 
   await page.locator('#btnAnkiGuardar').click();
   await expect(page.locator('#ankiEstadoGuardado')).toContainText('entre 1 y 200');
   await expect(nuevasInput).toHaveClass(/invalido/);
+
+  const ordenTrigger = page.locator('#ankiOrdenTrigger');
+  await ordenTrigger.click();
+  await expect(page.locator('#ankiOrdenMenu')).toBeVisible();
+  await page.locator('#ankiOrdenMenu [data-value="aleatorio"]').click();
+  await expect(ordenTrigger).toContainText('Aleatorio (mezclado)');
 });
 
 test('muestra el estado pendiente solo en la píldora y conserva el skeleton compacto', async ({ page, app }) => {

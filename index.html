@@ -302,33 +302,53 @@
           <h3 class="anki-cfg-titulo"><span class="anki-cfg-num">2</span> Máximo de tarjetas nuevas al día</h3>
           <div class="anki-cfg-extra">
             <div class="anki-cfg-fila">
-              <select class="select-anki anki-nuevas-select" id="ankiLimiteNuevasSelect" aria-label="Máximo de tarjetas nuevas al día">
-                <option value="5">[ Tarjetas nuevas 5/por día ] Es difícil mantener el ritmo todos los días.</option>
-                <option value="10">[ Tarjetas nuevas 10/por día ] Estás dedicado a aprender.</option>
-                <option value="20">[ Tarjetas nuevas 20/por día ] Límite predeterminado de Anki. Suficiente para la mayoría de los casos.</option>
-                <option value="30">[ Tarjetas nuevas 30/por día ] Puedes aprender más de 10000 tarjetas en un año.</option>
-                <option value="50">[ Tarjetas nuevas 50/por día ] Eres un estudiante universitario muy ocupado.</option>
-                <option value="100">[ Tarjetas nuevas 100/por día ] Límite superior recomendado para estudiantes de medicina.</option>
-                <option value="200">[ Tarjetas nuevas 200+/por día ] Estás desafiando los límites de la humanidad.</option>
-              </select>
+              <div class="anki-dropdown anki-nuevas-select-wrap">
+                <button type="button" class="select-anki anki-dropdown-trigger" id="ankiLimiteNuevasTrigger" aria-label="Máximo de tarjetas nuevas al día" aria-haspopup="listbox" aria-expanded="false" aria-controls="ankiLimiteNuevasMenu">
+                  <span class="anki-dropdown-valor">10 tarjetas nuevas/día</span>
+                </button>
+                <div class="anki-dropdown-menu" id="ankiLimiteNuevasMenu" role="listbox" aria-label="Máximo de tarjetas nuevas al día" hidden>
+                  <button type="button" class="anki-dropdown-opcion" role="option" data-value="5" data-label="5 tarjetas nuevas/día" aria-selected="false">[ Tarjetas nuevas 5/por día ] Es difícil mantener el ritmo todos los días.</button>
+                  <button type="button" class="anki-dropdown-opcion" role="option" data-value="10" data-label="10 tarjetas nuevas/día" aria-selected="true">[ Tarjetas nuevas 10/por día ] Estás dedicado a aprender.</button>
+                  <button type="button" class="anki-dropdown-opcion" role="option" data-value="20" data-label="20 tarjetas nuevas/día" aria-selected="false">[ Tarjetas nuevas 20/por día ] Límite predeterminado de Anki. Suficiente para la mayoría de los casos.</button>
+                  <button type="button" class="anki-dropdown-opcion" role="option" data-value="30" data-label="30 tarjetas nuevas/día" aria-selected="false">[ Tarjetas nuevas 30/por día ] Puedes aprender más de 10000 tarjetas en un año.</button>
+                  <button type="button" class="anki-dropdown-opcion" role="option" data-value="50" data-label="50 tarjetas nuevas/día" aria-selected="false">[ Tarjetas nuevas 50/por día ] Eres un estudiante universitario muy ocupado.</button>
+                  <button type="button" class="anki-dropdown-opcion" role="option" data-value="100" data-label="100 tarjetas nuevas/día" aria-selected="false">[ Tarjetas nuevas 100/por día ] Límite superior recomendado para estudiantes de medicina.</button>
+                  <button type="button" class="anki-dropdown-opcion" role="option" data-value="200" data-label="200 tarjetas nuevas/día" aria-selected="false">[ Tarjetas nuevas 200+/por día ] Estás desafiando los límites de la humanidad.</button>
+                </div>
+                <select class="anki-dropdown-nativo" id="ankiLimiteNuevasSelect" aria-hidden="true" tabindex="-1" hidden>
+                  <option value="5">[ Tarjetas nuevas 5/por día ] Es difícil mantener el ritmo todos los días.</option>
+                  <option value="10">[ Tarjetas nuevas 10/por día ] Estás dedicado a aprender.</option>
+                  <option value="20">[ Tarjetas nuevas 20/por día ] Límite predeterminado de Anki. Suficiente para la mayoría de los casos.</option>
+                  <option value="30">[ Tarjetas nuevas 30/por día ] Puedes aprender más de 10000 tarjetas en un año.</option>
+                  <option value="50">[ Tarjetas nuevas 50/por día ] Eres un estudiante universitario muy ocupado.</option>
+                  <option value="100">[ Tarjetas nuevas 100/por día ] Límite superior recomendado para estudiantes de medicina.</option>
+                  <option value="200">[ Tarjetas nuevas 200+/por día ] Estás desafiando los límites de la humanidad.</option>
+                </select>
+              </div>
               <input type="number" class="input-numero" id="ankiLimiteNuevas" min="1" max="200" step="1" value="10" inputmode="numeric" hidden aria-label="Máximo de tarjetas nuevas al día personalizado">
               <button type="button" class="btn btn--suave btn--xs btn--pastilla" id="btnAnkiNuevasManual">Quiero escribirlo yo &gt;</button>
             </div>
-            <label class="check-simple">
-              <input type="checkbox" id="ankiNuevasSinLimite" checked>
-              <span>Sin límite</span>
-            </label>
           </div>
         </section>
 
         <!-- 3. Orden -->
         <section class="anki-cfg-seccion">
           <h3 class="anki-cfg-titulo"><span class="anki-cfg-num">3</span> Orden de aparición</h3>
-          <select class="select-anki" id="ankiOrden" aria-label="Orden de aparición">
-            <option value="prioridad">Priorizar falladas (Aprendiendo → Nuevas → Jóvenes)</option>
-            <option value="aleatorio">Aleatorio (mezclado)</option>
-            <option value="nuevas_primero">Nuevas primero</option>
-          </select>
+          <div class="anki-dropdown">
+            <button type="button" class="select-anki anki-dropdown-trigger" id="ankiOrdenTrigger" aria-label="Orden de aparición" aria-haspopup="listbox" aria-expanded="false" aria-controls="ankiOrdenMenu">
+              <span class="anki-dropdown-valor">Priorizar falladas (Aprendiendo → Nuevas → Jóvenes)</span>
+            </button>
+            <div class="anki-dropdown-menu" id="ankiOrdenMenu" role="listbox" aria-label="Orden de aparición" hidden>
+              <button type="button" class="anki-dropdown-opcion" role="option" data-value="prioridad" aria-selected="true">Priorizar falladas (Aprendiendo → Nuevas → Jóvenes)</button>
+              <button type="button" class="anki-dropdown-opcion" role="option" data-value="aleatorio" aria-selected="false">Aleatorio (mezclado)</button>
+              <button type="button" class="anki-dropdown-opcion" role="option" data-value="nuevas_primero" aria-selected="false">Nuevas primero</button>
+            </div>
+            <select class="anki-dropdown-nativo" id="ankiOrden" aria-hidden="true" tabindex="-1" hidden>
+              <option value="prioridad">Priorizar falladas (Aprendiendo → Nuevas → Jóvenes)</option>
+              <option value="aleatorio">Aleatorio (mezclado)</option>
+              <option value="nuevas_primero">Nuevas primero</option>
+            </select>
+          </div>
         </section>
 
         <!-- 4. Barajar respuestas -->

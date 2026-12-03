@@ -6,7 +6,7 @@
 const ANKI_CONFIG_DEFECTO = Object.freeze({
   modoLimite: "auto",        // "auto" (ajustado al examen) | "personalizado" | "ilimitado"
   limiteDiario: 50,          // solo se usa con modoLimite === "personalizado"
-  limiteNuevas: 0,           // 0 = sin tope específico de tarjetas nuevas
+  limiteNuevas: 10,          // máximo de tarjetas nuevas al día
   diasFaciles: Object.freeze(["normal", "normal", "normal", "normal", "normal", "normal", "normal"]),
   requestRetention: 0.9,
   orden: "prioridad",        // "prioridad" | "aleatorio" | "nuevas_primero"
@@ -40,10 +40,13 @@ function normalizarConfigAnki(cruda) {
     return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : def;
   };
   const retencion = Number(c.requestRetention);
+  const limiteNuevas = Number(c.limiteNuevas) > 0
+    ? entero(c.limiteNuevas, D.limiteNuevas, 1, 200)
+    : D.limiteNuevas;
   return {
     modoLimite: ANKI_MODOS_LIMITE.includes(c.modoLimite) ? c.modoLimite : D.modoLimite,
     limiteDiario: entero(c.limiteDiario, D.limiteDiario, 1, 999),
-    limiteNuevas: entero(c.limiteNuevas, D.limiteNuevas, 0, 200),
+    limiteNuevas,
     diasFaciles: Array.from({ length: 7 }, (_, indice) =>
       estadosDiaFacil.includes(diasFaciles[indice])
         ? diasFaciles[indice]

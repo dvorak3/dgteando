@@ -27,7 +27,7 @@ test('normalizarConfigAnki aplica valores por defecto a una entrada vacía', () 
   assert.deepEqual(normalizarConfigAnki(null), {
     modoLimite: 'auto',
     limiteDiario: 50,
-    limiteNuevas: 0,
+    limiteNuevas: 10,
     diasFaciles: Array(7).fill('normal'),
     requestRetention: 0.9,
     orden: 'prioridad',
@@ -40,7 +40,7 @@ test('normalizarConfigAnki normaliza y acota una configuración incompleta', () 
   assert.deepEqual(normalizarConfigAnki({ limiteDiario: '12.8', limiteNuevas: -4 }), {
     modoLimite: 'auto',
     limiteDiario: 12,
-    limiteNuevas: 0,
+    limiteNuevas: 10,
     diasFaciles: Array(7).fill('normal'),
     requestRetention: 0.9,
     orden: 'prioridad',
@@ -53,7 +53,7 @@ test('normalizarConfigAnki usa valores por defecto para un tipo erróneo', () =>
   assert.deepEqual(normalizarConfigAnki('incorrecto'), {
     modoLimite: 'auto',
     limiteDiario: 50,
-    limiteNuevas: 0,
+    limiteNuevas: 10,
     diasFaciles: Array(7).fill('normal'),
     requestRetention: 0.9,
     orden: 'prioridad',
@@ -82,6 +82,10 @@ test('normalizarConfigAnki acepta una configuración válida y acota sus límite
     barajarOpciones: true,
     limiteEstricto: true
   });
+});
+
+test('normalizarConfigAnki migra el límite de nuevas ilimitado al valor predeterminado', () => {
+  assert.equal(normalizarConfigAnki({ limiteNuevas: 0 }).limiteNuevas, 10);
 });
 
 test('normalizarConfigAnki valida la retención deseada de FSRS', () => {

@@ -713,6 +713,75 @@ html.transicion-entrada-pendiente .test-column {
   box-shadow: var(--anillo-foco-verde);
 }
 
+.anki-dropdown {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+
+.anki-dropdown-trigger.select-anki {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  line-height: 1.35;
+}
+
+.anki-dropdown-valor {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.anki-dropdown-menu {
+  position: absolute;
+  top: calc(100% + 5px);
+  right: 0;
+  left: 0;
+  z-index: 5;
+  display: flex;
+  max-height: min(260px, 45vh);
+  flex-direction: column;
+  gap: 2px;
+  overflow-y: auto;
+  padding: 4px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-tarjeta);
+  box-shadow: var(--sombra-elevada);
+}
+
+.anki-dropdown-menu[hidden],
+.anki-dropdown-nativo[hidden] {
+  display: none;
+}
+
+.anki-dropdown-opcion {
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--texto-principal);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  line-height: 1.35;
+  text-align: left;
+  white-space: normal;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.anki-dropdown-opcion:hover,
+.anki-dropdown-opcion[aria-selected="true"] {
+  background-color: var(--primario-fondo);
+  color: var(--primario);
+}
+
+.anki-dropdown-opcion:focus-visible {
+  outline: 2px solid var(--primario);
+  outline-offset: -2px;
+}
+
 /* Interruptor */
 
 .switch-fila {

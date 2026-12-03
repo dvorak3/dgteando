@@ -956,10 +956,9 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
   flex-wrap: wrap;
 }
 
-.anki-cfg-fila .anki-nuevas-select {
+.anki-nuevas-select-wrap {
   flex: 1;
   min-width: 0;
-  width: auto;
 }
 
 .anki-cfg-label {

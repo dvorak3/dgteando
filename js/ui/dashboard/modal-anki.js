@@ -5,7 +5,7 @@
  * @typedef {Object} ConfiguracionAnkiFormulario
  * @property {string} modoLimite Modo de cálculo del límite diario.
  * @property {number} limiteDiario Máximo de tarjetas diarias.
- * @property {number} limiteNuevas Máximo de tarjetas nuevas; cero significa sin límite.
+ * @property {number} limiteNuevas Máximo de tarjetas nuevas al día, entre 1 y 200.
  * @property {Array<'normal'|'suave'|'minimo'>} diasFaciles Estado de los días de lunes a domingo.
  * @property {string} orden Criterio de orden de las tarjetas.
  * @property {boolean} barajarOpciones Indica si se barajan las opciones.
@@ -35,6 +35,82 @@ const ESTADOS_DIA_FACIL = ['normal', 'suave', 'minimo'];
 const ETIQUETAS_DIA_FACIL = { normal: 'Normal', suave: 'Suave', minimo: 'Mínimo' };
 
 /**
+ * Conecta el menú visual con su select nativo y conserva teclado y foco.
+ * @param {HTMLSelectElement} select
+ * @param {HTMLButtonElement} trigger
+ * @param {HTMLElement} menu
+ * @returns {{contenedor: HTMLElement, actualizar: () => void}}
+ */
+function crearDropdown(select, trigger, menu) {
+  const contenedor = trigger.closest('.anki-dropdown');
+  const valor = trigger.querySelector('.anki-dropdown-valor');
+  const opciones = Array.from(menu.querySelectorAll('button[role="option"]'));
+
+  function actualizar() {
+    const seleccionada = opciones.find(opcion => opcion.dataset.value === select.value);
+    if (!seleccionada || !valor) return;
+    valor.textContent = seleccionada.dataset.label || seleccionada.textContent.trim();
+    opciones.forEach(opcion => {
+      opcion.setAttribute('aria-selected', String(opcion === seleccionada));
+    });
+  }
+
+  function cerrar(devolverFoco = false) {
+    menu.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    if (devolverFoco) trigger.focus();
+  }
+
+  function abrir(indice) {
+    menu.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    const indiceSeleccionado = opciones.findIndex(opcion => opcion.dataset.value === select.value);
+    opciones[indice ?? (indiceSeleccionado >= 0 ? indiceSeleccionado : 0)]?.focus();
+  }
+
+  trigger.addEventListener('click', () => {
+    if (menu.hidden) abrir();
+    else cerrar();
+  });
+  trigger.addEventListener('keydown', (evento) => {
+    if (evento.key === 'ArrowDown' || evento.key === 'ArrowUp') {
+      evento.preventDefault();
+      abrir(evento.key === 'ArrowDown' ? 0 : opciones.length - 1);
+    }
+  });
+  opciones.forEach((opcion, indice) => {
+    opcion.addEventListener('click', () => {
+      select.value = opcion.dataset.value;
+      actualizar();
+      cerrar(true);
+    });
+    opcion.addEventListener('keydown', (evento) => {
+      if (evento.key === 'Escape') {
+        evento.preventDefault();
+        evento.stopPropagation();
+        cerrar(true);
+        return;
+      }
+      if (evento.key === 'ArrowDown' || evento.key === 'ArrowUp' || evento.key === 'Home' || evento.key === 'End') {
+        evento.preventDefault();
+        const siguiente = evento.key === 'Home'
+          ? 0
+          : evento.key === 'End'
+            ? opciones.length - 1
+            : (indice + (evento.key === 'ArrowDown' ? 1 : -1) + opciones.length) % opciones.length;
+        opciones[siguiente]?.focus();
+      }
+    });
+  });
+  document.addEventListener('click', (evento) => {
+    if (evento.target instanceof Node && !contenedor.contains(evento.target)) cerrar();
+  });
+  actualizar();
+
+  return { contenedor, actualizar };
+}
+
+/**
  * Crea el modal de configuración Anki y registra sus listeners.
  * @param {DependenciasModalAnki} dependencias
  * @returns {{abrir: () => void, cerrar: () => void}}
@@ -57,8 +133,17 @@ export function crearModalAnki({
   const ankiInputNuevas = document.getElementById('ankiLimiteNuevas');
   const ankiSelectNuevas = document.getElementById('ankiLimiteNuevasSelect');
   const btnAnkiNuevasManual = document.getElementById('btnAnkiNuevasManual');
-  const ankiChkSinLimiteNuevas = document.getElementById('ankiNuevasSinLimite');
   const ankiSelectOrden = document.getElementById('ankiOrden');
+  const dropdownNuevas = crearDropdown(
+    ankiSelectNuevas,
+    document.getElementById('ankiLimiteNuevasTrigger'),
+    document.getElementById('ankiLimiteNuevasMenu')
+  );
+  const dropdownOrden = crearDropdown(
+    ankiSelectOrden,
+    document.getElementById('ankiOrdenTrigger'),
+    document.getElementById('ankiOrdenMenu')
+  );
   const ankiChkBarajar = document.getElementById('ankiBarajar');
   const ankiAyudaModo = document.getElementById('ankiAyudaModo');
   const ankiMantMsg = document.getElementById('ankiMantMsg');
@@ -120,10 +205,6 @@ export function crearModalAnki({
     const modo = modoAnkiSeleccionado();
     ankiCampoPersonalizado.hidden = modo !== 'personalizado';
     ankiAyudaModo.textContent = AYUDA_MODO_ANKI[modo] || '';
-    const nuevasDeshabilitadas = ankiChkSinLimiteNuevas.checked;
-    ankiInputNuevas.disabled = nuevasDeshabilitadas;
-    ankiSelectNuevas.disabled = nuevasDeshabilitadas;
-    btnAnkiNuevasManual.disabled = nuevasDeshabilitadas;
   }
 
   /**
@@ -146,7 +227,7 @@ export function crearModalAnki({
    */
   function establecerModoNuevasManual(manual) {
     ankiInputNuevas.hidden = !manual;
-    ankiSelectNuevas.hidden = manual;
+    dropdownNuevas.contenedor.hidden = manual;
     btnAnkiNuevasManual.textContent = manual ? 'Elegir de la lista' : 'Quiero escribirlo yo >';
   }
 
@@ -170,10 +251,11 @@ export function crearModalAnki({
       ankiInputNuevas.value = '10';
       establecerModoNuevasManual(false);
     }
+    dropdownNuevas.actualizar();
     pintarDiasFaciles(cfg.diasFaciles);
     ankiChkEstricto.checked = cfg.limiteEstricto;
-    ankiChkSinLimiteNuevas.checked = cfg.limiteNuevas === 0;
     ankiSelectOrden.value = cfg.orden;
+    dropdownOrden.actualizar();
     ankiChkBarajar.checked = cfg.barajarOpciones;
     ankiInputLimiteDiario.classList.remove('invalido');
     ankiInputNuevas.classList.remove('invalido');
@@ -232,25 +314,20 @@ export function crearModalAnki({
       }
     }
 
-    let limiteNuevas = 0;
-    if (!ankiChkSinLimiteNuevas.checked) {
-      if (ankiInputNuevas.hidden) {
-        limiteNuevas = Number(ankiSelectNuevas.value);
-        if (!LIMITES_NUEVAS_PREDEFINIDOS.includes(limiteNuevas)) {
-          ankiEstadoGuardado.textContent = 'Selecciona un máximo de tarjetas nuevas válido.';
-          ankiSelectNuevas.focus();
-          return;
-        }
-      } else {
-        const n = enteroPositivo(ankiInputNuevas.value);
-        if (n === null || n > 200) {
-          ankiInputNuevas.classList.add('invalido');
-          ankiEstadoGuardado.textContent = 'El máximo de nuevas debe estar entre 1 y 200 (o marca «Sin límite»).';
-          ankiInputNuevas.focus();
-          return;
-        }
-        limiteNuevas = n;
+    let limiteNuevas = Number(ankiSelectNuevas.value);
+    if (!ankiInputNuevas.hidden) {
+      const n = enteroPositivo(ankiInputNuevas.value);
+      if (n === null || n > 200) {
+        ankiInputNuevas.classList.add('invalido');
+        ankiEstadoGuardado.textContent = 'El máximo de nuevas debe estar entre 1 y 200.';
+        ankiInputNuevas.focus();
+        return;
       }
+      limiteNuevas = n;
+    } else if (!LIMITES_NUEVAS_PREDEFINIDOS.includes(limiteNuevas)) {
+      ankiEstadoGuardado.textContent = 'Selecciona un máximo de tarjetas nuevas válido.';
+      dropdownNuevas.contenedor.querySelector('.anki-dropdown-trigger').focus();
+      return;
     }
 
     /** @type {ConfiguracionAnkiFormulario} */
@@ -370,7 +447,8 @@ export function crearModalAnki({
       }
       ankiInputNuevas.classList.remove('invalido');
       establecerModoNuevasManual(false);
-      ankiSelectNuevas.focus();
+      dropdownNuevas.actualizar();
+      dropdownNuevas.contenedor.querySelector('.anki-dropdown-trigger').focus();
     }
   });
   document.getElementById('btnCerrarModalAnki').addEventListener('click', cerrar);
@@ -388,12 +466,6 @@ export function crearModalAnki({
       diasFaciles[indice] = ESTADOS_DIA_FACIL[indiceSiguiente];
       pintarDiaFacil(boton, indice);
     });
-  });
-  ankiChkSinLimiteNuevas.addEventListener('change', () => {
-    actualizarCamposAnki();
-    if (!ankiChkSinLimiteNuevas.checked) {
-      (ankiInputNuevas.hidden ? ankiSelectNuevas : ankiInputNuevas).focus();
-    }
   });
   modalAnki.addEventListener('click', (e) => {
     if (e.target.id === 'modalAnki') cerrar();
