@@ -6,6 +6,8 @@
  * @property {number} fallos
  * @property {number} aciertosSeguidos
  * @property {number} intervaloDias
+ * @property {number|undefined} estabilidad
+ * @property {number|undefined} dificultad
  * @property {string} proximaRevision
  * @property {string|undefined} categoria
  * @property {number|undefined} revisiones

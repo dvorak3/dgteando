@@ -218,7 +218,7 @@ test('cicla los días fáciles entre normal, suave y mínimo y conserva la selec
   await expect(page.locator('.anki-dias-faciles-instruccion')).toHaveText('Pulsa un día para alternarlo');
   await expect(page.locator('.anki-dias-faciles-leyenda')).toContainText('Normal: ritmo habitual');
   await expect(page.locator('.anki-dias-faciles-leyenda')).toContainText('Suave: mitad de carga');
-  await expect(page.locator('.anki-dias-faciles-leyenda')).toContainText('Mínimo: repaso básico diario');
+  await expect(page.locator('.anki-dias-faciles-leyenda')).toContainText('Mínimo: solo repasos urgentes');
 
   const margenesTarjetas = await page.locator('#ankiDiasFaciles').evaluate((grid) => {
     const titulo = grid.parentElement.querySelector('.anki-dias-faciles-titulo').getBoundingClientRect();
@@ -242,6 +242,7 @@ test('cicla los días fáciles entre normal, suave y mínimo y conserva la selec
   await sabado.click();
   await expect(sabado).toHaveAttribute('data-estado', 'minimo');
   await expect(sabado).toHaveCSS('border-style', 'dashed');
+  await expect(sabado).toHaveCSS('border-top-width', '2px');
   await expect(sabado).toHaveCSS('border-top-color', colorBordeAzul);
   await expect(sabado.locator('.anki-dia-facil-estado')).toHaveText('Mínimo');
 

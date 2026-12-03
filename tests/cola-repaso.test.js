@@ -76,6 +76,27 @@ test("incluye todas las tarjetas vencidas y alterna tests cuando puede", () => {
   assert.equal(cola.cuotaBase, 1);
 });
 
+test("los días mínimos no ocultan tarjetas que ya vencen hoy", () => {
+  const vencida = tarjeta(1, 0, "madura", HOY);
+  const cola = obtenerColaRepasoHoy(
+    [vencida],
+    {
+      modoLimite: "ilimitado",
+      limiteDiario: 50,
+      limiteNuevas: 0,
+      diasFaciles: Array(7).fill("minimo"),
+      orden: "prioridad",
+      limiteEstricto: false
+    },
+    8,
+    HOY,
+    {},
+    secuencia(0.5)
+  );
+
+  assert.deepStrictEqual(cola.colaHoy, [vencida]);
+});
+
 test("respeta el máximo de nuevas al muestrear categorías y tests distintos", () => {
   const entradas = [
     tarjeta(1, 0, "nueva", HOY, { categoria: "Velocidad" }),

@@ -45,6 +45,7 @@ import {
   calcularNuevoEstadoTarjeta,
   calcularProgresoCalificarTarjetaAnki
 } from "../motor/srs.js";
+import { crearAzarSembrado } from "../motor/azar.js";
 import {
   estadisticasPorCategoria,
   categoriasDebiles
@@ -61,19 +62,33 @@ import { obtenerProgreso, guardarProgreso } from "../infra/almacen-local.js";
 import { obtenerConfigAnki, calcularDiasHastaExamen } from "./progreso.js";
 import { categoriaDePregunta, obtenerTarjetas } from "./mazo.js";
 
+function contextoProgramacionDiaFacil(clave, nivel, hoy, tarjetas, config) {
+  const tarjeta = tarjetas[clave];
+  const revisiones = tarjeta ? Number(tarjeta.revisiones) || 0 : 0;
+  return {
+    diasFaciles: config.diasFaciles,
+    tarjetas,
+    clave,
+    azar: crearAzarSembrado(`${clave}|${revisiones}|${hoy}|${nivel}`)
+  };
+}
+
 /**
  * Calcula los intervalos que mostrarían los botones de confianza para una tarjeta.
  * @param {string} clave Clave de tarjeta.
  * @returns {Object<string, number>|null} Intervalos por nivel o null si no existe.
  */
 function previsualizarIntervalosTarjeta(clave) {
-  const tarjeta = obtenerTarjetas()[clave];
+  const tarjetas = obtenerTarjetas();
+  const tarjeta = tarjetas[clave];
   if (!tarjeta) return null;
   const hoy = hoyISO();
   const dias = calcularDiasHastaExamen();
+  const config = obtenerConfigAnki();
   const resultado = {};
   ["hard", "medium", "easy", "again"].forEach((nivel) => {
-    resultado[nivel] = calcularNuevoEstadoTarjeta(tarjeta, nivel, dias, hoy).intervaloDias;
+    const contexto = contextoProgramacionDiaFacil(clave, nivel, hoy, tarjetas, config);
+    resultado[nivel] = calcularNuevoEstadoTarjeta(tarjeta, nivel, dias, hoy, contexto).intervaloDias;
   });
   return resultado;
 }
@@ -89,6 +104,9 @@ function previsualizarIntervalosTarjeta(clave) {
  */
 function calificarTarjetaAnki(clave, nivelConfianza, tiempoSegundos, acierto) {
   const progreso = obtenerProgreso();
+  const hoy = hoyISO();
+  const config = obtenerConfigAnki();
+  const contexto = contextoProgramacionDiaFacil(clave, nivelConfianza, hoy, progreso._tarjetas || {}, config);
   const nuevoProgreso = calcularProgresoCalificarTarjetaAnki(
     progreso,
     clave,
@@ -96,7 +114,9 @@ function calificarTarjetaAnki(clave, nivelConfianza, tiempoSegundos, acierto) {
     tiempoSegundos,
     acierto,
     calcularDiasHastaExamen(),
-    hoyISO()
+    hoy,
+    config,
+    contexto.azar
   );
   guardarProgreso(nuevoProgreso);
   return nuevoProgreso._tarjetas[clave];

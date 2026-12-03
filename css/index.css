@@ -1018,7 +1018,7 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
 }
 
 .anki-dia-facil[data-estado="minimo"] {
-  border: 1px dashed var(--primario);
+  border: 2px dashed var(--primario);
   background-color: transparent;
 }
 

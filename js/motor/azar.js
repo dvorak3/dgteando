@@ -17,3 +17,23 @@ export function barajarEnSitio(arr, azar = Math.random) {
   }
   return arr;
 }
+
+/**
+ * Crea una fuente de azar reproducible a partir de una semilla.
+ * @param {string|number} semilla Valor estable que identifica la respuesta.
+ * @returns {() => number} Fuente que devuelve valores en [0, 1).
+ */
+export function crearAzarSembrado(semilla) {
+  let estado = 2166136261;
+  for (const caracter of String(semilla)) {
+    estado = Math.imul(estado ^ caracter.charCodeAt(0), 16777619) >>> 0;
+  }
+
+  return () => {
+    estado = (estado + 0x6D2B79F5) >>> 0;
+    let valor = estado;
+    valor = Math.imul(valor ^ (valor >>> 15), valor | 1);
+    valor ^= valor + Math.imul(valor ^ (valor >>> 7), valor | 61);
+    return ((valor ^ (valor >>> 14)) >>> 0) / 4294967296;
+  };
+}

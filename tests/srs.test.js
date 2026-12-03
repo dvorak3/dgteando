@@ -3,10 +3,15 @@ import test from 'node:test';
 import {
   calcularProgresoCalificarTarjetaAnki,
   calcularNuevoEstadoTarjeta,
+  elegirIntervaloDiaFacil,
   intervaloPorConfianza,
+  limitesFuzzReview,
   normalizarTiempoSeg,
   revisionesDeTarjeta
 } from '../js/motor/srs.js';
+import { crearAzarSembrado } from '../js/motor/azar.js';
+
+const HOY = '2026-12-02';
 
 function assertTarjetaJSON(actual, esperado) {
   assert.deepStrictEqual(JSON.parse(JSON.stringify(actual)), esperado);
@@ -65,6 +70,119 @@ test('intervalo easy far from exam', () => {
 
 test('intervalo again is zero', () => {
   assert.equal(intervaloPorConfianza('again', 20), 0);
+});
+
+test('fuzz de Review aplica los rangos estándar y no mueve intervalos de uno o dos días', () => {
+  assert.deepEqual(limitesFuzzReview(1), { min_ivl: 1, max_ivl: 1 });
+  assert.deepEqual(limitesFuzzReview(2), { min_ivl: 2, max_ivl: 2 });
+  assert.deepEqual(limitesFuzzReview(3), { min_ivl: 2, max_ivl: 4 });
+  assert.deepEqual(limitesFuzzReview(17), { min_ivl: 14, max_ivl: 20 });
+});
+
+test('fuzz limita el máximo al intervalo disponible antes del examen', () => {
+  assert.deepEqual(limitesFuzzReview(5, 1, 3), { min_ivl: 2, max_ivl: 3 });
+  assert.deepEqual(limitesFuzzReview(5, 1, 5), { min_ivl: 4, max_ivl: 5 });
+});
+
+test('días mínimos se omiten si hay alternativas y la carga pondera los días restantes', () => {
+  const tarjetas = {
+    actual: { madurez: 'madura', proximaRevision: '2026-12-04' },
+    review: { madurez: 'madura', proximaRevision: '2026-12-04' },
+    learning: { madurez: 'aprendiendo', proximaRevision: '2026-12-04' },
+    nueva: { madurez: 'nueva', proximaRevision: '2026-12-04' }
+  };
+  const diasFaciles = ['normal', 'normal', 'normal', 'normal', 'normal', 'minimo', 'suave'];
+
+  assert.equal(
+    elegirIntervaloDiaFacil(2, 4, HOY, diasFaciles, tarjetas, 'actual', () => 0.3),
+    2
+  );
+});
+
+test('un día suave pesa la mitad que un día normal', () => {
+  const diasFaciles = ['normal', 'normal', 'normal', 'normal', 'suave', 'minimo', 'normal'];
+  assert.equal(
+    elegirIntervaloDiaFacil(2, 4, HOY, diasFaciles, {}, 'actual', () => 0.4),
+    4
+  );
+});
+
+test('si todos los días candidatos son mínimos, elige el de menor carga', () => {
+  const tarjetas = {
+    'review-a': { madurez: 'madura', proximaRevision: '2026-12-04' },
+    'review-b': { madurez: 'joven', proximaRevision: '2026-12-04' },
+    'review-c': { madurez: 'madura', proximaRevision: '2026-12-05' }
+  };
+
+  assert.equal(
+    elegirIntervaloDiaFacil(2, 4, HOY, Array(7).fill('minimo'), tarjetas, 'actual', () => 0.5),
+    4
+  );
+});
+
+test('la fuente de azar sembrada es reproducible para previsualizar y guardar el mismo intervalo', () => {
+  const primera = crearAzarSembrado('007_01|4|2026-12-02|easy');
+  const segunda = crearAzarSembrado('007_01|4|2026-12-02|easy');
+  assert.deepEqual(Array.from({ length: 4 }, primera), Array.from({ length: 4 }, segunda));
+});
+
+test('programa Review en día fácil sin alterar estabilidad ni dificultad FSRS', () => {
+  const tarjeta = {
+    testId: 7,
+    preguntaIdx: 0,
+    madurez: 'madura',
+    fallos: 2,
+    aciertosSeguidos: 4,
+    intervaloDias: 5,
+    estabilidad: 8.5,
+    dificultad: 6.2,
+    proximaRevision: HOY,
+    revisiones: 4
+  };
+  const progreso = { _tarjetas: { '007_01': tarjeta } };
+  const config = { diasFaciles: ['normal', 'normal', 'normal', 'normal', 'minimo', 'suave', 'normal'] };
+  const nuevoProgreso = calcularProgresoCalificarTarjetaAnki(
+    progreso, '007_01', 'medium', null, true, 30, HOY, config, () => 0.99
+  );
+  const actualizada = nuevoProgreso._tarjetas['007_01'];
+
+  assert.equal(actualizada.intervaloDias, 4);
+  assert.equal(actualizada.proximaRevision, '2026-12-06');
+  assert.equal(actualizada.estabilidad, tarjeta.estabilidad);
+  assert.equal(actualizada.dificultad, tarjeta.dificultad);
+  assert.deepEqual(progreso._tarjetas['007_01'], tarjeta);
+});
+
+test('no aplica días fáciles a tarjetas en aprendizaje y nunca supera la fecha de examen', () => {
+  const tarjeta = {
+    testId: 7,
+    preguntaIdx: 0,
+    madurez: 'aprendiendo',
+    fallos: 0,
+    aciertosSeguidos: 0,
+    intervaloDias: 1,
+    proximaRevision: HOY
+  };
+  const contexto = {
+    diasFaciles: Array(7).fill('minimo'),
+    tarjetas: { '007_01': tarjeta },
+    clave: '007_01',
+    azar: () => 0.99
+  };
+  const aprendizaje = calcularNuevoEstadoTarjeta(tarjeta, 'easy', 30, HOY, contexto);
+  assert.equal(aprendizaje.intervaloDias, 5);
+  assert.equal(aprendizaje.proximaRevision, '2026-12-07');
+
+  const review = { ...tarjeta, madurez: 'madura', aciertosSeguidos: 4 };
+  const hastaExamen = calcularNuevoEstadoTarjeta(
+    review,
+    'easy',
+    4,
+    HOY,
+    { ...contexto, tarjetas: { '007_01': review } }
+  );
+  assert.equal(hastaExamen.intervaloDias, 4);
+  assert.equal(hastaExamen.proximaRevision, '2026-12-06');
 });
 
 test('a new card failure is scheduled for today', () => {
