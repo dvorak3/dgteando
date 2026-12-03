@@ -202,8 +202,9 @@
         "Sí.",
         "Solo cuando circulen por vías interurbanas."
       ],
-      "correcta": 0,
-      "imagen": "../img/test_008_p21.jpg"
+      "correcta": 1,
+      "imagen": "../img/test_008_p21.jpg",
+      "corregida": true
     },
     {
       "texto": "Si lleva a un pasajero en la motocicleta, al frenar...",
