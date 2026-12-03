@@ -323,7 +323,7 @@ export function crearExamen(deps) {
     const clave = `test_${String(window.TEST_ID).padStart(3, '0')}`;
     mostrarEstadoGuardado('guardando', 'Actualizando resultado...');
 
-    let guardadoNube = true;
+    let guardadoLocal = true;
     let falloFlags = false;
     let correccionesEnviadas = 0;
     let errorFlags = '';
@@ -337,7 +337,7 @@ export function crearExamen(deps) {
         resultado.indicesFallados,
         PREGUNTAS
       );
-      if (guardadoCorrecto === false) guardadoNube = false;
+      if (guardadoCorrecto === false) guardadoLocal = false;
 
       const guardado = obtenerProgreso()[clave];
       const info = document.getElementById('infoIntentos');
@@ -363,9 +363,9 @@ export function crearExamen(deps) {
       ? `${nFallos} ${nFallos === 1 ? 'fallo añadido' : 'fallos añadidos'} al repaso Anki`
       : 'No hay fallos para añadir al repaso Anki';
     const mensajesEstado = [
-      guardadoNube
-        ? 'Resultado actualizado y progreso guardado en la nube'
-        : 'Resultado actualizado localmente; no se pudo confirmar el guardado en la nube.',
+      guardadoLocal
+        ? 'Resultado actualizado en este dispositivo; se sincronizará al salir.'
+        : 'No se pudo guardar localmente el resultado.',
       correccionesEnviadas
         ? `${correccionesEnviadas} ${correccionesEnviadas === 1 ? 'corrección enviada' : 'correcciones enviadas'}`
         : '',
@@ -374,7 +374,7 @@ export function crearExamen(deps) {
         : '',
       notaRepaso
     ].filter(Boolean);
-    mostrarEstadoGuardado(guardadoNube && !falloFlags ? 'ok' : 'aviso', mensajesEstado.join(' · '));
+    mostrarEstadoGuardado(guardadoLocal && !falloFlags ? 'ok' : 'aviso', mensajesEstado.join(' · '));
   }
 
   /**
@@ -384,7 +384,7 @@ export function crearExamen(deps) {
    * ```mermaid
    * flowchart TD
    *   A[Enviar respuestas] --> B[Calcular aciertos y fallos]
-   *   B --> C[Guardar resultado local y remoto]
+   *   B --> C[Guardar resultado local]
    *   C --> D[Sincronizar flags pendientes]
    *   D --> E[Mostrar estado final]
    * ```
@@ -443,7 +443,7 @@ export function crearExamen(deps) {
 
     mostrarEstadoGuardado('guardando', 'Guardando progreso...');
 
-    let guardadoNube = true;
+    let guardadoLocal = true;
     let falloSincronizacionFlags = false;
     let correccionesEnviadas = 0;
     let errorSincronizacionFlags = '';
@@ -451,14 +451,14 @@ export function crearExamen(deps) {
       await sincronizacionInicial;                       // parte del progreso más reciente de la nube
       const clave = `test_${String(window.TEST_ID).padStart(3, '0')}`;  // misma clave que usa index.js
       const resultado = await guardarResultadoTest(clave, aciertos, fallos, total, indicesFallados, PREGUNTAS);
-      if (resultado === false) guardadoNube = false;     // guardarResultadoTest devuelve false si Supabase falló
+      if (resultado === false) guardadoLocal = false;
 
       const guardado = obtenerProgreso()[clave];
       const info = document.getElementById('infoIntentos');
       if (info && guardado) info.innerHTML = ` | Veces realizado: <strong>${guardado.intentos}</strong>`;
     } catch (err) {
       console.error('Error guardando el resultado:', err);
-      guardadoNube = false;
+      guardadoLocal = false;
     }
 
     try {
@@ -477,9 +477,9 @@ export function crearExamen(deps) {
       : '';
 
     const mensajesEstado = [
-      guardadoNube
-        ? '✓ Progreso guardado en la nube'
-        : 'No se pudo confirmar el guardado del resultado en la nube; sigue guardado en este dispositivo.',
+      guardadoLocal
+        ? '✓ Progreso guardado en este dispositivo; se sincronizará al salir.'
+        : 'No se pudo guardar localmente el resultado.',
       correccionesEnviadas
         ? `${correccionesEnviadas} ${correccionesEnviadas === 1 ? 'corrección enviada' : 'correcciones enviadas'}`
         : '',
@@ -489,7 +489,7 @@ export function crearExamen(deps) {
       notaRepaso
     ].filter(Boolean);
     mostrarEstadoGuardado(
-      guardadoNube && !falloSincronizacionFlags ? 'ok' : 'aviso',
+      guardadoLocal && !falloSincronizacionFlags ? 'ok' : 'aviso',
       mensajesEstado.join(' · ')
     );
 

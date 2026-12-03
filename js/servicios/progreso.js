@@ -1,7 +1,7 @@
 /**
  * @module
  * @remarks
- * Persistencia y operaciones de progreso del usuario.
+ * Guardado local y operaciones de progreso del usuario.
  */
 
 /**
@@ -14,7 +14,7 @@
  */
 
 /**
- * Progreso serializable guardado en localStorage y sincronizado como JSON en Supabase.
+ * Progreso serializable guardado localmente y sincronizado con Supabase al salir.
  * @typedef {Object<string, *>} ProgresoUsuario
  */
 
@@ -55,7 +55,7 @@ function obtenerFechaExamen() {
 }
 
 /**
- * Actualiza la fecha de examen en los metadatos y sincroniza el progreso.
+ * Actualiza la fecha de examen en los metadatos y la guarda localmente.
  * @param {string} nuevaFechaISO Fecha de examen con formato AAAA-MM-DD.
  * @returns {Promise<void>}
  */
@@ -79,9 +79,9 @@ function obtenerConfigAnki() {
 }
 
 /**
- * Fusiona y guarda la configuración Anki en los metadatos y la sincroniza.
+ * Fusiona y guarda localmente la configuración Anki en los metadatos.
  * @param {Object} nuevaConfig Valores de configuración a actualizar.
- * @returns {Promise<boolean>} true si se guardó también en la nube.
+ * @returns {Promise<boolean>} true si se guardó localmente.
  */
 async function guardarConfigAnki(nuevaConfig) {
   const progreso = obtenerProgreso();
@@ -100,7 +100,7 @@ function calcularRachaEstudio() {
 
 /**
  * Registra un día de práctica tras completar diez preguntas de repaso inteligente.
- * @returns {Promise<boolean>} true si se sincronizó con Supabase.
+ * @returns {Promise<boolean>} true si se guardó localmente.
  */
 async function registrarActividadRepasoInteligente() {
   const progreso = obtenerProgreso();
@@ -151,7 +151,7 @@ function categoriaDePregunta(pregunta) {
  * @param {number} [total=30] Preguntas totales.
  * @param {number[]|null} [indicesFallados=null] Índices 0-based de preguntas incorrectas.
  * @param {PreguntaDatos[]|null} [preguntas=null] Preguntas para registrar su categoría.
- * @returns {Promise<boolean>} true si se sincronizó con Supabase.
+ * @returns {Promise<boolean>} true si se guardó localmente.
  */
 async function persistirResultadoTest(claveTest, aciertos, fallos, total, indicesFallados, preguntas, actualizar) {
   const progreso = obtenerProgreso();
@@ -205,21 +205,21 @@ async function persistirResultadoTest(claveTest, aciertos, fallos, total, indice
  * @param {number} [total=30] Preguntas totales.
  * @param {number[]|null} [indicesFallados=null] Índices 0-based de preguntas incorrectas.
  * @param {PreguntaDatos[]|null} [preguntas=null] Preguntas para registrar su categoría.
- * @returns {Promise<boolean>} true si se sincronizó con Supabase.
+ * @returns {Promise<boolean>} true si se guardó localmente.
  */
 async function guardarResultadoTest(claveTest, aciertos, fallos, total = 30, indicesFallados = null, preguntas = null) {
   return await persistirResultadoTest(claveTest, aciertos, fallos, total, indicesFallados, preguntas, false);
 }
 
 /**
- * Recalcula y persiste el último intento tras editar una respuesta, sin añadir un intento.
+ * Recalcula y guarda localmente el último intento tras editar una respuesta.
  * @param {string} claveTest Clave del test en progreso.
  * @param {number} aciertos Cantidad de respuestas correctas.
  * @param {number} fallos Cantidad de respuestas incorrectas.
  * @param {number} [total=30] Preguntas totales.
  * @param {number[]|null} [indicesFallados=null] Índices 0-based de preguntas incorrectas.
  * @param {PreguntaDatos[]|null} [preguntas=null] Preguntas para registrar su categoría.
- * @returns {Promise<boolean>} true si se sincronizó con Supabase.
+ * @returns {Promise<boolean>} true si se guardó localmente.
  */
 async function actualizarResultadoTest(claveTest, aciertos, fallos, total = 30, indicesFallados = null, preguntas = null) {
   return await persistirResultadoTest(claveTest, aciertos, fallos, total, indicesFallados, preguntas, true);
@@ -282,7 +282,7 @@ function importarJSON(archivo, callback) {
       const datos = JSON.parse(e.target.result);
       await guardarProgreso(datos);
       if (callback) callback();
-      alert("Progreso cargado y sincronizado en la nube correctamente.");
+      alert("Progreso cargado en este dispositivo; se sincronizará al salir.");
     } catch (err) {
       alert("El archivo JSON no tiene un formato válido.");
       console.error(err);

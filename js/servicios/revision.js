@@ -33,7 +33,7 @@
  */
 
 /**
- * Progreso serializable guardado en localStorage y sincronizado como JSON en Supabase.
+ * Progreso serializable guardado localmente y sincronizado con Supabase al salir.
  * @typedef {Object<string, *>} ProgresoUsuario
  */
 
@@ -79,7 +79,7 @@ function previsualizarIntervalosTarjeta(clave) {
 }
 
 /**
- * Aplica la calificación Anki, actualiza sus estadísticas y encola el guardado del progreso.
+ * Aplica la calificación Anki, actualiza sus estadísticas y guarda el progreso localmente.
  * @param {string} clave Clave de tarjeta.
  * @param {'again'|'hard'|'medium'|'easy'} nivelConfianza Nivel elegido.
  * @param {*} tiempoSegundos Duración de la respuesta en segundos.

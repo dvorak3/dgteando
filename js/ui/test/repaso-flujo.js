@@ -11,7 +11,7 @@ export function crearRepasoFlujo(deps) {
     MODO, TEMA_ID, BANDERA_VISIBLE, sincronizacionInicial, modalCorreccion,
     aplicarParchesLocalesAlTest, asegurarCategoriasDGT, calificarTarjetaAnki, cargarDatosTest,
     obtenerTarjetas, preguntasDeDatosTest, obtenerConfigAnki, registrarActividadRepasoInteligente,
-    getUltimaSincronizacionOk, esperarGuardadoProgreso, sincronizarFlagsSesion, obtenerColaRepasoHoy,
+    getUltimaSincronizacionOk, obtenerColaRepasoHoy,
     obtenerCategoriasDebiles, necesitaInicializarMazo, inicializarMazoAnkiDesdeTests,
     sincronizarTestsSiToca, obtenerColaPorTema, obtenerTemaDGT, calcularMediana, barajarEnSitio,
     aplicarParcheAPregunta, cont, cacheTests, estadoTarjeta, tiemposSesion, getSesion, setSesion,
@@ -260,16 +260,7 @@ export function crearRepasoFlujo(deps) {
     } catch (err) { console.error('Error cargando el siguiente bloque de preguntas:', err); vistas.pintarAviso('No se pudieron cargar las siguientes preguntas. Comprueba tu conexión e inténtalo de nuevo.'); }
   }
 
-  async function mostrarFinal() {
-    estado.fase = 'finalizando';
-    let falloSincronizacionFlags = false;
-    let falloSincronizacionProgreso = false;
-    try { falloSincronizacionProgreso = !(await esperarGuardadoProgreso()); }
-    catch (err) { console.error('Error esperando la sincronización del progreso:', err); falloSincronizacionProgreso = true; }
-    try {
-      const resultado = await sincronizarFlagsSesion();
-      falloSincronizacionFlags = !resultado.ok;
-    } catch (err) { console.error('Error sincronizando correcciones de la sesión:', err); falloSincronizacionFlags = true; }
+  function mostrarFinal() {
     estado.fase = 'final';
     const e = obtenerColaRepasoHoy();
     const sesion = estado.sesion;
@@ -299,7 +290,7 @@ export function crearRepasoFlujo(deps) {
     cont.innerHTML = plantillaFinal({
       modo: MODO, repasadas, temaTitulo: MODO === 'tema' ? tema.titulo : '',
       contadores: c, rachaMax, cola: e, tiempos, debiles,
-      falloSincronizacionProgreso, falloSincronizacionFlags, hayMas
+      falloSincronizacionProgreso: false, falloSincronizacionFlags: false, hayMas
     });
   }
 

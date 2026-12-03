@@ -6,6 +6,7 @@
  * @property {string} modoLimite Modo de cálculo del límite diario.
  * @property {number} limiteDiario Máximo de tarjetas diarias.
  * @property {number} limiteNuevas Máximo de tarjetas nuevas; cero significa sin límite.
+ * @property {Array<'normal'|'suave'|'minimo'>} diasFaciles Estado de los días de lunes a domingo.
  * @property {string} orden Criterio de orden de las tarjetas.
  * @property {boolean} barajarOpciones Indica si se barajan las opciones.
  * @property {boolean} limiteEstricto Indica si se aplica estrictamente el límite diario.
@@ -13,12 +14,25 @@
  * @typedef {Object} DependenciasModalAnki
  * @property {() => ConfiguracionAnkiFormulario} obtenerConfigAnki
  * @property {(config: ConfiguracionAnkiFormulario) => Promise<boolean|void>} guardarConfigAnki
- * @property {() => Promise<{anadidas: number, testsNuevos: number, totalMazo: number, omitidas: number, sincronizado?: boolean}>} sincronizarNuevosTestsAlMazo
+ * @property {() => Promise<{anadidas: number, testsNuevos: number, totalMazo: number, omitidas: number, guardadoLocal?: boolean}>} sincronizarNuevosTestsAlMazo
  * @property {() => Promise<{totalMazo: number}>} reiniciarProgresoAnki
  * @property {() => void} alCambiar
  */
 
 import { enteroPositivo } from '../comun/formato.js';
+
+const DIAS_SEMANA = [
+  { nombre: 'Lunes' },
+  { nombre: 'Martes' },
+  { nombre: 'Miércoles' },
+  { nombre: 'Jueves' },
+  { nombre: 'Viernes' },
+  { nombre: 'Sábado' },
+  { nombre: 'Domingo' }
+];
+/** @type {Array<'normal'|'suave'|'minimo'>} */
+const ESTADOS_DIA_FACIL = ['normal', 'suave', 'minimo'];
+const ETIQUETAS_DIA_FACIL = { normal: 'Normal', suave: 'Suave', minimo: 'Mínimo' };
 
 /**
  * Crea el modal de configuración Anki y registra sus listeners.
@@ -37,6 +51,8 @@ export function crearModalAnki({
   const ankiRadiosModo = document.querySelectorAll('input[name="ankiModoLimite"]');
   const ankiCampoPersonalizado = document.getElementById('ankiCampoPersonalizado');
   const ankiInputLimiteDiario = document.getElementById('ankiLimiteDiario');
+  /** @type {NodeListOf<HTMLButtonElement>} */
+  const ankiBotonesDiasFaciles = document.querySelectorAll('.anki-dia-facil');
   const ankiChkEstricto = document.getElementById('ankiLimiteEstricto');
   const ankiInputNuevas = document.getElementById('ankiLimiteNuevas');
   const ankiChkSinLimiteNuevas = document.getElementById('ankiNuevasSinLimite');
@@ -56,6 +72,8 @@ export function crearModalAnki({
     ilimitado: 'Hoy entran todas las tarjetas vencidas y todas las nuevas (salvo el tope de nuevas).'
   };
   let ankiOcupado = false;
+  /** @type {Array<'normal'|'suave'|'minimo'>} */
+  let diasFaciles = Array(7).fill('normal');
 
   /**
    * Lee el modo de límite Anki seleccionado.
@@ -64,6 +82,32 @@ export function crearModalAnki({
   function modoAnkiSeleccionado() {
     const sel = document.querySelector('input[name="ankiModoLimite"]:checked');
     return sel ? sel.value : 'auto';
+  }
+
+  /**
+   * @param {HTMLButtonElement} boton
+   * @param {number} indice
+   */
+  function pintarDiaFacil(boton, indice) {
+    const dia = DIAS_SEMANA[indice];
+    const estado = diasFaciles[indice] || 'normal';
+    const etiqueta = ETIQUETAS_DIA_FACIL[estado] || ETIQUETAS_DIA_FACIL.normal;
+    boton.dataset.estado = estado;
+    boton.setAttribute('aria-pressed', String(estado !== 'normal'));
+    boton.setAttribute('aria-label', `${dia.nombre}: ${etiqueta}`);
+    const textoEstado = boton.querySelector('.anki-dia-facil-estado');
+    if (textoEstado) textoEstado.textContent = etiqueta;
+  }
+
+  /** @param {Array<'normal'|'suave'|'minimo'>} estados */
+  function pintarDiasFaciles(estados) {
+    diasFaciles = DIAS_SEMANA.map((_, indice) =>
+      ESTADOS_DIA_FACIL.includes(estados[indice]) ? estados[indice] : 'normal'
+    );
+    ankiBotonesDiasFaciles.forEach((boton) => {
+      const indice = Number(boton.dataset.diaFacil);
+      if (DIAS_SEMANA[indice]) pintarDiaFacil(boton, indice);
+    });
   }
 
   /**
@@ -96,6 +140,7 @@ export function crearModalAnki({
     const cfg = obtenerConfigAnki();
     ankiRadiosModo.forEach(r => { r.checked = r.value === cfg.modoLimite; });
     ankiInputLimiteDiario.value = cfg.limiteDiario;
+    pintarDiasFaciles(cfg.diasFaciles);
     ankiChkEstricto.checked = cfg.limiteEstricto;
     ankiChkSinLimiteNuevas.checked = cfg.limiteNuevas === 0;
     ankiInputNuevas.value = cfg.limiteNuevas > 0 ? cfg.limiteNuevas : 10;
@@ -132,7 +177,7 @@ export function crearModalAnki({
 
   /**
    * Valida y guarda los cambios del formulario de configuración Anki.
-   * Mantiene abierto el modal si la validación o la sincronización no se completan.
+   * Mantiene abierto el modal si la validación o el guardado local no se completan.
    * @returns {Promise<void>}
    */
   async function guardarCambiosAnki() {
@@ -175,6 +220,7 @@ export function crearModalAnki({
       modoLimite: modo,
       limiteDiario,
       limiteNuevas,
+      diasFaciles: [...diasFaciles],
       orden: ankiSelectOrden.value,
       barajarOpciones: ankiChkBarajar.checked,
       limiteEstricto: ankiChkEstricto.checked
@@ -183,12 +229,12 @@ export function crearModalAnki({
     ankiOcupado = true;
     btnAnkiGuardar.disabled = true;
     btnAnkiGuardar.textContent = 'Guardando…';
-    let sincronizado = true;
+    let guardadoLocal = true;
     try {
-      sincronizado = await guardarConfigAnki(nuevaConfig);
+      guardadoLocal = await guardarConfigAnki(nuevaConfig);
     } catch (err) {
       console.error('Error guardando la configuración de Anki:', err);
-      sincronizado = false;
+      guardadoLocal = false;
     }
     ankiOcupado = false;
     btnAnkiGuardar.disabled = false;
@@ -196,8 +242,8 @@ export function crearModalAnki({
 
     alCambiar();
 
-    if (sincronizado === false) {
-      ankiEstadoGuardado.textContent = 'Guardado en este dispositivo, pero no se pudo sincronizar con la nube. Pulsa «Guardar cambios» para reintentar.';
+    if (guardadoLocal === false) {
+      ankiEstadoGuardado.textContent = 'No se pudieron guardar localmente los cambios.';
       return;
     }
     cerrar();
@@ -222,8 +268,8 @@ export function crearModalAnki({
         mostrarMensajeMant(
           `Se añadieron ${r.anadidas} ${r.anadidas === 1 ? 'tarjeta nueva' : 'tarjetas nuevas'} (${t}). Mazo: ${r.totalMazo} tarjetas.` +
           (r.omitidas > 0 ? ` ${r.omitidas} preguntas omitidas por no tener "correcta".` : '') +
-          (r.sincronizado === false ? ' Guardado solo en este dispositivo (sin conexión con la nube).' : ''),
-          r.sincronizado === false ? 'error' : 'ok'
+          (r.guardadoLocal ? ' Guardado en este dispositivo; se sincronizará al salir.' : ''),
+          r.guardadoLocal ? 'ok' : 'error'
         );
       } else {
         mostrarMensajeMant('No hay tests nuevos en data/: el mazo ya está al día (0 tarjetas añadidas).');
@@ -279,6 +325,16 @@ export function crearModalAnki({
   btnAnkiSync.addEventListener('click', buscarNuevosTestsAnki);
   btnAnkiReset.addEventListener('click', reiniciarAnki);
   ankiRadiosModo.forEach(r => r.addEventListener('change', actualizarCamposAnki));
+  ankiBotonesDiasFaciles.forEach((boton) => {
+    boton.addEventListener('click', () => {
+      const indice = Number(boton.dataset.diaFacil);
+      const estadoActual = diasFaciles[indice];
+      if (!estadoActual) return;
+      const indiceSiguiente = (ESTADOS_DIA_FACIL.indexOf(estadoActual) + 1) % ESTADOS_DIA_FACIL.length;
+      diasFaciles[indice] = ESTADOS_DIA_FACIL[indiceSiguiente];
+      pintarDiaFacil(boton, indice);
+    });
+  });
   ankiChkSinLimiteNuevas.addEventListener('change', () => {
     actualizarCamposAnki();
     if (!ankiChkSinLimiteNuevas.checked) ankiInputNuevas.focus();

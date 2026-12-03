@@ -50,6 +50,47 @@ test('califica con teclas 1-4, actualiza SRS y llega al final con categorías d�
   await expect(page.locator('.repaso-debiles')).toContainText('Velocidad');
 });
 
+test('guarda las revisiones en local y las sincroniza al salir del repaso', async ({ page, app }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const due = localDate();
+  await app.seedProgress({
+    _meta: { ankiInicializado: true, fechaExamen: localDate(30) },
+    _tarjetas: {
+      '001_01': { testId: 1, preguntaIdx: 0, madurez: 'aprendiendo', fallos: 1, aciertosSeguidos: 0, intervaloDias: 0, proximaRevision: due, categoria: 'Velocidad', revisiones: 1 },
+      '001_02': { testId: 1, preguntaIdx: 1, madurez: 'aprendiendo', fallos: 1, aciertosSeguidos: 0, intervaloDias: 0, proximaRevision: due, categoria: 'Velocidad', revisiones: 1 }
+    }
+  }, { anki_sync_tests: '1' });
+  await page.goto('test.html?modo=repaso');
+  await expect(page.locator('#repasoStage')).toBeVisible();
+
+  const lecturasAlIniciar = app.supabaseRequests.filter((request) =>
+    request.method === 'GET' && request.pathname.endsWith('/progreso')
+  ).length;
+  await page.locator('.opcion--tarjeta').first().click();
+  await expect(page.locator('.repaso-btn-confianza')).toHaveCount(4);
+  await page.waitForTimeout(250);
+  await page.locator('.repaso-btn-confianza[data-nivel="easy"]').click();
+  await expect(page.locator('.opcion--tarjeta').first()).toBeEnabled();
+  await expect.poll(() => page.evaluate(() =>
+    localStorage.getItem('progreso_tests_pendiente')
+  )).toBe('true');
+
+  const subidasAntesDeSalir = app.supabaseRequests.filter((request) =>
+    request.method === 'POST' && request.pathname.endsWith('/progreso')
+  ).length;
+  const lecturasDuranteRepaso = app.supabaseRequests.filter((request) =>
+    request.method === 'GET' && request.pathname.endsWith('/progreso')
+  ).length;
+  expect(lecturasDuranteRepaso).toBe(lecturasAlIniciar);
+  expect(subidasAntesDeSalir).toBe(0);
+
+  await page.locator('#repasoSalir').click();
+  await expect(page).toHaveURL(/index\.html/);
+  expect(app.supabaseRequests.filter((request) =>
+    request.method === 'POST' && request.pathname.endsWith('/progreso')
+  )).toHaveLength(1);
+});
+
 test('deshace la respuesta si una corrección elimina la opción seleccionada', async ({ page, app }) => {
   await app.seedProgress({
     _meta: { ankiInicializado: true, fechaExamen: localDate(30) },

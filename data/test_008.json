@@ -28,8 +28,9 @@
         "Que en caso de nieve no puede superar la velocidad indicada.",
         "Que se aproxima a una zona con nieve en la calzada."
       ],
-      "correcta": 0,
-      "imagen": "../img/test_008_p03.jpg"
+      "correcta": 1,
+      "imagen": "../img/test_008_p03.jpg",
+      "corregida": true
     },
     {
       "texto": "A la vista de esta señal, ¿debe facilitar la incorporación de los vehículos que se incorporen por la derecha?",

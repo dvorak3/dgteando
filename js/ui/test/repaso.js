@@ -69,8 +69,9 @@ export function crearRepaso(deps) {
         return;
       }
 
-      const salir = event.target.closest && event.target.closest('#repasoSalir');
+      const salir = event.target.closest && event.target.closest('a[href="index.html"]');
       if (salir) {
+        if (salir.getAttribute('aria-disabled') === 'true') return;
         event.preventDefault();
         salir.setAttribute('aria-disabled', 'true');
         Promise.all([sincronizarFlagsSesion(), esperarGuardadoProgreso()])
@@ -82,12 +83,17 @@ export function crearRepaso(deps) {
         .catch((err) => {
           console.error('Error guardando los cambios antes de salir:', err);
           salir.removeAttribute('aria-disabled');
-          const aviso = el('repasoAvisoNube');
-          if (aviso) {
-            aviso.textContent = 'No se pudieron enviar las correcciones a la nube. Siguen guardadas en este dispositivo; pulsa salir para reintentar.';
-            aviso.textContent += mensajeErrorSincronizacion(err);
-            aviso.hidden = false;
+          let aviso = el('repasoAvisoNube');
+          if (!aviso) {
+            aviso = document.createElement('p');
+            aviso.id = 'repasoAvisoNube';
+            aviso.className = 'repaso-aviso-nube';
+            aviso.setAttribute('role', 'status');
+            cont.prepend(aviso);
           }
+          aviso.textContent = 'No se pudieron enviar los cambios a la nube. Siguen guardados en este dispositivo; pulsa salir para reintentar.';
+          aviso.textContent += mensajeErrorSincronizacion(err);
+          aviso.hidden = false;
         });
       }
     });
@@ -108,7 +114,8 @@ export function crearRepaso(deps) {
         const boton = el('btnContinuarBloque');
         if (boton) { e.preventDefault(); flujo.continuarBloque(boton); }
       } else if (fase === 'final' && e.key === 'Enter') {
-        window.location.href = 'index.html';
+        const salir = cont.querySelector('a[href="index.html"]');
+        if (salir) { e.preventDefault(); salir.click(); }
       }
     });
 

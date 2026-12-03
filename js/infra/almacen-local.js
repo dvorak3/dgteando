@@ -1,7 +1,7 @@
 /**
  * @module
  * @remarks
- * Persistencia local y sincronización del progreso con Supabase.
+ * Persistencia local del progreso y sincronización explícita con Supabase.
  */
 
 import { SUPABASE_KEY, SUPABASE_URL, supabaseClient } from "./supabase.js";
@@ -38,7 +38,6 @@ function crearAlmacenLocal({
   getLocalStorage = () => globalThis.localStorage,
   getFetch = () => globalThis.fetch,
   getNow = () => Date.now(),
-  getDocument = () => globalThis.document,
   getWindow = () => globalThis.window,
   getFusionarProgreso = () => fusionarProgresoConfigurado,
   onSyncState = () => {},
@@ -49,7 +48,6 @@ function crearAlmacenLocal({
   let hayPendiente = false;
   let sincronizacionEnCurso = null;
   let sincronizacionNubeEnCurso = null;
-  let promesasPendientes = [];
 
   function marcarEstadoSincronizacion(ok) {
     ultimaSincronizacionOk = ok;
@@ -151,11 +149,7 @@ function crearAlmacenLocal({
    * @returns {Promise<boolean>} Si se descargó y fusionó el documento remoto.
    */
   function sincronizarDesdeNube() {
-    if (restaurarPendiente()) {
-      void vaciarProgreso().catch((error) => {
-        logError("Error guardando en Supabase:", error);
-      });
-    }
+    restaurarPendiente();
     if (sincronizacionNubeEnCurso) return sincronizacionNubeEnCurso;
     const tarea = (async () => {
       try {
@@ -185,7 +179,6 @@ function crearAlmacenLocal({
 
   function obtenerProgreso() {
     const { progreso } = leerLocal();
-    void sincronizarDesdeNube();
     return progreso;
   }
 
@@ -297,9 +290,6 @@ function crearAlmacenLocal({
     }
 
     if (!hayPendiente) marcarEstadoSincronizacion(true);
-    if (fallo || !hayPendiente) {
-      promesasPendientes.splice(0).forEach((resolver) => resolver(!fallo));
-    }
     return !fallo;
   }
 
@@ -322,36 +312,24 @@ function crearAlmacenLocal({
     return operacion;
   }
 
+  /**
+   * Guarda el progreso localmente y deja pendiente la sincronización remota.
+   * @param {ProgresoUsuario} progreso Estado que se persistirá.
+   * @returns {Promise<boolean>} true cuando se guardó localmente.
+   */
   function guardarProgreso(progreso) {
     guardarLocal(progreso);
     marcarPendientePersistido();
     hayPendiente = true;
     revision += 1;
-    const promesa = new Promise((resolve) => promesasPendientes.push(resolve));
-    void vaciarProgreso().catch((error) => {
-      logError("Error guardando en Supabase:", error);
-    });
-    return promesa;
+    return Promise.resolve(true);
   }
 
   function esperarGuardadoProgreso() {
     return vaciarProgreso();
   }
 
-  function vaciarAlSalir() {
-    const documento = getDocument();
-    if (documento && documento.visibilityState === "hidden") {
-      void vaciarProgreso({ keepalive: true }).catch((error) => {
-        logError("Error guardando el progreso al salir:", error);
-      });
-    }
-  }
-
-  const documento = getDocument();
   const ventana = getWindow();
-  if (documento && typeof documento.addEventListener === "function") {
-    documento.addEventListener("visibilitychange", vaciarAlSalir);
-  }
   if (ventana && typeof ventana.addEventListener === "function") {
     ventana.addEventListener("pagehide", () => {
       void vaciarProgreso({ keepalive: true }).catch((error) => {

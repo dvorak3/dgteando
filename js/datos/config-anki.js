@@ -7,6 +7,7 @@ const ANKI_CONFIG_DEFECTO = Object.freeze({
   modoLimite: "auto",        // "auto" (ajustado al examen) | "personalizado" | "ilimitado"
   limiteDiario: 50,          // solo se usa con modoLimite === "personalizado"
   limiteNuevas: 0,           // 0 = sin tope específico de tarjetas nuevas
+  diasFaciles: Object.freeze(["normal", "normal", "normal", "normal", "normal", "normal", "normal"]),
   orden: "prioridad",        // "prioridad" | "aleatorio" | "nuevas_primero"
   barajarOpciones: false,    // baraja a/b/c en modo repaso
   limiteEstricto: false      // personalizado: true = respeta el límite exacto aunque haya más vencidas
@@ -22,6 +23,8 @@ const ANKI_ORDENES = ["prioridad", "aleatorio", "nuevas_primero"];
 function normalizarConfigAnki(cruda) {
   const c = cruda && typeof cruda === "object" ? cruda : {};
   const D = ANKI_CONFIG_DEFECTO;
+  const diasFaciles = Array.isArray(c.diasFaciles) ? c.diasFaciles : [];
+  const estadosDiaFacil = ["normal", "suave", "minimo"];
   /**
    * Normaliza un valor entero acotándolo al rango permitido.
    * @param {*} v Valor de entrada.
@@ -39,6 +42,11 @@ function normalizarConfigAnki(cruda) {
     modoLimite: ANKI_MODOS_LIMITE.includes(c.modoLimite) ? c.modoLimite : D.modoLimite,
     limiteDiario: entero(c.limiteDiario, D.limiteDiario, 1, 999),
     limiteNuevas: entero(c.limiteNuevas, D.limiteNuevas, 0, 999),
+    diasFaciles: Array.from({ length: 7 }, (_, indice) =>
+      estadosDiaFacil.includes(diasFaciles[indice])
+        ? diasFaciles[indice]
+        : D.diasFaciles[indice]
+    ),
     orden: ANKI_ORDENES.includes(c.orden) ? c.orden : D.orden,
     barajarOpciones: c.barajarOpciones === true,
     limiteEstricto: c.limiteEstricto === true

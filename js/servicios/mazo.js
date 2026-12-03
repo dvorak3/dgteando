@@ -33,7 +33,7 @@
  */
 
 /**
- * Progreso serializable guardado en localStorage y sincronizado como JSON en Supabase.
+ * Progreso serializable guardado localmente y sincronizado con Supabase al salir.
  * @typedef {Object<string, *>} ProgresoUsuario
  */
 
@@ -121,7 +121,7 @@ async function inicializarMazoAnkiDesdeTests() {
 
 /**
  * Busca tests y preguntas nuevas y las incorpora sin reiniciar tarjetas existentes.
- * @returns {Promise<{testsCargados: number, anadidas: number, testsNuevos: number, omitidas: number, categorizadas: number, totalMazo: number, sincronizado: boolean}>} Resumen de incorporación.
+ * @returns {Promise<{testsCargados: number, anadidas: number, testsNuevos: number, omitidas: number, categorizadas: number, totalMazo: number, guardadoLocal: boolean}>} Resumen de incorporación.
  */
 async function sincronizarNuevosTestsAlMazo() {
   const cargas = await descargarTodosLosTests();
@@ -136,8 +136,8 @@ async function sincronizarNuevosTestsAlMazo() {
   const marcarInicializado = Object.keys(progreso._tarjetas).length > 0 && !progreso._meta.ankiInicializado;
   if (marcarInicializado) progreso._meta.ankiInicializado = true;
 
-  let sincronizado = true;
-  if (r.anadidas > 0 || r.categorizadas > 0 || marcarInicializado) sincronizado = await guardarProgreso(progreso);
+  let guardadoLocal = true;
+  if (r.anadidas > 0 || r.categorizadas > 0 || marcarInicializado) guardadoLocal = await guardarProgreso(progreso);
 
   return {
     testsCargados: r.testsCargados,
@@ -146,7 +146,7 @@ async function sincronizarNuevosTestsAlMazo() {
     omitidas: r.omitidas,
     categorizadas: r.categorizadas,
     totalMazo: Object.keys(progreso._tarjetas).length,
-    sincronizado
+    guardadoLocal
   };
 }
 

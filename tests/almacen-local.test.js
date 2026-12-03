@@ -116,7 +116,6 @@ function crearPrueba({
   const almacen = crearAlmacenMemoria(datosLocales);
   const reloj = crearReloj();
   const nube = crearCliente({ fila: filaNube, erroresSubida, alFallarSubida, antesDeSubir });
-  const documento = crearEventos();
   const ventana = crearEventos();
   const solicitudesKeepalive = [];
   const errores = [];
@@ -128,12 +127,11 @@ function crearPrueba({
       return { ok: true, status: 204 };
     },
     getNow: reloj.getNow,
-    getDocument: () => documento,
     getWindow: () => ventana,
     getFusionarProgreso,
     logError: (...args) => errores.push(args)
   });
-  return { almacen, reloj, nube, documento, ventana, api, solicitudesKeepalive, errores };
+  return { almacen, reloj, nube, ventana, api, solicitudesKeepalive, errores };
 }
 
 async function asentarPromesas() {
@@ -147,29 +145,26 @@ function datosLocales(progreso, marca = "2026-12-02T12:00:00.000Z") {
   };
 }
 
-test("varios guardados seguidos se sincronizan sin esperar un temporizador", async () => {
+test("guardarProgreso conserva los cambios localmente sin sincronizar", async () => {
   const prueba = crearPrueba({
     datosLocales: datosLocales({ valor: 0 }),
     filaNube: { updated_at: "2026-12-02T12:00:00.000Z", datos: {} }
   });
-  const promesaPrimera = prueba.api.guardarProgreso({ valor: 1 });
-  const promesaSegunda = prueba.api.guardarProgreso({ valor: 2 });
-  await asentarPromesas();
-  assert.ok(prueba.nube.subidas.length > 0);
-  await Promise.all([promesaPrimera, promesaSegunda]);
-  assert.deepEqual(prueba.nube.obtenerFila().datos, { valor: 2 });
+  assert.equal(await prueba.api.guardarProgreso({ valor: 1 }), true);
+  assert.equal(await prueba.api.guardarProgreso({ valor: 2 }), true);
+  assert.deepEqual(JSON.parse(prueba.almacen.getItem(STORAGE_KEY)), { valor: 2 });
+  assert.deepEqual(prueba.nube.consultas, []);
+  assert.equal(prueba.nube.subidas.length, 0);
 });
 
-test("esperarGuardadoProgreso espera una sincronización ya iniciada", async () => {
+test("esperarGuardadoProgreso sincroniza los cambios locales pendientes", async () => {
   const prueba = crearPrueba({
     datosLocales: datosLocales({}),
     filaNube: { updated_at: "2026-12-02T12:00:00.000Z", datos: {} }
   });
-  const guardado = prueba.api.guardarProgreso({ valor: "pendiente" });
-  const espera = prueba.api.esperarGuardadoProgreso();
+  await prueba.api.guardarProgreso({ valor: "pendiente" });
 
-  assert.equal(await espera, true);
-  assert.equal(await guardado, true);
+  assert.equal(await prueba.api.esperarGuardadoProgreso(), true);
   assert.equal(prueba.nube.subidas.length, 1);
 });
 
@@ -187,7 +182,22 @@ test("una marca local pendiente se reintenta tras recrear el almacenamiento", as
   assert.equal(prueba.almacen.getItem(STORAGE_PENDING_KEY), null);
 });
 
-test("un guardado durante una subida se sincroniza al terminar la subida activa", async () => {
+test("sincronizarDesdeNube no sube cambios locales pendientes", async () => {
+  const prueba = crearPrueba({
+    datosLocales: {
+      ...datosLocales({ valor: "local" }),
+      [STORAGE_PENDING_KEY]: "true"
+    },
+    filaNube: { updated_at: "2026-12-02T12:00:00.000Z", datos: {} }
+  });
+
+  await prueba.api.sincronizarDesdeNube();
+
+  assert.equal(prueba.nube.subidas.length, 0);
+  assert.equal(prueba.almacen.getItem(STORAGE_PENDING_KEY), "true");
+});
+
+test("un guardado durante la sincronización activa se incluye antes de terminar", async () => {
   let liberarPrimeraSubida;
   const primeraSubidaBloqueada = new Promise((resolve) => {
     liberarPrimeraSubida = resolve;
@@ -199,27 +209,25 @@ test("un guardado durante una subida se sincroniza al terminar la subida activa"
       if (numero === 1) await primeraSubidaBloqueada;
     }
   });
-  const primerGuardado = prueba.api.guardarProgreso({ valor: 1 });
+  await prueba.api.guardarProgreso({ valor: 1 });
+  const primeraSincronizacion = prueba.api.esperarGuardadoProgreso();
   await asentarPromesas();
   assert.equal(prueba.nube.subidas.length, 1);
-  const segundoGuardado = prueba.api.guardarProgreso({ valor: 2 });
+  await prueba.api.guardarProgreso({ valor: 2 });
 
   liberarPrimeraSubida();
-  await Promise.all([primerGuardado, segundoGuardado]);
+  assert.equal(await primeraSincronizacion, true);
   assert.equal(prueba.nube.subidas.length, 2);
   assert.deepEqual(prueba.nube.subidas[1].datos, { valor: 2 });
 });
 
-test("visibilitychange hidden sincroniza pendientes restaurados con keepalive", async () => {
+test("pagehide sincroniza los cambios locales pendientes con keepalive", async () => {
   const prueba = crearPrueba({
-    datosLocales: {
-      ...datosLocales({ valor: "local" }),
-      [STORAGE_PENDING_KEY]: "true"
-    },
+    datosLocales: datosLocales({}),
     filaNube: { updated_at: "2026-12-02T12:00:00.000Z", datos: {} }
   });
-  prueba.documento.visibilityState = "hidden";
-  prueba.documento.emitir("visibilitychange");
+  await prueba.api.guardarProgreso({ valor: "local" });
+  prueba.ventana.emitir("pagehide");
   assert.equal(await prueba.api.esperarGuardadoProgreso(), true);
 
   assert.equal(prueba.solicitudesKeepalive.length, 1);
@@ -234,6 +242,7 @@ test("sin progreso local descarga y guarda el documento remoto", async () => {
   };
   const prueba = crearPrueba({ filaNube: fila });
   assert.deepEqual(prueba.api.obtenerProgreso(), {});
+  assert.deepEqual(prueba.nube.consultas, []);
   await prueba.api.sincronizarDesdeNube();
   assert.deepEqual(prueba.nube.consultas, ["datos, updated_at"]);
   assert.deepEqual(JSON.parse(prueba.almacen.getItem(STORAGE_KEY)), fila.datos);
@@ -314,11 +323,12 @@ test("un fallo de red conserva el progreso local y marca la sincronización fall
     filaNube: { updated_at: "2026-12-02T12:00:00.000Z", datos: {} },
     erroresSubida: [new Error("sin red")]
   });
-  const guardado = prueba.api.guardarProgreso({ valor: "pendiente" });
+  await prueba.api.guardarProgreso({ valor: "pendiente" });
 
-  assert.equal(await guardado, false);
+  assert.equal(await prueba.api.esperarGuardadoProgreso(), false);
   assert.equal(prueba.api.ultimaSincronizacionOk, false);
   assert.deepEqual(JSON.parse(prueba.almacen.getItem(STORAGE_KEY)), { valor: "pendiente" });
+  assert.equal(prueba.almacen.getItem(STORAGE_PENDING_KEY), "true");
 });
 
 test("un cambio concurrente al fallar la subida se fusiona y reintenta una vez", async () => {
@@ -336,9 +346,9 @@ test("un cambio concurrente al fallar la subida se fusiona y reintenta una vez",
     alFallarSubida: (_error, _datos, reemplazarFila) => reemplazarFila(nuevaFila),
     getFusionarProgreso: () => (local, nube) => ({ ...nube, ...local })
   });
-  const guardado = prueba.api.guardarProgreso({ valorLocal: "conservar" });
+  await prueba.api.guardarProgreso({ valorLocal: "conservar" });
 
-  assert.equal(await guardado, true);
+  assert.equal(await prueba.api.esperarGuardadoProgreso(), true);
   assert.equal(prueba.nube.subidas.length, 2);
   assert.deepEqual(prueba.nube.subidas[1].datos, {
     valorNube: "más reciente",

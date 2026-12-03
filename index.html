@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="css/variables.css?v=12">
   <link rel="stylesheet" href="css/componentes.css?v=16">
-  <link rel="stylesheet" href="css/index.css?v=37">
+  <link rel="stylesheet" href="css/index.css?v=38">
   <!-- Fuente (ya no hay @import dentro de los CSS) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap">
 </head>
@@ -333,7 +333,51 @@
           </label>
         </section>
 
-        <!-- 5. Mantenimiento -->
+        <section class="anki-cfg-seccion">
+          <div class="anki-dias-faciles-titulo">
+            <h3 class="anki-cfg-titulo"><span class="anki-cfg-num">5</span> Días fáciles</h3>
+            <span class="anki-dias-faciles-instruccion">Pulsa un día para cambiarlo</span>
+          </div>
+          <div class="anki-dias-faciles" id="ankiDiasFaciles" role="group" aria-label="Estado de cada día de la semana">
+            <button type="button" class="anki-dia-facil" data-dia-facil="0" data-estado="normal" aria-pressed="false" aria-label="Lunes: Normal">
+              <span class="anki-dia-facil-barra" aria-hidden="true"><span class="anki-dia-facil-progreso"></span></span>
+              <span class="anki-dia-facil-sigla" aria-hidden="true">L</span>
+              <span class="anki-dia-facil-estado">Normal</span>
+            </button>
+            <button type="button" class="anki-dia-facil" data-dia-facil="1" data-estado="normal" aria-pressed="false" aria-label="Martes: Normal">
+              <span class="anki-dia-facil-barra" aria-hidden="true"><span class="anki-dia-facil-progreso"></span></span>
+              <span class="anki-dia-facil-sigla" aria-hidden="true">M</span>
+              <span class="anki-dia-facil-estado">Normal</span>
+            </button>
+            <button type="button" class="anki-dia-facil" data-dia-facil="2" data-estado="normal" aria-pressed="false" aria-label="Miércoles: Normal">
+              <span class="anki-dia-facil-barra" aria-hidden="true"><span class="anki-dia-facil-progreso"></span></span>
+              <span class="anki-dia-facil-sigla" aria-hidden="true">X</span>
+              <span class="anki-dia-facil-estado">Normal</span>
+            </button>
+            <button type="button" class="anki-dia-facil" data-dia-facil="3" data-estado="normal" aria-pressed="false" aria-label="Jueves: Normal">
+              <span class="anki-dia-facil-barra" aria-hidden="true"><span class="anki-dia-facil-progreso"></span></span>
+              <span class="anki-dia-facil-sigla" aria-hidden="true">J</span>
+              <span class="anki-dia-facil-estado">Normal</span>
+            </button>
+            <button type="button" class="anki-dia-facil" data-dia-facil="4" data-estado="normal" aria-pressed="false" aria-label="Viernes: Normal">
+              <span class="anki-dia-facil-barra" aria-hidden="true"><span class="anki-dia-facil-progreso"></span></span>
+              <span class="anki-dia-facil-sigla" aria-hidden="true">V</span>
+              <span class="anki-dia-facil-estado">Normal</span>
+            </button>
+            <button type="button" class="anki-dia-facil" data-dia-facil="5" data-estado="normal" aria-pressed="false" aria-label="Sábado: Normal">
+              <span class="anki-dia-facil-barra" aria-hidden="true"><span class="anki-dia-facil-progreso"></span></span>
+              <span class="anki-dia-facil-sigla" aria-hidden="true">S</span>
+              <span class="anki-dia-facil-estado">Normal</span>
+            </button>
+            <button type="button" class="anki-dia-facil" data-dia-facil="6" data-estado="normal" aria-pressed="false" aria-label="Domingo: Normal">
+              <span class="anki-dia-facil-barra" aria-hidden="true"><span class="anki-dia-facil-progreso"></span></span>
+              <span class="anki-dia-facil-sigla" aria-hidden="true">D</span>
+              <span class="anki-dia-facil-estado">Normal</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Mantenimiento -->
         <section class="anki-cfg-seccion anki-cfg-mant">
           <h3 class="anki-cfg-titulo anki-cfg-titulo-suave">Mantenimiento del mazo</h3>
           <div class="anki-mant-botones">
@@ -354,6 +398,6 @@
     </div>
   </div>
 
-  <script type="module" src="js/index.js?v=29"></script>
+  <script type="module" src="js/index.js?v=30"></script>
 </body>
 </html>

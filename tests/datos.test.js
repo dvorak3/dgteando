@@ -28,6 +28,7 @@ test('normalizarConfigAnki aplica valores por defecto a una entrada vacía', () 
     modoLimite: 'auto',
     limiteDiario: 50,
     limiteNuevas: 0,
+    diasFaciles: Array(7).fill('normal'),
     orden: 'prioridad',
     barajarOpciones: false,
     limiteEstricto: false
@@ -39,6 +40,7 @@ test('normalizarConfigAnki normaliza y acota una configuración incompleta', () 
     modoLimite: 'auto',
     limiteDiario: 12,
     limiteNuevas: 0,
+    diasFaciles: Array(7).fill('normal'),
     orden: 'prioridad',
     barajarOpciones: false,
     limiteEstricto: false
@@ -50,6 +52,7 @@ test('normalizarConfigAnki usa valores por defecto para un tipo erróneo', () =>
     modoLimite: 'auto',
     limiteDiario: 50,
     limiteNuevas: 0,
+    diasFaciles: Array(7).fill('normal'),
     orden: 'prioridad',
     barajarOpciones: false,
     limiteEstricto: false
@@ -62,16 +65,24 @@ test('normalizarConfigAnki acepta una configuración válida y acota sus límite
     orden: 'aleatorio',
     limiteDiario: 1000,
     limiteNuevas: 3,
+    diasFaciles: ['suave', 'minimo', 'normal'],
     barajarOpciones: true,
     limiteEstricto: true
   }), {
     modoLimite: 'ilimitado',
     limiteDiario: 999,
     limiteNuevas: 3,
+    diasFaciles: ['suave', 'minimo', 'normal', 'normal', 'normal', 'normal', 'normal'],
     orden: 'aleatorio',
     barajarOpciones: true,
     limiteEstricto: true
   });
+});
+
+test('normalizarConfigAnki completa y limpia los estados de días fáciles', () => {
+  assert.deepEqual(normalizarConfigAnki({
+    diasFaciles: ['suave', 'minimo', 'libre', null, 'normal', 'suave', 'minimo', 'suave']
+  }).diasFaciles, ['suave', 'minimo', 'normal', 'normal', 'normal', 'suave', 'minimo']);
 });
 
 test('normalizarParchePregunta rechaza una entrada vacía', () => {

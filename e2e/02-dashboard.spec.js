@@ -206,3 +206,35 @@ test('actualiza fecha, racha, resumen Anki y tabla desde el progreso sembrado', 
   )).toBe(localDate(25));
   await expect(page.locator('#examenDiasNum')).toHaveText('25');
 });
+
+test('cicla los días fáciles entre normal, suave y mínimo y conserva la selección', async ({ page, app }) => {
+  await app.seedProgress({ _meta: {} });
+  await page.goto('index.html');
+  await page.locator('#btnConfigAnki').click();
+
+  const sabado = page.locator('.anki-dia-facil').nth(5);
+  await expect(page.locator('.anki-dia-facil')).toHaveCount(7);
+  await expect(sabado).toHaveAttribute('aria-label', 'Sábado: Normal');
+
+  await sabado.click();
+  await expect(sabado).toHaveAttribute('data-estado', 'suave');
+  await expect.poll(() => sabado.locator('.anki-dia-facil-progreso').evaluate((relleno) =>
+    relleno.getBoundingClientRect().height / relleno.parentElement.getBoundingClientRect().height
+  )).toBeCloseTo(0.5, 1);
+
+  await sabado.click();
+  await expect(sabado).toHaveAttribute('data-estado', 'minimo');
+  await expect(sabado).toHaveCSS('border-style', 'dashed');
+  await expect(sabado.locator('.anki-dia-facil-estado')).toHaveText('Mínimo');
+
+  await sabado.click();
+  await expect(sabado).toHaveAttribute('data-estado', 'normal');
+  await sabado.click();
+  await page.locator('#btnAnkiGuardar').click();
+  await expect.poll(() => page.evaluate(() =>
+    JSON.parse(localStorage.getItem('progreso_tests'))._meta.ankiConfig.diasFaciles
+  )).toEqual(['normal', 'normal', 'normal', 'normal', 'normal', 'suave', 'normal']);
+
+  await page.locator('#btnConfigAnki').click();
+  await expect(page.locator('.anki-dia-facil').nth(5)).toHaveAttribute('data-estado', 'suave');
+});

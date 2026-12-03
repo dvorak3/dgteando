@@ -126,8 +126,9 @@
         "La velocidad mínima en cada uno de ellos.",
         "La velocidad máxima aconsejada en cada uno de ellos."
       ],
-      "correcta": 1,
-      "imagen": "../img/test_071_p13.jpg"
+      "correcta": 0,
+      "imagen": "../img/test_071_p13.jpg",
+      "corregida": true
     },
     {
       "texto": "¿Cuándo se producen accidentes de tráfico con más frecuencia?",
