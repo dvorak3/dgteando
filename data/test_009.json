@@ -246,8 +246,9 @@
         "una autovía.",
         "una autopista."
       ],
-      "correcta": 2,
-      "imagen": "../img/test_009_p26.jpg"
+      "correcta": 0,
+      "imagen": "../img/test_009_p26.jpg",
+      "corregida": true
     },
     {
       "texto": "Arrojar un cigarro por la ventanilla de un turismo, ¿puede suponer una infracción?",
