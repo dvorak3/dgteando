@@ -39,7 +39,7 @@ test('el selector de nuevas tarjetas está en la sección 2 y limita la entrada 
 
   const nuevasSelect = page.locator('#ankiLimiteNuevasSelect');
   const nuevasTrigger = page.locator('#ankiLimiteNuevasTrigger');
-  const nuevasMenu = page.locator('#ankiLimiteNuevasMenu');
+  const nuevasDialog = page.locator('#ankiNuevasDialog');
   const nuevasInput = page.locator('#ankiLimiteNuevas');
   const btnNuevasManual = page.locator('#btnAnkiNuevasManual');
   await expect(nuevasTrigger).toBeVisible();
@@ -49,20 +49,33 @@ test('el selector de nuevas tarjetas está en la sección 2 y limita la entrada 
   const modal = page.locator('.modal-anki');
   const alturaModal = await modal.evaluate((element) => element.getBoundingClientRect().height);
   await nuevasTrigger.click();
-  await expect(nuevasMenu).toBeVisible();
-  await expect(nuevasMenu.locator('[data-value="20"]')).toContainText('Suficiente para la mayoría');
+  await expect(nuevasDialog).toBeVisible();
+  await expect(nuevasDialog.locator('[role="option"]')).toHaveCount(7);
+  const opcionVeinte = nuevasDialog.locator('[data-value="20"]');
+  await expect(opcionVeinte.locator('.anki-ritmo-badge--recomendado')).toHaveText('Recomendado');
+  await expect(opcionVeinte.locator('.anki-ritmo-opcion-descripcion')).toContainText('El equilibrio perfecto');
   expect(await modal.evaluate((element) => element.getBoundingClientRect().height)).toBe(alturaModal);
-  await nuevasMenu.locator('[data-value="20"]').click();
-  await expect(nuevasMenu).toBeHidden();
+  await opcionVeinte.click();
+  await expect(nuevasDialog).toBeHidden();
   await expect(nuevasTrigger).toContainText('20 tarjetas nuevas/día');
+
+  await nuevasTrigger.click();
+  await page.keyboard.press('Escape');
+  await expect(nuevasDialog).toBeHidden();
+  await expect(page.locator('#modalAnki')).toHaveClass(/activo/);
+
+  await nuevasTrigger.click();
+  await page.mouse.click(5, 5);
+  await expect(nuevasDialog).toBeHidden();
+
   await btnNuevasManual.click();
   await expect(nuevasInput).toBeVisible();
   await expect(nuevasInput).toHaveValue('20');
 
-  await nuevasInput.fill('201');
-  await page.locator('#btnAnkiGuardar').click();
-  await expect(page.locator('#ankiEstadoGuardado')).toContainText('entre 1 y 200');
-  await expect(nuevasInput).toHaveClass(/invalido/);
+  await nuevasInput.fill('220');
+  await expect(nuevasInput).toHaveValue('200');
+  await nuevasInput.fill('999');
+  await expect(nuevasInput).toHaveValue('200');
 
   const ordenTrigger = page.locator('#ankiOrdenTrigger');
   await ordenTrigger.click();
