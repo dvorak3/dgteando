@@ -223,8 +223,9 @@
         "Detener el vehículo antes del semáforo circular en rojo.",
         "Detener el vehículo antes del semáforo cuadrado con flecha verde."
       ],
-      "correcta": 0,
-      "imagen": "../img/test_008_p23.jpg"
+      "correcta": 1,
+      "imagen": "../img/test_008_p23.jpg",
+      "corregida": true
     },
     {
       "texto": "La cinta abdominal del cinturón de seguridad debe colocarse...",
