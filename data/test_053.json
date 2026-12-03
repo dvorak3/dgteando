@@ -87,8 +87,9 @@
         "Sí, debe llevarlo en la motocicleta y utilizarlo cuando sea obligatorio.",
         "No, no es obligatorio."
       ],
-      "correcta": 2,
-      "imagen": "../img/test_053_p09.jpg"
+      "correcta": 1,
+      "imagen": "../img/test_053_p09.jpg",
+      "corregida": true
     },
     {
       "texto": "Esta señal indica que los carriles sobre los que están situadas las señales de velocidad mínima...",
