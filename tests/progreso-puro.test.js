@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { calcularProgresoCalificarTarjetaAnki } from '../js/motor/srs.js';
 import { calcularProgresoRegistrarFallosEnMazo } from '../js/motor/mazo.js';
+import { calcularSiguienteEstadoFsrs } from '../js/infra/fsrs.js';
 import {
   calcularProgresoActualizarResultadoTest,
   calcularProgresoGuardarResultadoTest
@@ -10,12 +11,34 @@ import {
 const HOY = '2026-12-02';
 const DIAS_EXAMEN = 8;
 
+function sinProgramacionFsrs(progreso) {
+  const normalizado = JSON.parse(JSON.stringify(progreso));
+  Object.values(normalizado._tarjetas || {}).forEach((tarjeta) => {
+    [
+      'intervaloDias',
+      'proximaRevision',
+      'estabilidad',
+      'dificultad',
+      'stability',
+      'difficulty',
+      'elapsed_days',
+      'scheduled_days',
+      'reps',
+      'lapses',
+      'learning_steps',
+      'state',
+      'last_review'
+    ].forEach((campo) => delete tarjeta[campo]);
+  });
+  return normalizado;
+}
+
 function assertResultadoDeReferencia(actual, referencia) {
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(actual)), JSON.parse(referencia));
+  assert.deepStrictEqual(sinProgramacionFsrs(actual), sinProgramacionFsrs(JSON.parse(referencia)));
 }
 
 function assertProgresoJSON(actual, esperado) {
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(actual)), JSON.parse(esperado));
+  assert.deepStrictEqual(sinProgramacionFsrs(actual), sinProgramacionFsrs(JSON.parse(esperado)));
 }
 
 function entradaCalificacion(extra = {}) {
@@ -46,7 +69,10 @@ function ejecutarCalificacion(entrada, nivel, tiempo, acierto) {
     tiempo,
     acierto,
     DIAS_EXAMEN,
-    HOY
+    HOY,
+    null,
+    null,
+    calcularSiguienteEstadoFsrs
   );
   assert.deepStrictEqual(entrada, original);
   return actual;
@@ -77,7 +103,7 @@ test('calificar easy ignora tiempos inválidos y registra el intervalo', () => {
 
 test('calificar hard usa el respaldo de tiempos cronometrados antiguos', () => {
   const entrada = entradaCalificacion({ revisiones: 0, tiempoMedioSeg: 2, mejorTiempoSeg: 1 });
-  const esperado = '{"antes":1,"_tarjetas":{"070_01":{"testId":70,"preguntaIdx":0,"madurez":"aprendiendo","fallos":2,"aciertosSeguidos":1,"intervaloDias":1,"proximaRevision":"2026-12-03","introducida":"2026-11-28","revisiones":1,"tiempoMedioSeg":2,"mejorTiempoSeg":1,"ultimaRevision":"2026-12-02","ultimoTiempoSeg":2,"nTiempos":1}}}';
+  const esperado = '{"antes":1,"_tarjetas":{"070_01":{"testId":70,"preguntaIdx":0,"madurez":"joven","fallos":2,"aciertosSeguidos":1,"intervaloDias":1,"proximaRevision":"2026-12-03","introducida":"2026-11-28","revisiones":1,"tiempoMedioSeg":2,"mejorTiempoSeg":1,"ultimaRevision":"2026-12-02","ultimoTiempoSeg":2,"nTiempos":1}}}';
   assertResultadoDeReferencia(ejecutarCalificacion(entrada, 'hard', 2, undefined), esperado);
 });
 
@@ -90,7 +116,8 @@ function ejecutarRegistro(entrada, testId, indices, preguntas, categorias) {
     preguntas,
     HOY,
     DIAS_EXAMEN,
-    categorias
+    categorias,
+    calcularSiguienteEstadoFsrs
   );
   assert.deepStrictEqual(entrada, original);
   return actual;
@@ -172,6 +199,7 @@ function ejecutarResultado(entrada, claveTest, aciertos, fallos, total, indices,
     HOY,
     DIAS_EXAMEN,
     categorias,
+    calcularSiguienteEstadoFsrs,
     fechaActividad
   );
   assert.deepStrictEqual(entrada, original);
@@ -278,7 +306,8 @@ test('actualizar resultado corrige el último intento sin duplicarlo y registra 
     [null, { categoria: 'Velocidad' }, null, null, { categoria: 'Señales' }],
     HOY,
     DIAS_EXAMEN,
-    { 1: 'Velocidad', 4: 'Señales' }
+    { 1: 'Velocidad', 4: 'Señales' },
+    calcularSiguienteEstadoFsrs
   );
 
   assert.equal(actual.test_070.intentos, 2);

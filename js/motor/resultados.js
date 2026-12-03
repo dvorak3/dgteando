@@ -27,6 +27,7 @@ function fechaActividadDesdeISO(hoy) {
  * @param {string} hoy Fecha de referencia AAAA-MM-DD.
  * @param {number} diasRestantes Días que faltan para el examen.
  * @param {Object<string, string>} categoriasPorIndice Categorías calculadas fuera del motor.
+ * @param {(tarjeta: Object<string, *>, ahora: Date, nivel: string, requestRetention: number) => Object<string, *>} calcularSiguienteEstadoFsrs Adaptador FSRS inyectado.
  * @param {string} [fechaActividad] Fecha que se guarda en el historial.
  * @returns {ProgresoUsuario} Copia actualizada del progreso.
  */
@@ -41,6 +42,7 @@ function calcularProgresoGuardarResultadoTest(
   hoy,
   diasRestantes,
   categoriasPorIndice,
+  calcularSiguienteEstadoFsrs,
   fechaActividad = fechaActividadDesdeISO(hoy)
 ) {
   const anterior = progreso[claveTest] || { intentos: 0 };
@@ -83,7 +85,8 @@ function calcularProgresoGuardarResultadoTest(
       preguntas,
       hoy,
       diasRestantes,
-      categoriasPorIndice
+      categoriasPorIndice,
+      calcularSiguienteEstadoFsrs
     );
   }
 
@@ -102,6 +105,7 @@ function calcularProgresoGuardarResultadoTest(
  * @param {string} hoy Fecha de referencia AAAA-MM-DD.
  * @param {number} diasRestantes Días que faltan para el examen.
  * @param {Object<string, string>} categoriasPorIndice Categorías calculadas fuera del motor.
+ * @param {(tarjeta: Object<string, *>, ahora: Date, nivel: string, requestRetention: number) => Object<string, *>} calcularSiguienteEstadoFsrs Adaptador FSRS inyectado.
  * @returns {ProgresoUsuario} Copia actualizada del progreso.
  */
 function calcularProgresoActualizarResultadoTest(
@@ -114,7 +118,8 @@ function calcularProgresoActualizarResultadoTest(
   preguntas,
   hoy,
   diasRestantes,
-  categoriasPorIndice
+  categoriasPorIndice,
+  calcularSiguienteEstadoFsrs
 ) {
   const anterior = progreso[claveTest];
   if (!anterior || !(anterior.intentos > 0)) {
@@ -128,7 +133,8 @@ function calcularProgresoActualizarResultadoTest(
       preguntas,
       hoy,
       diasRestantes,
-      categoriasPorIndice
+      categoriasPorIndice,
+      calcularSiguienteEstadoFsrs
     );
   }
 
@@ -167,7 +173,8 @@ function calcularProgresoActualizarResultadoTest(
       preguntas,
       hoy,
       diasRestantes,
-      categoriasPorIndice
+      categoriasPorIndice,
+      calcularSiguienteEstadoFsrs
     );
   }
 

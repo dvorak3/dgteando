@@ -12,6 +12,15 @@ const propiedadesTarjeta = [
   'intervaloDias',
   'estabilidad',
   'dificultad',
+  'stability',
+  'difficulty',
+  'elapsed_days',
+  'scheduled_days',
+  'reps',
+  'lapses',
+  'learning_steps',
+  'state',
+  'last_review',
   'proximaRevision',
   'categoria',
   'introducida',
@@ -35,6 +44,15 @@ test('tarjetaDesdeJSON conserva tarjetas completas al serializarlas', () => {
     intervaloDias: 4,
     estabilidad: 8.5,
     dificultad: 6.2,
+    stability: 8.5,
+    difficulty: 6.2,
+    elapsed_days: 3,
+    scheduled_days: 4,
+    reps: 4,
+    lapses: 1,
+    learning_steps: 0,
+    state: 'Review',
+    last_review: '2026-12-02',
     proximaRevision: '2026-12-06',
     categoria: 'Señales',
     introducida: '2026-11-29',
@@ -49,7 +67,7 @@ test('tarjetaDesdeJSON conserva tarjetas completas al serializarlas', () => {
   assert.deepStrictEqual(JSON.parse(JSON.stringify(tarjetaDesdeJSON(tarjeta))), tarjeta);
 });
 
-test('tarjetaDesdeJSON conserva tarjetas antiguas sin campos opcionales', () => {
+test('tarjetaDesdeJSON migra tarjetas nuevas antiguas a un estado FSRS New', () => {
   const tarjeta = {
     testId: 7,
     preguntaIdx: 2,
@@ -60,8 +78,35 @@ test('tarjetaDesdeJSON conserva tarjetas antiguas sin campos opcionales', () => 
     proximaRevision: '2026-12-02'
   };
 
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(tarjetaDesdeJSON(tarjeta))), tarjeta);
-  assert.deepStrictEqual(Object.keys(tarjetaDesdeJSON(tarjeta)), propiedadesTarjeta);
+  const normalizada = tarjetaDesdeJSON(tarjeta);
+  assert.equal(normalizada.state, 'New');
+  assert.equal(normalizada.stability, 0);
+  assert.equal(normalizada.difficulty, 0);
+  assert.equal(normalizada.reps, 0);
+  assert.equal(normalizada.lapses, 0);
+  assert.deepStrictEqual(Object.keys(normalizada), propiedadesTarjeta);
+});
+
+test('tarjetaDesdeJSON migra historial legado conservando intervalo y revisiones', () => {
+  const normalizada = tarjetaDesdeJSON({
+    testId: 7,
+    preguntaIdx: 2,
+    madurez: 'madura',
+    fallos: 1,
+    aciertosSeguidos: 2,
+    intervaloDias: 12,
+    proximaRevision: '2026-12-02',
+    ultimaRevision: '2026-11-20',
+    revisiones: 3
+  });
+
+  assert.equal(normalizada.stability, 12);
+  assert.equal(normalizada.difficulty, 5);
+  assert.equal(normalizada.scheduled_days, 12);
+  assert.equal(normalizada.reps, 3);
+  assert.equal(normalizada.lapses, 1);
+  assert.equal(normalizada.state, 'Review');
+  assert.equal(normalizada.last_review, '2026-11-20');
 });
 
 test('todas las tarjetas exponen las mismas propiedades en el mismo orden', () => {
@@ -83,6 +128,15 @@ test('nuevaTarjeta usa los valores iniciales de crearTarjeta', () => {
     intervaloDias: 0,
     estabilidad: undefined,
     dificultad: undefined,
+    stability: 0,
+    difficulty: 0,
+    elapsed_days: 0,
+    scheduled_days: 0,
+    reps: 0,
+    lapses: 0,
+    learning_steps: 0,
+    state: 'New',
+    last_review: undefined,
     proximaRevision: '2026-12-02',
     categoria: undefined,
     introducida: undefined,

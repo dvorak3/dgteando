@@ -37,7 +37,7 @@ Regla general: **ui → servicios → motor/infra → datos**. `motor` e `infra`
 - `js/`: `index.js`, `test_engine.js`, `test-mode.js`.
 - `js/datos/`: `config-anki`, `config-repaso`, `estado-tarjeta`, `parche-pregunta`, `pregunta`, `resultado-test`, `sesion-repaso`, `tarjeta`, `tipos`.
 - `js/motor/`: `azar`, `categorias`, `cola-repaso`, `estadisticas`, `examen`, `fechas`, `mazo`, `parches`, `racha`, `resultados`, `srs`.
-- `js/infra/`: `almacen-local`, `supabase`, `tests-remotos`.
+- `js/infra/`: `almacen-local`, `fsrs`, `supabase`, `tests-remotos`.
 - `js/servicios/`: `flags`, `mazo`, `parches`, `progreso`, `revision`.
 - `js/ui/comun/`: `dom`, `formato`, `transiciones`; `js/ui/correccion/`: `modal-correccion`.
 - `js/ui/dashboard/`: `copia-seguridad`, `grafica`, `modal-anki`, `paneles`, `tabla`, `temas`.

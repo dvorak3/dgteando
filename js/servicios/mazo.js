@@ -49,6 +49,7 @@ import {
   guardarProgreso
 } from "../infra/almacen-local.js";
 import { descargarTodosLosTests } from "../infra/tests-remotos.js";
+import { tarjetaDesdeJSON } from "../datos/tarjeta.js";
 
 /**
  * Crea el estado inicial de una tarjeta Anki.
@@ -68,7 +69,15 @@ function crearTarjeta(testId, preguntaIdx, hoy = hoyISO(), categoria = null) {
  */
 function obtenerTarjetas() {
   const progreso = obtenerProgreso();
-  return progreso._tarjetas && typeof progreso._tarjetas === "object" ? progreso._tarjetas : {};
+  const originales = progreso._tarjetas && typeof progreso._tarjetas === "object" ? progreso._tarjetas : {};
+  const tarjetas = Object.fromEntries(Object.entries(originales).map(([clave, tarjeta]) => [
+    clave,
+    tarjeta && typeof tarjeta === "object" ? tarjetaDesdeJSON(tarjeta) : tarjeta
+  ]));
+  if (JSON.stringify(tarjetas) !== JSON.stringify(originales)) {
+    void guardarProgreso({ ...progreso, _tarjetas: tarjetas });
+  }
+  return tarjetas;
 }
 
 /**

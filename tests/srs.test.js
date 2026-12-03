@@ -4,18 +4,14 @@ import {
   calcularProgresoCalificarTarjetaAnki,
   calcularNuevoEstadoTarjeta,
   elegirIntervaloDiaFacil,
-  intervaloPorConfianza,
   limitesFuzzReview,
   normalizarTiempoSeg,
   revisionesDeTarjeta
 } from '../js/motor/srs.js';
 import { crearAzarSembrado } from '../js/motor/azar.js';
+import { calcularSiguienteEstadoFsrs } from '../js/infra/fsrs.js';
 
 const HOY = '2026-12-02';
-
-function assertTarjetaJSON(actual, esperado) {
-  assert.deepStrictEqual(JSON.parse(JSON.stringify(actual)), esperado);
-}
 
 test('normalizarTiempoSeg rechaza valores ausentes y negativos', () => {
   assert.equal(normalizarTiempoSeg(null), null);
@@ -50,26 +46,6 @@ test('revisionesDeTarjeta asigna una revisión mínima a una tarjeta existente',
 
 test('revisionesDeTarjeta no inventa revisiones para una tarjeta nueva', () => {
   assert.equal(revisionesDeTarjeta({ fallos: 0, aciertosSeguidos: 0, madurez: 'nueva' }), 0);
-});
-
-test('intervalo medium near exam', () => {
-  assert.equal(intervaloPorConfianza('medium', 2), 2);
-});
-
-test('intervalo medium far from exam', () => {
-  assert.equal(intervaloPorConfianza('medium', 9), 3);
-});
-
-test('intervalo easy near exam', () => {
-  assert.equal(intervaloPorConfianza('easy', 4), 3);
-});
-
-test('intervalo easy far from exam', () => {
-  assert.equal(intervaloPorConfianza('easy', 20), 5);
-});
-
-test('intervalo again is zero', () => {
-  assert.equal(intervaloPorConfianza('again', 20), 0);
 });
 
 test('fuzz de Review aplica los rangos estándar y no mueve intervalos de uno o dos días', () => {
@@ -126,185 +102,138 @@ test('la fuente de azar sembrada es reproducible para previsualizar y guardar el
   assert.deepEqual(Array.from({ length: 4 }, primera), Array.from({ length: 4 }, segunda));
 });
 
-test('programa Review en día fácil sin alterar estabilidad ni dificultad FSRS', () => {
+test('FSRS evoluciona estabilidad y dificultad al recordar y al olvidar', () => {
   const tarjeta = {
     testId: 7,
     preguntaIdx: 0,
     madurez: 'madura',
-    fallos: 2,
+    fallos: 0,
+    aciertosSeguidos: 4,
+    intervaloDias: 10,
+    estabilidad: 10,
+    dificultad: 5,
+    stability: 10,
+    difficulty: 5,
+    elapsed_days: 10,
+    scheduled_days: 10,
+    reps: 5,
+    lapses: 0,
+    learning_steps: 0,
+    state: 'Review',
+    last_review: '2026-11-22',
+    proximaRevision: HOY,
+    revisiones: 5
+  };
+  const progreso = { _tarjetas: { '007_01': tarjeta } };
+  const acierto = calcularNuevoEstadoTarjeta(tarjeta, 'medium', 30, HOY, null, calcularSiguienteEstadoFsrs);
+  const fallo = calcularNuevoEstadoTarjeta(tarjeta, 'again', 30, HOY, null, calcularSiguienteEstadoFsrs);
+
+  assert.ok(acierto.stability > tarjeta.stability);
+  assert.notEqual(acierto.difficulty, tarjeta.difficulty);
+  assert.equal(acierto.elapsed_days, 0);
+  assert.equal(acierto.last_review, HOY);
+  assert.equal(fallo.state, 'Relearning');
+  assert.equal(fallo.lapses, 1);
+  assert.equal(fallo.fallos, 1);
+  assert.ok(fallo.stability > 0);
+  assert.deepEqual(progreso._tarjetas['007_01'], tarjeta);
+});
+
+test('las tarjetas nuevas comienzan FSRS en New y una respuesta Again las pone en Learning', () => {
+  const nueva = {
+    madurez: 'nueva',
+    fallos: 0,
+    aciertosSeguidos: 0,
+    intervaloDias: 0,
+    proximaRevision: HOY
+  };
+  const resultado = calcularNuevoEstadoTarjeta(nueva, 'again', 30, HOY, null, calcularSiguienteEstadoFsrs);
+
+  assert.equal(resultado.state, 'Learning');
+  assert.equal(resultado.reps, 1);
+  assert.equal(resultado.intervaloDias, 0);
+  assert.equal(resultado.proximaRevision, HOY);
+  assert.ok(resultado.stability > 0);
+  assert.ok(resultado.difficulty >= 1 && resultado.difficulty <= 10);
+});
+
+test('Días fáciles ajusta solo Reviews y respeta el tope de examen sin alterar S ni D', () => {
+  const tarjeta = {
+    madurez: 'madura',
+    fallos: 0,
     aciertosSeguidos: 4,
     intervaloDias: 5,
     estabilidad: 8.5,
     dificultad: 6.2,
     proximaRevision: HOY,
+    ultimaRevision: '2026-11-27',
     revisiones: 4
-  };
-  const progreso = { _tarjetas: { '007_01': tarjeta } };
-  const config = { diasFaciles: ['normal', 'normal', 'normal', 'normal', 'minimo', 'suave', 'normal'] };
-  const nuevoProgreso = calcularProgresoCalificarTarjetaAnki(
-    progreso, '007_01', 'medium', null, true, 30, HOY, config, () => 0.99
-  );
-  const actualizada = nuevoProgreso._tarjetas['007_01'];
-
-  assert.equal(actualizada.intervaloDias, 4);
-  assert.equal(actualizada.proximaRevision, '2026-12-06');
-  assert.equal(actualizada.estabilidad, tarjeta.estabilidad);
-  assert.equal(actualizada.dificultad, tarjeta.dificultad);
-  assert.deepEqual(progreso._tarjetas['007_01'], tarjeta);
-});
-
-test('no aplica días fáciles a tarjetas en aprendizaje y nunca supera la fecha de examen', () => {
-  const tarjeta = {
-    testId: 7,
-    preguntaIdx: 0,
-    madurez: 'aprendiendo',
-    fallos: 0,
-    aciertosSeguidos: 0,
-    intervaloDias: 1,
-    proximaRevision: HOY
   };
   const contexto = {
     diasFaciles: Array(7).fill('minimo'),
-    tarjetas: { '007_01': tarjeta },
-    clave: '007_01',
+    tarjetas: { actual: tarjeta },
+    clave: 'actual',
     azar: () => 0.99
   };
-  const aprendizaje = calcularNuevoEstadoTarjeta(tarjeta, 'easy', 30, HOY, contexto);
-  assert.equal(aprendizaje.intervaloDias, 5);
-  assert.equal(aprendizaje.proximaRevision, '2026-12-07');
+  const base = calcularNuevoEstadoTarjeta(tarjeta, 'medium', 4, HOY, null, calcularSiguienteEstadoFsrs);
+  const ajustada = calcularNuevoEstadoTarjeta(
+    tarjeta, 'medium', 4, HOY, contexto, calcularSiguienteEstadoFsrs
+  );
 
-  const review = { ...tarjeta, madurez: 'madura', aciertosSeguidos: 4 };
-  const hastaExamen = calcularNuevoEstadoTarjeta(
-    review,
-    'easy',
-    4,
+  assert.equal(ajustada.state, 'Review');
+  assert.ok(ajustada.intervaloDias >= 3 && ajustada.intervaloDias <= 4);
+  assert.equal(ajustada.scheduled_days, ajustada.intervaloDias);
+  assert.equal(ajustada.proximaRevision, `2026-12-${String(2 + ajustada.intervaloDias).padStart(2, '0')}`);
+  assert.equal(ajustada.stability, base.stability);
+  assert.equal(ajustada.difficulty, base.difficulty);
+
+  const aprendizaje = calcularNuevoEstadoTarjeta(
+    { madurez: 'nueva', fallos: 0, aciertosSeguidos: 0, intervaloDias: 0, proximaRevision: HOY },
+    'medium',
+    30,
     HOY,
-    { ...contexto, tarjetas: { '007_01': review } }
+    contexto,
+    calcularSiguienteEstadoFsrs
   );
-  assert.equal(hastaExamen.intervaloDias, 4);
-  assert.equal(hastaExamen.proximaRevision, '2026-12-06');
+  assert.equal(aprendizaje.state, 'Learning');
+  assert.equal(aprendizaje.intervaloDias, 0);
 });
 
-test('a new card failure is scheduled for today', () => {
-  assertTarjetaJSON(
-    calcularNuevoEstadoTarjeta(
-      { madurez: 'nueva', fallos: 0, aciertosSeguidos: 0, intervaloDias: 0, proximaRevision: '2026-12-02' },
-      'again',
-      3,
-      '2026-12-02'
-    ),
-    {
-      madurez: 'aprendiendo',
-      fallos: 1,
-      aciertosSeguidos: 0,
-      intervaloDias: 0,
-      proximaRevision: '2026-12-02',
-      introducida: '2026-12-02',
-      ultimaRevision: '2026-12-02'
-    }
-  );
-});
-
-test('a new card hard success gets one day', () => {
-  assertTarjetaJSON(
-    calcularNuevoEstadoTarjeta(
-      { madurez: 'nueva', fallos: 0, aciertosSeguidos: 0, intervaloDias: 0, proximaRevision: '2026-12-02' },
-      'hard',
-      3,
-      '2026-12-02'
-    ),
-    {
-      madurez: 'aprendiendo',
-      fallos: 0,
-      aciertosSeguidos: 1,
-      intervaloDias: 1,
-      proximaRevision: '2026-12-03',
-      introducida: '2026-12-02',
-      ultimaRevision: '2026-12-02'
-    }
-  );
-});
-
-test('a young card medium success is capped by a near exam', () => {
-  assertTarjetaJSON(
-    calcularNuevoEstadoTarjeta(
-      { madurez: 'joven', fallos: 1, aciertosSeguidos: 1, intervaloDias: 1, proximaRevision: '2026-12-02', introducida: '2026-12-01' },
-      'medium',
-      1,
-      '2026-12-02'
-    ),
-    {
-      madurez: 'joven',
-      fallos: 1,
-      aciertosSeguidos: 2,
-      intervaloDias: 1,
-      proximaRevision: '2026-12-03',
-      introducida: '2026-12-01',
-      ultimaRevision: '2026-12-02'
-    }
-  );
-});
-
-test('a mature card medium success uses the far-exam interval', () => {
-  assertTarjetaJSON(
-    calcularNuevoEstadoTarjeta(
-      { madurez: 'madura', fallos: 2, aciertosSeguidos: 4, intervaloDias: 5, proximaRevision: '2026-12-02', introducida: '2026-11-01' },
-      'medium',
-      30,
-      '2026-12-02'
-    ),
-    {
-      madurez: 'joven',
-      fallos: 2,
-      aciertosSeguidos: 5,
-      intervaloDias: 3,
-      proximaRevision: '2026-12-05',
-      introducida: '2026-11-01',
-      ultimaRevision: '2026-12-02'
-    }
-  );
-});
-
-test('a mature card easy success remains mature', () => {
-  assertTarjetaJSON(
-    calcularNuevoEstadoTarjeta(
-      { madurez: 'madura', fallos: 2, aciertosSeguidos: 4, intervaloDias: 5, proximaRevision: '2026-12-02', introducida: '2026-11-01' },
-      'easy',
-      30,
-      '2026-12-02'
-    ),
-    {
-      madurez: 'madura',
-      fallos: 2,
-      aciertosSeguidos: 6,
-      intervaloDias: 5,
-      proximaRevision: '2026-12-07',
-      introducida: '2026-11-01',
-      ultimaRevision: '2026-12-02'
-    }
-  );
-});
-
-test('calificar devuelve la misma forma con y sin tiempo medido', () => {
+test('previsualizar y calificar con la misma semilla producen los mismos valores FSRS y de intervalo', () => {
   const tarjeta = {
-    testId: 7,
-    preguntaIdx: 0,
-    madurez: 'nueva',
-    fallos: 0,
-    aciertosSeguidos: 0,
-    intervaloDias: 0,
-    proximaRevision: '2026-12-02'
+    madurez: 'madura',
+    fallos: 1,
+    aciertosSeguidos: 3,
+    intervaloDias: 8,
+    estabilidad: 10,
+    dificultad: 5,
+    proximaRevision: HOY,
+    ultimaRevision: '2026-11-24',
+    revisiones: 5
   };
   const progreso = { _tarjetas: { '007_01': tarjeta } };
-  const conTiempo = calcularProgresoCalificarTarjetaAnki(
-    progreso, '007_01', 'easy', 2, true, 8, '2026-12-02'
-  );
-  const sinTiempo = calcularProgresoCalificarTarjetaAnki(
-    progreso, '007_01', 'easy', null, true, 8, '2026-12-02'
-  );
+  const config = { diasFaciles: Array(7).fill('normal') };
+  const semilla = '007_01|5|2026-12-02|medium';
+  const preview = calcularNuevoEstadoTarjeta(tarjeta, 'medium', 30, HOY, {
+    diasFaciles: config.diasFaciles,
+    tarjetas: progreso._tarjetas,
+    clave: '007_01',
+    azar: crearAzarSembrado(semilla)
+  }, calcularSiguienteEstadoFsrs);
+  const calificada = calcularProgresoCalificarTarjetaAnki(
+    progreso,
+    '007_01',
+    'medium',
+    null,
+    true,
+    30,
+    HOY,
+    config,
+    crearAzarSembrado(semilla),
+    calcularSiguienteEstadoFsrs
+  )._tarjetas['007_01'];
 
-  assert.deepStrictEqual(
-    Object.keys(conTiempo._tarjetas['007_01']),
-    Object.keys(sinTiempo._tarjetas['007_01'])
-  );
+  assert.equal(preview.intervaloDias, calificada.intervaloDias);
+  assert.equal(preview.stability, calificada.stability);
+  assert.equal(preview.difficulty, calificada.difficulty);
 });

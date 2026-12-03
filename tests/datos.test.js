@@ -29,6 +29,7 @@ test('normalizarConfigAnki aplica valores por defecto a una entrada vacía', () 
     limiteDiario: 50,
     limiteNuevas: 0,
     diasFaciles: Array(7).fill('normal'),
+    requestRetention: 0.9,
     orden: 'prioridad',
     barajarOpciones: false,
     limiteEstricto: false
@@ -41,6 +42,7 @@ test('normalizarConfigAnki normaliza y acota una configuración incompleta', () 
     limiteDiario: 12,
     limiteNuevas: 0,
     diasFaciles: Array(7).fill('normal'),
+    requestRetention: 0.9,
     orden: 'prioridad',
     barajarOpciones: false,
     limiteEstricto: false
@@ -53,6 +55,7 @@ test('normalizarConfigAnki usa valores por defecto para un tipo erróneo', () =>
     limiteDiario: 50,
     limiteNuevas: 0,
     diasFaciles: Array(7).fill('normal'),
+    requestRetention: 0.9,
     orden: 'prioridad',
     barajarOpciones: false,
     limiteEstricto: false
@@ -66,6 +69,7 @@ test('normalizarConfigAnki acepta una configuración válida y acota sus límite
     limiteDiario: 1000,
     limiteNuevas: 3,
     diasFaciles: ['suave', 'minimo', 'normal'],
+    requestRetention: 0.85,
     barajarOpciones: true,
     limiteEstricto: true
   }), {
@@ -73,10 +77,16 @@ test('normalizarConfigAnki acepta una configuración válida y acota sus límite
     limiteDiario: 999,
     limiteNuevas: 3,
     diasFaciles: ['suave', 'minimo', 'normal', 'normal', 'normal', 'normal', 'normal'],
+    requestRetention: 0.85,
     orden: 'aleatorio',
     barajarOpciones: true,
     limiteEstricto: true
   });
+});
+
+test('normalizarConfigAnki valida la retención deseada de FSRS', () => {
+  assert.equal(normalizarConfigAnki({ requestRetention: 0.8 }).requestRetention, 0.8);
+  assert.equal(normalizarConfigAnki({ requestRetention: 1.1 }).requestRetention, 0.9);
 });
 
 test('normalizarConfigAnki completa y limpia los estados de días fáciles', () => {

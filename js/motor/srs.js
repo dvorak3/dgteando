@@ -13,6 +13,15 @@
  * @property {number} intervaloDias Intervalo actual en días.
  * @property {number} [estabilidad] Estado FSRS S, conservado si está presente.
  * @property {number} [dificultad] Estado FSRS D, conservado si está presente.
+ * @property {number} stability Estado FSRS S.
+ * @property {number} difficulty Estado FSRS D.
+ * @property {number} elapsed_days Días transcurridos desde la última revisión.
+ * @property {number} scheduled_days Intervalo FSRS en días.
+ * @property {number} reps Revisiones según FSRS.
+ * @property {number} lapses Olvidos durante Review según FSRS.
+ * @property {number} learning_steps Paso actual de aprendizaje.
+ * @property {'New'|'Learning'|'Review'|'Relearning'} state Estado FSRS.
+ * @property {string|undefined} last_review Fecha ISO de última revisión.
  * @property {string} proximaRevision Fecha ISO de próxima revisión.
  * @property {string} [categoria] Categoría DGT.
  * @property {string} [introducida] Fecha ISO de primera revisión.
@@ -30,9 +39,10 @@
  * @property {Object<string, TarjetaAnki>} tarjetas Tarjetas actuales del mazo.
  * @property {string} clave Clave de la tarjeta reprogramada.
  * @property {() => number} azar Fuente de azar reproducible.
+ * @property {number} [requestRetention] Retención deseada de FSRS.
  */
 
-import { sumarDiasISO } from "./fechas.js";
+import { diasEntreISO, sumarDiasISO } from "./fechas.js";
 import { tarjetaDesdeJSON } from "../datos/tarjeta.js";
 
 const RANGOS_FUZZ_REVIEW = [
@@ -41,22 +51,16 @@ const RANGOS_FUZZ_REVIEW = [
   { inicio: 20, fin: Infinity, factor: 0.05 }
 ];
 const PESOS_DIA_FACIL = { normal: 1, suave: 0.5, minimo: 0 };
+const RETENCION_FSRS_POR_DEFECTO = 0.9;
 
-// Intervalo en días según confianza, acotado para no programar más allá del examen
-/**
- * Calcula el intervalo nominal para una calificación antes de limitarlo al examen.
- * @param {'hard'|'medium'|'easy'|'again'} nivel Nivel de confianza.
- * @param {number} diasRestantes Días que faltan para el examen.
- * @returns {number} Intervalo nominal en días.
- */
-function intervaloPorConfianza(nivel, diasRestantes) {
-  if (nivel === "medium") {
-    return Math.min(3, Math.max(2, Math.floor(diasRestantes / 3)));
-  }
-  if (nivel === "easy") {
-    return Math.min(5, Math.max(3, Math.floor(diasRestantes / 2)));
-  }
-  return 0;
+function fechaFsrs(fecha) {
+  const [anio, mes, dia] = fecha.split("-").map(Number);
+  return new Date(anio, mes - 1, dia, 12);
+}
+
+function estadoReview(tarjeta) {
+  return tarjeta.state === "Review"
+    || (!tarjeta.state && (tarjeta.madurez === "joven" || tarjeta.madurez === "madura"));
 }
 
 /**
@@ -99,7 +103,7 @@ function limitesFuzzReview(intervalo, minimo = 1, maximo = 36500) {
 function contarReviewsPorFecha(tarjetas, claveActual) {
   const cargaPorFecha = new Map();
   Object.entries(tarjetas).forEach(([clave, tarjeta]) => {
-    const esReview = tarjeta && (tarjeta.madurez === "joven" || tarjeta.madurez === "madura");
+    const esReview = tarjeta && estadoReview(tarjeta);
     if (clave === claveActual || !esReview || typeof tarjeta.proximaRevision !== "string") return;
     cargaPorFecha.set(tarjeta.proximaRevision, (cargaPorFecha.get(tarjeta.proximaRevision) || 0) + 1);
   });
@@ -187,53 +191,78 @@ function elegirIntervaloDiaFacil(min_ivl, max_ivl, hoy, diasFaciles, tarjetas, c
  * @param {'again'|'hard'|'medium'|'easy'} nivelConfianza Calificación elegida.
  * @param {number} diasRestantes Días que faltan para el examen.
  * @param {string} hoy Fecha de referencia AAAA-MM-DD.
- * @param {ContextoDiasFaciles|null} [contextoDiasFaciles=null] Configuración y estado para balancear Reviews.
+ * @param {ContextoDiasFaciles|null} [contextoDiasFaciles=null] Configuración para FSRS y balance de Reviews.
+ * @param {(tarjeta: Object<string, *>, ahora: Date, nivel: string, requestRetention: number) => Object<string, *>} calcularSiguienteEstadoFsrs Adaptador FSRS inyectado.
  * @returns {TarjetaAnki} Copia actualizada de la tarjeta.
  * @throws {Error} Si el nivel de confianza no está admitido.
  */
-function calcularNuevoEstadoTarjeta(tarjeta, nivelConfianza, diasRestantes, hoy, contextoDiasFaciles = null) {
-  const asi = Number(tarjeta.aciertosSeguidos) || 0;
-  const nueva = { ...tarjeta };
-
-  switch (nivelConfianza) {
-    case "again":
-      nueva.fallos = (Number(tarjeta.fallos) || 0) + 1;
-      nueva.aciertosSeguidos = 0;
-      nueva.intervaloDias = 0;
-      nueva.madurez = "aprendiendo";
-      nueva.proximaRevision = hoy;
-      break;
-
-    case "hard":
-      nueva.aciertosSeguidos = Math.max(1, asi);
-      nueva.intervaloDias = 1;
-      nueva.madurez = "aprendiendo";
-      nueva.proximaRevision = sumarDiasISO(hoy, 1);
-      break;
-
-    case "medium":
-      nueva.aciertosSeguidos = asi + 1;
-      nueva.intervaloDias = Math.max(1, Math.min(intervaloPorConfianza("medium", diasRestantes), diasRestantes));
-      nueva.madurez = nueva.aciertosSeguidos >= 2 ? "joven" : "aprendiendo";
-      nueva.proximaRevision = sumarDiasISO(hoy, nueva.intervaloDias);
-      break;
-
-    case "easy":
-      nueva.aciertosSeguidos = asi + 2;
-      nueva.intervaloDias = Math.max(1, Math.min(intervaloPorConfianza("easy", diasRestantes), diasRestantes));
-      nueva.madurez = nueva.aciertosSeguidos >= 3 ? "madura" : "joven";
-      nueva.proximaRevision = sumarDiasISO(hoy, nueva.intervaloDias);
-      break;
-
-    default:
-      throw new Error(`Nivel de confianza no válido: ${nivelConfianza}`);
+function calcularNuevoEstadoTarjeta(tarjeta, nivelConfianza, diasRestantes, hoy, contextoDiasFaciles = null, calcularSiguienteEstadoFsrs) {
+  if (!["again", "hard", "medium", "easy"].includes(nivelConfianza)) {
+    throw new Error(`Nivel de confianza no válido: ${nivelConfianza}`);
+  }
+  if (typeof calcularSiguienteEstadoFsrs !== "function") {
+    throw new Error("Se requiere inyectar el adaptador de FSRS.");
   }
 
-  const esReview = tarjeta.madurez === "joven" || tarjeta.madurez === "madura";
-  if (contextoDiasFaciles && esReview && nueva.intervaloDias >= 3) {
+  const original = tarjetaDesdeJSON(tarjeta);
+  const asi = Number(tarjeta.aciertosSeguidos) || 0;
+  const ultimaRevisionInferida = original.last_review
+    || (original.intervaloDias > 0 && /^\d{4}-\d{2}-\d{2}$/.test(original.proximaRevision)
+      ? sumarDiasISO(original.proximaRevision, -original.intervaloDias)
+      : original.introducida);
+  const due = /^\d{4}-\d{2}-\d{2}$/.test(original.proximaRevision)
+    ? original.proximaRevision
+    : hoy;
+  const tarjetaFsrs = calcularSiguienteEstadoFsrs({
+    due: fechaFsrs(due),
+    stability: original.stability,
+    difficulty: original.difficulty,
+    elapsed_days: ultimaRevisionInferida ? Math.max(0, diasEntreISO(ultimaRevisionInferida, hoy)) : original.elapsed_days,
+    scheduled_days: original.scheduled_days,
+    learning_steps: original.learning_steps,
+    reps: original.reps,
+    lapses: original.lapses,
+    state: original.state,
+    last_review: ultimaRevisionInferida ? fechaFsrs(ultimaRevisionInferida) : undefined
+  }, fechaFsrs(hoy), nivelConfianza, contextoDiasFaciles?.requestRetention ?? RETENCION_FSRS_POR_DEFECTO);
+  const estadoFsrs = tarjetaFsrs.state;
+  const dias = Number(diasRestantes);
+  const maximoExamen = Number.isFinite(dias) ? Math.max(1, Math.floor(dias)) : 36500;
+  let intervaloFinal = Math.min(maximoExamen, Math.max(0, tarjetaFsrs.scheduled_days));
+  let proximaRevision = sumarDiasISO(hoy, intervaloFinal);
+
+  const nueva = {
+    ...original,
+    estabilidad: tarjetaFsrs.stability,
+    dificultad: tarjetaFsrs.difficulty,
+    stability: tarjetaFsrs.stability,
+    difficulty: tarjetaFsrs.difficulty,
+    elapsed_days: 0,
+    scheduled_days: intervaloFinal,
+    reps: tarjetaFsrs.reps,
+    lapses: tarjetaFsrs.lapses,
+    learning_steps: tarjetaFsrs.learning_steps,
+    state: estadoFsrs,
+    last_review: hoy,
+    fallos: (Number(tarjeta.fallos) || 0) + (nivelConfianza === "again" ? 1 : 0),
+    aciertosSeguidos: nivelConfianza === "again"
+      ? 0
+      : nivelConfianza === "hard"
+        ? Math.max(1, asi)
+        : nivelConfianza === "easy"
+          ? asi + 2
+          : asi + 1,
+    intervaloDias: intervaloFinal,
+    proximaRevision
+  };
+  nueva.madurez = estadoFsrs === "Review"
+    ? (original.state === "Review" && original.madurez === "madura" ? "madura" : "joven")
+    : "aprendiendo";
+
+  if (contextoDiasFaciles && estadoFsrs === "Review" && intervaloFinal >= 3) {
     const { diasFaciles, tarjetas, clave, azar } = contextoDiasFaciles;
-    const { min_ivl, max_ivl } = limitesFuzzReview(nueva.intervaloDias, 1, diasRestantes);
-    nueva.intervaloDias = elegirIntervaloDiaFacil(
+    const { min_ivl, max_ivl } = limitesFuzzReview(intervaloFinal, 1, maximoExamen);
+    intervaloFinal = elegirIntervaloDiaFacil(
       min_ivl,
       max_ivl,
       hoy,
@@ -242,11 +271,15 @@ function calcularNuevoEstadoTarjeta(tarjeta, nivelConfianza, diasRestantes, hoy,
       clave,
       azar
     );
-    nueva.proximaRevision = sumarDiasISO(hoy, nueva.intervaloDias);
+    nueva.intervaloDias = intervaloFinal;
+    nueva.scheduled_days = intervaloFinal;
+    nueva.proximaRevision = sumarDiasISO(hoy, intervaloFinal);
+    proximaRevision = nueva.proximaRevision;
   }
 
   if (!tarjeta.introducida && tarjeta.madurez === "nueva") nueva.introducida = hoy; // día en que se estudió por 1ª vez
   nueva.ultimaRevision = hoy;
+  nueva.proximaRevision = proximaRevision;
   return tarjetaDesdeJSON(nueva);
 }
 
@@ -275,17 +308,31 @@ function normalizarTiempoSeg(tiempoSegundos) {
  * @param {string} hoy Fecha de referencia AAAA-MM-DD.
  * @param {Object<string, *> | null} [config=null] Configuración Anki actual.
  * @param {(() => number) | null} [azar=null] Fuente de azar inyectada.
+ * @param {(tarjeta: Object<string, *>, ahora: Date, nivel: string, requestRetention: number) => Object<string, *>} calcularSiguienteEstadoFsrs Adaptador FSRS inyectado.
  * @returns {Object<string, *>} Copia actualizada del progreso.
  * @throws {Error} Si la tarjeta no existe o el nivel no es válido.
  */
-function calcularProgresoCalificarTarjetaAnki(progreso, clave, nivelConfianza, tiempoSegundos, acierto, diasRestantes, hoy, config = null, azar = null) {
+function calcularProgresoCalificarTarjetaAnki(progreso, clave, nivelConfianza, tiempoSegundos, acierto, diasRestantes, hoy, config = null, azar = null, calcularSiguienteEstadoFsrs) {
   const tarjeta = progreso._tarjetas && progreso._tarjetas[clave];
   if (!tarjeta) throw new Error(`La tarjeta ${clave} no existe en el mazo`);
 
   const contextoDiasFaciles = config
-    ? { diasFaciles: config.diasFaciles, tarjetas: progreso._tarjetas, clave, azar }
+    ? {
+      diasFaciles: config.diasFaciles,
+      tarjetas: progreso._tarjetas,
+      clave,
+      azar,
+      ...(Number.isFinite(config.requestRetention) ? { requestRetention: config.requestRetention } : {})
+    }
     : null;
-  const nueva = calcularNuevoEstadoTarjeta(tarjeta, nivelConfianza, diasRestantes, hoy, contextoDiasFaciles);
+  const nueva = calcularNuevoEstadoTarjeta(
+    tarjeta,
+    nivelConfianza,
+    diasRestantes,
+    hoy,
+    contextoDiasFaciles,
+    calcularSiguienteEstadoFsrs
+  );
 
   const revisionesPrevias = Number(tarjeta.revisiones) || 0;
   nueva.revisiones = revisionesPrevias + 1;
@@ -333,7 +380,6 @@ function revisionesDeTarjeta(t) {
 }
 
 export {
-  intervaloPorConfianza,
   limitesFuzzReview,
   elegirIntervaloDiaFacil,
   calcularNuevoEstadoTarjeta,

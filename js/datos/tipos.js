@@ -8,6 +8,15 @@
  * @property {number} intervaloDias
  * @property {number|undefined} estabilidad
  * @property {number|undefined} dificultad
+ * @property {number} stability
+ * @property {number} difficulty
+ * @property {number} elapsed_days
+ * @property {number} scheduled_days
+ * @property {number} reps
+ * @property {number} lapses
+ * @property {number} learning_steps
+ * @property {'New'|'Learning'|'Review'|'Relearning'} state
+ * @property {string|undefined} last_review
  * @property {string} proximaRevision
  * @property {string|undefined} categoria
  * @property {number|undefined} revisiones

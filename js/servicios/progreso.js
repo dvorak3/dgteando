@@ -38,6 +38,7 @@ import {
   obtenerProgreso,
   guardarProgreso
 } from "../infra/almacen-local.js";
+import { calcularSiguienteEstadoFsrs } from "../infra/fsrs.js";
 
 const FECHA_EXAMEN_DEFECTO = "2026-12-10";
 configurarFusionProgreso(fusionarNotasEnProgreso);
@@ -179,7 +180,8 @@ async function persistirResultadoTest(claveTest, aciertos, fallos, total, indice
       preguntas,
       hoy,
       dias,
-      categoriasPorIndice
+      categoriasPorIndice,
+      calcularSiguienteEstadoFsrs
     )
     : calcularProgresoGuardarResultadoTest(
       progreso,
@@ -192,6 +194,7 @@ async function persistirResultadoTest(claveTest, aciertos, fallos, total, indice
       hoy,
       dias,
       categoriasPorIndice,
+      calcularSiguienteEstadoFsrs,
       fechaActividad
     );
   return await guardarProgreso(nuevoProgreso);

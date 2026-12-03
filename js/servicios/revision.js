@@ -59,6 +59,7 @@ import {
 } from "../motor/cola-repaso.js";
 import { normalizarCategoriaDGT, obtenerTemaDGT } from "../motor/categorias.js";
 import { obtenerProgreso, guardarProgreso } from "../infra/almacen-local.js";
+import { calcularSiguienteEstadoFsrs } from "../infra/fsrs.js";
 import { obtenerConfigAnki, calcularDiasHastaExamen } from "./progreso.js";
 import { categoriaDePregunta, obtenerTarjetas } from "./mazo.js";
 
@@ -69,7 +70,8 @@ function contextoProgramacionDiaFacil(clave, nivel, hoy, tarjetas, config) {
     diasFaciles: config.diasFaciles,
     tarjetas,
     clave,
-    azar: crearAzarSembrado(`${clave}|${revisiones}|${hoy}|${nivel}`)
+    azar: crearAzarSembrado(`${clave}|${revisiones}|${hoy}|${nivel}`),
+    ...(Number.isFinite(config.requestRetention) ? { requestRetention: config.requestRetention } : {})
   };
 }
 
@@ -88,7 +90,14 @@ function previsualizarIntervalosTarjeta(clave) {
   const resultado = {};
   ["hard", "medium", "easy", "again"].forEach((nivel) => {
     const contexto = contextoProgramacionDiaFacil(clave, nivel, hoy, tarjetas, config);
-    resultado[nivel] = calcularNuevoEstadoTarjeta(tarjeta, nivel, dias, hoy, contexto).intervaloDias;
+    resultado[nivel] = calcularNuevoEstadoTarjeta(
+      tarjeta,
+      nivel,
+      dias,
+      hoy,
+      contexto,
+      calcularSiguienteEstadoFsrs
+    ).intervaloDias;
   });
   return resultado;
 }
@@ -116,7 +125,8 @@ function calificarTarjetaAnki(clave, nivelConfianza, tiempoSegundos, acierto) {
     calcularDiasHastaExamen(),
     hoy,
     config,
-    contexto.azar
+    contexto.azar,
+    calcularSiguienteEstadoFsrs
   );
   guardarProgreso(nuevoProgreso);
   return nuevoProgreso._tarjetas[clave];
@@ -149,7 +159,8 @@ function registrarFallosEnMazo(progreso, testId, indicesFallados, preguntas = nu
     preguntas,
     hoy,
     dias,
-    categoriasPorIndice
+    categoriasPorIndice,
+    calcularSiguienteEstadoFsrs
   );
   Object.assign(tarjetasActuales, nuevoProgreso._tarjetas);
 }
