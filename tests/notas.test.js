@@ -17,11 +17,11 @@ function tarjeta(nota, notaActualizadaEn, extra = {}) {
   };
 }
 
-test("normalizarNota recorta espacios y limita a 280 caracteres", () => {
+test("normalizarNota recorta espacios y limita a 600 caracteres", () => {
   const larga = "x".repeat(NOTA_MAX + 20);
-  assert.equal(normalizarNota(larga).length, 280);
-  assert.equal(normalizarNota("x".repeat(280)).length, 280);
-  assert.equal(normalizarNota("x".repeat(281)).length, 280);
+  assert.equal(normalizarNota(larga).length, 600);
+  assert.equal(normalizarNota("x".repeat(600)).length, 600);
+  assert.equal(normalizarNota("x".repeat(601)).length, 600);
   assert.equal(normalizarNota("   \t "), undefined);
   assert.equal(normalizarNota(42), undefined);
   assert.equal(normalizarNota(""), undefined);
