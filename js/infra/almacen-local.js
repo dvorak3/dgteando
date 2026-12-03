@@ -15,7 +15,6 @@ const STORAGE_KEY = "progreso_tests";
 const STORAGE_SYNC_KEY = "progreso_tests_ultima_sincronizacion";
 const STORAGE_PENDING_KEY = "progreso_tests_pendiente";
 const USER_ROW_ID = "mi_progreso";
-const DEBOUNCE_MS = 10_000;
 let fusionarProgresoConfigurado = null;
 
 /**
@@ -39,8 +38,6 @@ function crearAlmacenLocal({
   getLocalStorage = () => globalThis.localStorage,
   getFetch = () => globalThis.fetch,
   getNow = () => Date.now(),
-  setTimer = (callback, delay) => globalThis.setTimeout(callback, delay),
-  clearTimer = (timer) => globalThis.clearTimeout(timer),
   getDocument = () => globalThis.document,
   getWindow = () => globalThis.window,
   getFusionarProgreso = () => fusionarProgresoConfigurado,
@@ -48,7 +45,6 @@ function crearAlmacenLocal({
   logError = (...args) => console.error(...args)
 } = {}) {
   let ultimaSincronizacionOk = true;
-  let temporizador = null;
   let revision = 0;
   let hayPendiente = false;
   let sincronizacionEnCurso = null;
@@ -96,21 +92,11 @@ function crearAlmacenLocal({
     }
   }
 
-  function programarSubida() {
-    if (temporizador !== null) clearTimer(temporizador);
-    temporizador = setTimer(() => {
-      temporizador = null;
-      void vaciarProgreso().catch((error) => {
-        logError("Error guardando en Supabase:", error);
-      });
-    }, DEBOUNCE_MS);
-  }
-
   function restaurarPendiente() {
-    if (hayPendiente || leerAlmacen().getItem(STORAGE_PENDING_KEY) !== "true") return;
+    if (hayPendiente || leerAlmacen().getItem(STORAGE_PENDING_KEY) !== "true") return false;
     hayPendiente = true;
     revision += 1;
-    programarSubida();
+    return true;
   }
 
   function marcaEsMasNueva(marcaNube, marcaLocal) {
@@ -165,7 +151,11 @@ function crearAlmacenLocal({
    * @returns {Promise<boolean>} Si se descargó y fusionó el documento remoto.
    */
   function sincronizarDesdeNube() {
-    restaurarPendiente();
+    if (restaurarPendiente()) {
+      void vaciarProgreso().catch((error) => {
+        logError("Error guardando en Supabase:", error);
+      });
+    }
     if (sincronizacionNubeEnCurso) return sincronizacionNubeEnCurso;
     const tarea = (async () => {
       try {
@@ -296,8 +286,6 @@ function crearAlmacenLocal({
         if (revisionEnviada === revision) {
           hayPendiente = false;
           limpiarPendientePersistido();
-        } else {
-          break;
         }
       } catch (error) {
         logError("Error guardando en Supabase:", error);
@@ -317,10 +305,6 @@ function crearAlmacenLocal({
 
   function vaciarProgreso({ keepalive = false } = {}) {
     restaurarPendiente();
-    if (temporizador !== null) {
-      clearTimer(temporizador);
-      temporizador = null;
-    }
     if (sincronizacionEnCurso) {
       return sincronizacionEnCurso.then((resultado) => (
         resultado && hayPendiente
@@ -344,7 +328,9 @@ function crearAlmacenLocal({
     hayPendiente = true;
     revision += 1;
     const promesa = new Promise((resolve) => promesasPendientes.push(resolve));
-    programarSubida();
+    void vaciarProgreso().catch((error) => {
+      logError("Error guardando en Supabase:", error);
+    });
     return promesa;
   }
 
@@ -414,7 +400,6 @@ export {
   STORAGE_SYNC_KEY,
   STORAGE_PENDING_KEY,
   USER_ROW_ID,
-  DEBOUNCE_MS,
   crearAlmacenLocal,
   configurarFusionProgreso,
   obtenerProgreso,

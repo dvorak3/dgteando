@@ -4,7 +4,7 @@
  */
 
 // Clave de tarjeta: "070_04" = test 70, pregunta nº 4 (preguntaIdx 3)
-const NOTA_MAX = 600;
+const NOTA_MAX = 1000;
 
 /**
  * Construye la clave estable de una tarjeta a partir de sus índices.

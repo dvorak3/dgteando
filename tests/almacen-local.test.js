@@ -6,7 +6,6 @@ const require = createRequire(import.meta.url);
 globalThis.WebSocket = require("ws");
 const {
   crearAlmacenLocal,
-  DEBOUNCE_MS,
   STORAGE_KEY,
   STORAGE_PENDING_KEY,
   STORAGE_SYNC_KEY
@@ -28,30 +27,7 @@ function crearAlmacenMemoria(datos = {}) {
 }
 
 function crearReloj(inicial = Date.parse("2026-12-02T12:00:00.000Z")) {
-  let ahora = inicial;
-  let siguienteId = 0;
-  const tareas = new Map();
-  return {
-    getNow: () => ahora,
-    setTimer(callback, delay) {
-      const id = ++siguienteId;
-      tareas.set(id, { callback, vence: ahora + delay });
-      return id;
-    },
-    clearTimer(id) {
-      tareas.delete(id);
-    },
-    avanzar(ms) {
-      ahora += ms;
-      const vencidas = [...tareas.entries()]
-        .filter(([, tarea]) => tarea.vence <= ahora)
-        .sort(([, primera], [, segunda]) => primera.vence - segunda.vence);
-      vencidas.forEach(([id, tarea]) => {
-        tareas.delete(id);
-        tarea.callback();
-      });
-    }
-  };
+  return { getNow: () => inicial };
 }
 
 function crearEventos() {
@@ -152,8 +128,6 @@ function crearPrueba({
       return { ok: true, status: 204 };
     },
     getNow: reloj.getNow,
-    setTimer: reloj.setTimer,
-    clearTimer: reloj.clearTimer,
     getDocument: () => documento,
     getWindow: () => ventana,
     getFusionarProgreso,
@@ -173,41 +147,20 @@ function datosLocales(progreso, marca = "2026-12-02T12:00:00.000Z") {
   };
 }
 
-test("varios guardados seguidos suben una vez al vencer los 10 segundos", async () => {
+test("varios guardados seguidos se sincronizan sin esperar un temporizador", async () => {
   const prueba = crearPrueba({
     datosLocales: datosLocales({ valor: 0 }),
     filaNube: { updated_at: "2026-12-02T12:00:00.000Z", datos: {} }
   });
   const promesaPrimera = prueba.api.guardarProgreso({ valor: 1 });
-  prueba.reloj.avanzar(5_000);
   const promesaSegunda = prueba.api.guardarProgreso({ valor: 2 });
-  prueba.reloj.avanzar(DEBOUNCE_MS - 1);
   await asentarPromesas();
-  assert.equal(prueba.nube.subidas.length, 0);
-
-  prueba.reloj.avanzar(1);
+  assert.ok(prueba.nube.subidas.length > 0);
   await Promise.all([promesaPrimera, promesaSegunda]);
-  assert.equal(prueba.nube.subidas.length, 1);
-  assert.deepEqual(prueba.nube.subidas[0].datos, { valor: 2 });
+  assert.deepEqual(prueba.nube.obtenerFila().datos, { valor: 2 });
 });
 
-test("cada guardado reinicia el temporizador de debounce", async () => {
-  const prueba = crearPrueba({
-    datosLocales: datosLocales({ valor: 0 }),
-    filaNube: { updated_at: "2026-12-02T12:00:00.000Z", datos: {} }
-  });
-  const promesa = prueba.api.guardarProgreso({ valor: 1 });
-  prueba.reloj.avanzar(DEBOUNCE_MS - 1);
-  prueba.api.guardarProgreso({ valor: 2 });
-  prueba.reloj.avanzar(1);
-  await asentarPromesas();
-  assert.equal(prueba.nube.subidas.length, 0);
-  prueba.reloj.avanzar(DEBOUNCE_MS - 1);
-  await promesa;
-  assert.equal(prueba.nube.subidas.length, 1);
-});
-
-test("esperarGuardadoProgreso vacía inmediatamente el debounce pendiente", async () => {
+test("esperarGuardadoProgreso espera una sincronización ya iniciada", async () => {
   const prueba = crearPrueba({
     datosLocales: datosLocales({}),
     filaNube: { updated_at: "2026-12-02T12:00:00.000Z", datos: {} }
@@ -217,8 +170,6 @@ test("esperarGuardadoProgreso vacía inmediatamente el debounce pendiente", asyn
 
   assert.equal(await espera, true);
   assert.equal(await guardado, true);
-  assert.equal(prueba.nube.subidas.length, 1);
-  prueba.reloj.avanzar(DEBOUNCE_MS);
   assert.equal(prueba.nube.subidas.length, 1);
 });
 
@@ -236,7 +187,7 @@ test("una marca local pendiente se reintenta tras recrear el almacenamiento", as
   assert.equal(prueba.almacen.getItem(STORAGE_PENDING_KEY), null);
 });
 
-test("un guardado durante una subida respeta su propio debounce", async () => {
+test("un guardado durante una subida se sincroniza al terminar la subida activa", async () => {
   let liberarPrimeraSubida;
   const primeraSubidaBloqueada = new Promise((resolve) => {
     liberarPrimeraSubida = resolve;
@@ -249,12 +200,9 @@ test("un guardado durante una subida respeta su propio debounce", async () => {
     }
   });
   const primerGuardado = prueba.api.guardarProgreso({ valor: 1 });
-  prueba.reloj.avanzar(DEBOUNCE_MS);
-  await asentarPromesas();
-  const segundoGuardado = prueba.api.guardarProgreso({ valor: 2 });
-  prueba.reloj.avanzar(DEBOUNCE_MS);
   await asentarPromesas();
   assert.equal(prueba.nube.subidas.length, 1);
+  const segundoGuardado = prueba.api.guardarProgreso({ valor: 2 });
 
   liberarPrimeraSubida();
   await Promise.all([primerGuardado, segundoGuardado]);
@@ -262,15 +210,17 @@ test("un guardado durante una subida respeta su propio debounce", async () => {
   assert.deepEqual(prueba.nube.subidas[1].datos, { valor: 2 });
 });
 
-test("visibilitychange hidden vacía lo pendiente con una petición keepalive", async () => {
+test("visibilitychange hidden sincroniza pendientes restaurados con keepalive", async () => {
   const prueba = crearPrueba({
-    datosLocales: datosLocales({}),
+    datosLocales: {
+      ...datosLocales({ valor: "local" }),
+      [STORAGE_PENDING_KEY]: "true"
+    },
     filaNube: { updated_at: "2026-12-02T12:00:00.000Z", datos: {} }
   });
-  const guardado = prueba.api.guardarProgreso({ valor: "local" });
   prueba.documento.visibilityState = "hidden";
   prueba.documento.emitir("visibilitychange");
-  await guardado;
+  assert.equal(await prueba.api.esperarGuardadoProgreso(), true);
 
   assert.equal(prueba.solicitudesKeepalive.length, 1);
   assert.equal(prueba.solicitudesKeepalive[0].opciones.keepalive, true);
@@ -365,7 +315,6 @@ test("un fallo de red conserva el progreso local y marca la sincronización fall
     erroresSubida: [new Error("sin red")]
   });
   const guardado = prueba.api.guardarProgreso({ valor: "pendiente" });
-  prueba.reloj.avanzar(DEBOUNCE_MS);
 
   assert.equal(await guardado, false);
   assert.equal(prueba.api.ultimaSincronizacionOk, false);
@@ -388,7 +337,6 @@ test("un cambio concurrente al fallar la subida se fusiona y reintenta una vez",
     getFusionarProgreso: () => (local, nube) => ({ ...nube, ...local })
   });
   const guardado = prueba.api.guardarProgreso({ valorLocal: "conservar" });
-  prueba.reloj.avanzar(DEBOUNCE_MS);
 
   assert.equal(await guardado, true);
   assert.equal(prueba.nube.subidas.length, 2);
