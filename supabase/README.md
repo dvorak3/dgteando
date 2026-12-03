@@ -46,7 +46,7 @@ En **Settings → Secrets and variables → Actions** del repositorio, crea:
 
 El workflow `.github/workflows/aplicar-flags.yml` se inicia con el dispatch o manualmente. Aplica los JSON y las imágenes, hace push si hay cambios y solo entonces marca las filas de Supabase como aplicadas. Si falla el push, los flags permanecen pendientes.
 
-## Ejecución manual local (Node.js 20+)
+## Ejecución manual local (Node.js 24+)
 
 ```sh
 SUPABASE_URL="https://<PROJECT>.supabase.co" \

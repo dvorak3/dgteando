@@ -3,7 +3,22 @@
  * @remarks Adaptador de infraestructura entre el dominio y ts-fsrs.
  */
 
-import { fsrs, generatorParameters, Rating, State } from "ts-fsrs";
+import {
+  Rating,
+  dateChrono,
+  defineScheduler,
+  schedulerDesiredRetentionMiddleware,
+  schedulerFuzzingMiddleware,
+  schedulerLearningStepsMiddleware,
+  schedulerMaximumIntervalMiddleware,
+  schedulerMonotonicIntervalMiddleware,
+  schedulerScheduledDaysMiddleware,
+  schedulerStatsMiddleware
+} from "ts-fsrs";
+import {
+  FSRS5Model,
+  FSRS5_DEFAULT_WEIGHTS
+} from "ts-fsrs/models/fsrs-5";
 
 const CALIFICACION_FSRS = {
   again: Rating.Again,
@@ -11,12 +26,80 @@ const CALIFICACION_FSRS = {
   medium: Rating.Good,
   easy: Rating.Easy
 };
-const NOMBRE_ESTADO_FSRS = {
-  [State.New]: "New",
-  [State.Learning]: "Learning",
-  [State.Review]: "Review",
-  [State.Relearning]: "Relearning"
-};
+const NOMBRE_ESTADO_FSRS = [
+  "New",
+  "Learning",
+  "Review",
+  "Relearning"
+];
+const ESTADO_SCHEDULER = [
+  "new",
+  "learning",
+  "review",
+  "relearning"
+];
+
+const scheduler = defineScheduler({
+  model: FSRS5Model,
+  chrono: dateChrono
+})
+  .use(schedulerDesiredRetentionMiddleware)
+  .use(schedulerLearningStepsMiddleware)
+  .use(schedulerScheduledDaysMiddleware)
+  .use(schedulerFuzzingMiddleware)
+  .use(schedulerMaximumIntervalMiddleware)
+  .use(schedulerMonotonicIntervalMiddleware)
+  .use(schedulerStatsMiddleware)
+  .create({
+    config: {
+      weights: FSRS5_DEFAULT_WEIGHTS,
+      desiredRetention: 0.9,
+      enableShortTerm: true,
+      fractionalDays: false,
+      enableFuzz: false,
+      maximumInterval: 36500,
+      learningSteps: ["1m", "10m"],
+      relearningSteps: ["10m"],
+      graduatingInterval: 1
+    }
+  });
+
+function fechaScheduler(valor, respaldo) {
+  if (valor instanceof Date && Number.isFinite(valor.getTime())) return valor;
+  if (typeof valor === "string") {
+    const fecha = new Date(`${valor.slice(0, 10)}T12:00:00.000Z`);
+    if (Number.isFinite(fecha.getTime())) return fecha;
+  }
+  return respaldo;
+}
+
+function tarjetaScheduler(tarjeta, ahora) {
+  const estado = typeof tarjeta.state === "string"
+    ? Math.max(0, ["New", "Learning", "Review", "Relearning"].indexOf(tarjeta.state))
+    : Number.isFinite(tarjeta.state) ? Number(tarjeta.state) : 0;
+  const estadoValido = Number.isInteger(estado) && estado >= 0 && estado <= 3 ? estado : 0;
+  const due = fechaScheduler(tarjeta.due, ahora);
+  const lastReview = fechaScheduler(tarjeta.last_review, null);
+  const testId = Number(tarjeta.testId);
+  const preguntaIdx = Number(tarjeta.preguntaIdx);
+  const cardId = Number.isFinite(testId) && Number.isFinite(preguntaIdx)
+    ? `${String(testId).padStart(3, "0")}_${String(preguntaIdx + 1).padStart(2, "0")}`
+    : typeof tarjeta.cardId === "string" ? tarjeta.cardId : "unknown";
+
+  return {
+    stability: Number.isFinite(tarjeta.stability) ? tarjeta.stability : 0,
+    difficulty: Number.isFinite(tarjeta.difficulty) ? tarjeta.difficulty : 0,
+    state: estadoValido,
+    scheduleStatus: ESTADO_SCHEDULER[estadoValido],
+    dueAt: due,
+    lastReviewAt: lastReview,
+    cardId,
+    reps: Number.isFinite(tarjeta.reps) ? tarjeta.reps : 0,
+    lapses: Number.isFinite(tarjeta.lapses) ? tarjeta.lapses : 0,
+    scheduledDays: Number.isFinite(tarjeta.scheduled_days) ? tarjeta.scheduled_days : 0,
+    learningStep: Number.isFinite(tarjeta.learning_steps) ? tarjeta.learning_steps : 0
+  };
+}
 
 /**
  * Calcula una transición del scheduler oficial con fuzz desactivado.
@@ -33,14 +116,29 @@ function calcularSiguienteEstadoFsrs(tarjeta, ahora, nivel, requestRetention) {
     throw new Error("La retención deseada de FSRS debe estar entre 0 y 1.");
   }
 
-  const scheduler = fsrs(generatorParameters({
-    request_retention: requestRetention,
-    enable_fuzz: false
-  }));
-  const resultado = scheduler.next(tarjeta, ahora, rating).card;
+  scheduler.config.desiredRetention = {
+    1: requestRetention,
+    2: requestRetention,
+    3: requestRetention,
+    4: requestRetention
+  };
+  const resultado = scheduler.review({
+    card: tarjetaScheduler(tarjeta, ahora),
+    grade: rating,
+    now: ahora
+  }).card;
   return {
-    ...resultado,
-    state: NOMBRE_ESTADO_FSRS[resultado.state]
+    stability: resultado.stability,
+    difficulty: resultado.difficulty,
+    elapsed_days: 0,
+    scheduled_days: resultado.scheduledDays,
+    reps: resultado.reps,
+    lapses: resultado.lapses,
+    learning_steps: resultado.learningStep,
+    state: NOMBRE_ESTADO_FSRS[resultado.state] ?? "New",
+    last_review: resultado.lastReviewAt instanceof Date
+      ? resultado.lastReviewAt.toISOString().slice(0, 10)
+      : undefined
   };
 }
 

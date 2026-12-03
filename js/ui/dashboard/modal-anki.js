@@ -50,7 +50,9 @@ export function crearModalAnki({
   const btnConfigAnki = document.getElementById('btnConfigAnki');
   const ankiRadiosModo = document.querySelectorAll('input[name="ankiModoLimite"]');
   const ankiCampoPersonalizado = document.getElementById('ankiCampoPersonalizado');
+  const ankiSelectLimiteDiario = document.getElementById('ankiLimiteDiarioSelect');
   const ankiInputLimiteDiario = document.getElementById('ankiLimiteDiario');
+  const btnAnkiLimiteManual = document.getElementById('btnAnkiLimiteManual');
   /** @type {NodeListOf<HTMLButtonElement>} */
   const ankiBotonesDiasFaciles = document.querySelectorAll('.anki-dia-facil');
   const ankiChkEstricto = document.getElementById('ankiLimiteEstricto');
@@ -132,6 +134,19 @@ export function crearModalAnki({
     ankiMantMsg.className = 'anki-mant-msg' + (tipo ? ` ${tipo}` : '');
   }
 
+  const LIMITES_DIARIOS_PREDEFINIDOS = [5, 10, 20, 30, 50, 100, 200];
+
+  /**
+   * Alterna entre el selector predefinido y el cuadro numérico manual.
+   * @param {boolean} manual
+   * @returns {void}
+   */
+  function establecerModoLimiteManual(manual) {
+    ankiInputLimiteDiario.hidden = !manual;
+    ankiSelectLimiteDiario.hidden = manual;
+    btnAnkiLimiteManual.textContent = manual ? 'Elegir de la lista' : 'Quiero escribirlo yo >';
+  }
+
   /**
    * Carga en el formulario los valores de la configuración Anki guardada.
    * @returns {void}
@@ -140,6 +155,12 @@ export function crearModalAnki({
     const cfg = obtenerConfigAnki();
     ankiRadiosModo.forEach(r => { r.checked = r.value === cfg.modoLimite; });
     ankiInputLimiteDiario.value = cfg.limiteDiario;
+    if (LIMITES_DIARIOS_PREDEFINIDOS.includes(cfg.limiteDiario)) {
+      ankiSelectLimiteDiario.value = String(cfg.limiteDiario);
+      establecerModoLimiteManual(false);
+    } else {
+      establecerModoLimiteManual(true);
+    }
     pintarDiasFaciles(cfg.diasFaciles);
     ankiChkEstricto.checked = cfg.limiteEstricto;
     ankiChkSinLimiteNuevas.checked = cfg.limiteNuevas === 0;
@@ -191,16 +212,22 @@ export function crearModalAnki({
 
     let limiteDiario = previa.limiteDiario;
     if (modo === 'personalizado') {
-      const n = enteroPositivo(ankiInputLimiteDiario.value);
-      if (n === null) {
-        ankiInputLimiteDiario.classList.add('invalido');
-        ankiEstadoGuardado.textContent = 'Introduce un límite diario entre 1 y 999.';
-        ankiInputLimiteDiario.focus();
-        return;
+      if (!ankiInputLimiteDiario.hidden) {
+        const n = enteroPositivo(ankiInputLimiteDiario.value);
+        if (n === null || n > 200) {
+          ankiInputLimiteDiario.classList.add('invalido');
+          ankiEstadoGuardado.textContent = 'Introduce un límite diario entre 1 y 200.';
+          ankiInputLimiteDiario.focus();
+          return;
+        }
+        limiteDiario = n;
+      } else {
+        limiteDiario = Number(ankiSelectLimiteDiario.value) || previa.limiteDiario;
       }
-      limiteDiario = n;
     } else {
-      limiteDiario = enteroPositivo(ankiInputLimiteDiario.value) || previa.limiteDiario;
+      limiteDiario = !ankiInputLimiteDiario.hidden
+        ? (enteroPositivo(ankiInputLimiteDiario.value) || previa.limiteDiario)
+        : (Number(ankiSelectLimiteDiario.value) || previa.limiteDiario);
     }
 
     let limiteNuevas = 0;
@@ -318,6 +345,22 @@ export function crearModalAnki({
   btnConfigAnki.addEventListener('click', (e) => {
     e.stopPropagation();
     abrir();
+  });
+  btnAnkiLimiteManual.addEventListener('click', () => {
+    const pasarAManual = ankiInputLimiteDiario.hidden;
+    if (pasarAManual) {
+      ankiInputLimiteDiario.value = ankiSelectLimiteDiario.value;
+      establecerModoLimiteManual(true);
+      ankiInputLimiteDiario.focus();
+    } else {
+      const n = enteroPositivo(ankiInputLimiteDiario.value);
+      if (n !== null && LIMITES_DIARIOS_PREDEFINIDOS.includes(n)) {
+        ankiSelectLimiteDiario.value = String(n);
+      }
+      ankiInputLimiteDiario.classList.remove('invalido');
+      establecerModoLimiteManual(false);
+      ankiSelectLimiteDiario.focus();
+    }
   });
   document.getElementById('btnCerrarModalAnki').addEventListener('click', cerrar);
   btnAnkiCancelar.addEventListener('click', cerrar);
