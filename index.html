@@ -22,7 +22,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="css/variables.css?v=12">
   <link rel="stylesheet" href="css/componentes.css?v=16">
-  <link rel="stylesheet" href="css/index.css?v=38">
+  <link rel="stylesheet" href="css/index.css?v=39">
   <!-- Fuente (ya no hay @import dentro de los CSS) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap">
 </head>
@@ -336,7 +336,7 @@
         <section class="anki-cfg-seccion">
           <div class="anki-dias-faciles-titulo">
             <h3 class="anki-cfg-titulo"><span class="anki-cfg-num">5</span> Días fáciles</h3>
-            <span class="anki-dias-faciles-instruccion">Pulsa un día para cambiarlo</span>
+            <span class="anki-dias-faciles-instruccion">Pulsa un día para alternarlo</span>
           </div>
           <div class="anki-dias-faciles" id="ankiDiasFaciles" role="group" aria-label="Estado de cada día de la semana">
             <button type="button" class="anki-dia-facil" data-dia-facil="0" data-estado="normal" aria-pressed="false" aria-label="Lunes: Normal">
@@ -375,6 +375,7 @@
               <span class="anki-dia-facil-estado">Normal</span>
             </button>
           </div>
+          <p class="anki-dias-faciles-leyenda">Normal: ritmo habitual · Suave: mitad de carga · Mínimo: repaso básico diario</p>
         </section>
 
         <!-- Mantenimiento -->

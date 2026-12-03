@@ -215,9 +215,26 @@ test('cicla los días fáciles entre normal, suave y mínimo y conserva la selec
   const sabado = page.locator('.anki-dia-facil').nth(5);
   await expect(page.locator('.anki-dia-facil')).toHaveCount(7);
   await expect(sabado).toHaveAttribute('aria-label', 'Sábado: Normal');
+  await expect(page.locator('.anki-dias-faciles-instruccion')).toHaveText('Pulsa un día para alternarlo');
+  await expect(page.locator('.anki-dias-faciles-leyenda')).toContainText('Normal: ritmo habitual');
+  await expect(page.locator('.anki-dias-faciles-leyenda')).toContainText('Suave: mitad de carga');
+  await expect(page.locator('.anki-dias-faciles-leyenda')).toContainText('Mínimo: repaso básico diario');
+
+  const margenesTarjetas = await page.locator('#ankiDiasFaciles').evaluate((grid) => {
+    const titulo = grid.parentElement.querySelector('.anki-dias-faciles-titulo').getBoundingClientRect();
+    const tarjetas = grid.getBoundingClientRect();
+    return {
+      izquierdo: Math.abs(tarjetas.left - titulo.left),
+      derecho: Math.abs(titulo.right - tarjetas.right)
+    };
+  });
+  expect(margenesTarjetas.izquierdo).toBeLessThan(1);
+  expect(margenesTarjetas.derecho).toBeLessThan(1);
 
   await sabado.click();
   await expect(sabado).toHaveAttribute('data-estado', 'suave');
+  await expect(sabado).toHaveCSS('border-top-color', 'rgb(48, 127, 226)');
+  const colorBordeAzul = await sabado.evaluate((elemento) => getComputedStyle(elemento).borderTopColor);
   await expect.poll(() => sabado.locator('.anki-dia-facil-progreso').evaluate((relleno) =>
     relleno.getBoundingClientRect().height / relleno.parentElement.getBoundingClientRect().height
   )).toBeCloseTo(0.5, 1);
@@ -225,6 +242,7 @@ test('cicla los días fáciles entre normal, suave y mínimo y conserva la selec
   await sabado.click();
   await expect(sabado).toHaveAttribute('data-estado', 'minimo');
   await expect(sabado).toHaveCSS('border-style', 'dashed');
+  await expect(sabado).toHaveCSS('border-top-color', colorBordeAzul);
   await expect(sabado.locator('.anki-dia-facil-estado')).toHaveText('Mínimo');
 
   await sabado.click();

@@ -980,16 +980,16 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
 }
 
 .anki-dias-faciles {
+  width: 100%;
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 8px;
-  max-width: 430px;
 }
 
 .anki-dia-facil {
   min-width: 0;
-  min-height: 104px;
-  padding: 8px 3px 7px;
+  min-height: 112px;
+  padding: 10px 4px 8px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1018,13 +1018,13 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
 }
 
 .anki-dia-facil[data-estado="minimo"] {
-  border-style: dashed;
+  border: 1px dashed var(--primario);
   background-color: transparent;
 }
 
 .anki-dia-facil-barra {
-  width: 12px;
-  height: 52px;
+  width: 14px;
+  height: 56px;
   display: flex;
   align-items: flex-end;
   overflow: hidden;
@@ -1067,6 +1067,14 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
   line-height: 1.1;
   text-align: center;
   overflow-wrap: anywhere;
+}
+
+.anki-dias-faciles-leyenda {
+  margin: 8px 0 0;
+  color: var(--texto-secundario);
+  font-size: var(--text-2xs);
+  line-height: 1.4;
+  text-align: center;
 }
 
 /* Mantenimiento */
@@ -1143,6 +1151,10 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
   .anki-dia-facil-barra {
       width: 11px;
       height: 48px;
+    }
+
+  .anki-dias-faciles-leyenda {
+      text-align: left;
     }
 }
 
