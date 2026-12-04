@@ -146,6 +146,7 @@ export function crearModalAnki({
   const ankiRitmoTiempo = document.getElementById('ankiRitmoTiempo');
   const ankiRitmoDescripcion = document.getElementById('ankiRitmoDescripcion');
   const ankiRitmoEtiquetas = document.querySelectorAll('.anki-ritmo-etiquetas button');
+  const ankiRitmoMarcas = document.querySelectorAll('.anki-ritmo-marca');
   const ankiSelectOrden = document.getElementById('ankiOrden');
   const dropdownOrden = crearDropdown(
     ankiSelectOrden,
@@ -243,7 +244,8 @@ export function crearModalAnki({
 
     ankiSliderNuevas.value = String(indice);
     ankiSliderNuevas.setAttribute('aria-valuetext', `${valorCercano} tarjetas nuevas al día`);
-    ankiSliderNuevas.parentElement.style.setProperty('--anki-ritmo-progreso', `${(indice / 6) * 100}%`);
+    ankiSliderNuevas.parentElement.style.setProperty('--anki-ritmo-progreso', String(indice / 6));
+    ankiSliderNuevas.parentElement.style.setProperty('--anki-ritmo-paso', String(indice));
     ankiRitmoValor.textContent = String(valorCercano);
     ankiRitmoEstado.textContent = meta.badge;
     ankiRitmoEstado.className = `anki-ritmo-badge anki-ritmo-badge--${meta.tono}`;
@@ -253,6 +255,9 @@ export function crearModalAnki({
 
     ankiRitmoEtiquetas.forEach((etiqueta, etiquetaIndice) => {
       etiqueta.setAttribute('aria-pressed', String(etiquetaIndice === indice));
+    });
+    ankiRitmoMarcas.forEach((marca, marcaIndice) => {
+      marca.dataset.completado = String(marcaIndice <= indice);
     });
   }
 
@@ -445,6 +450,24 @@ export function crearModalAnki({
   ankiSliderNuevas.addEventListener('input', () => {
     seleccionarPasoRitmo(Number(ankiSliderNuevas.value));
   });
+  let gestoSliderNuevas = null;
+  const controlRitmoNuevas = ankiSliderNuevas.parentElement;
+  ankiSliderNuevas.addEventListener('pointerdown', (evento) => {
+    gestoSliderNuevas = { pointerId: evento.pointerId, x: evento.clientX, y: evento.clientY };
+  });
+  document.addEventListener('pointermove', (evento) => {
+    if (!gestoSliderNuevas || evento.pointerId !== gestoSliderNuevas.pointerId) return;
+    if (Math.hypot(evento.clientX - gestoSliderNuevas.x, evento.clientY - gestoSliderNuevas.y) >= 3) {
+      controlRitmoNuevas.classList.add('arrastrando');
+    }
+  });
+  function finalizarGestoSliderNuevas(evento) {
+    if (!gestoSliderNuevas || evento.pointerId !== gestoSliderNuevas.pointerId) return;
+    gestoSliderNuevas = null;
+    controlRitmoNuevas.classList.remove('arrastrando');
+  }
+  document.addEventListener('pointerup', finalizarGestoSliderNuevas);
+  document.addEventListener('pointercancel', finalizarGestoSliderNuevas);
   ankiRitmoEtiquetas.forEach((etiqueta) => {
     etiqueta.addEventListener('click', () => seleccionarPasoRitmo(Number(etiqueta.dataset.paso)));
   });

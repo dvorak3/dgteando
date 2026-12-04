@@ -13,6 +13,10 @@
    - El orden de las reglas es el de la cascada: no reordenar.
    ===================================================================== */
 
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
 .barra-sticky-translucida {
   background: var(--bg-topbar);
   -webkit-backdrop-filter: blur(10px);
@@ -816,6 +820,7 @@ html.transicion-entrada-pendiente .test-column {
   font-size: var(--text-rem-70);
   font-weight: var(--weight-semibold);
   line-height: 1.2;
+  transition: color 0.2s ease-in-out, background-color 0.2s ease-in-out, opacity 0.2s ease-in-out;
 }
 
 .anki-ritmo-badge--suave {
@@ -857,7 +862,8 @@ html.transicion-entrada-pendiente .test-column {
   height: 52px;
   margin: 8px 0 0;
   --anki-ritmo-radio: 9px;
-  --anki-ritmo-progreso: 16.667%;
+  --anki-ritmo-progreso: 0.166667;
+  --anki-ritmo-paso: 1;
 }
 
 .anki-ritmo-slider-pista {
@@ -874,13 +880,21 @@ html.transicion-entrada-pendiente .test-column {
   height: 4px;
   content: "";
   border-radius: var(--radius-full);
-  background: linear-gradient(
-    to right,
-    var(--primario) 0%,
-    var(--primario) var(--anki-ritmo-progreso),
-    var(--borde) var(--anki-ritmo-progreso),
-    var(--borde) 100%
-  );
+  background-color: var(--borde);
+}
+
+.anki-ritmo-relleno {
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  right: var(--anki-ritmo-radio);
+  left: var(--anki-ritmo-radio);
+  height: 4px;
+  border-radius: var(--radius-full);
+  background-color: var(--primario);
+  transform: scaleX(var(--anki-ritmo-progreso));
+  transform-origin: left center;
+  transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 .anki-ritmo-marca {
@@ -896,6 +910,7 @@ html.transicion-entrada-pendiente .test-column {
   border-radius: var(--radius-circulo);
   background-color: var(--borde-fuerte);
   transform: translateX(-50%);
+  z-index: 2;
 }
 
 .anki-ritmo-marca[data-paso="0"],
@@ -913,8 +928,9 @@ html.transicion-entrada-pendiente .test-column {
 .anki-ritmo-marca[data-paso="6"],
 .anki-ritmo-etiquetas button[data-paso="6"] { --paso: 6; }
 
+.anki-ritmo-marca[data-completado="true"],
 .anki-ritmo-marca[data-recomendado="true"] {
-  background-color: var(--exito);
+  background-color: var(--primario);
 }
 
 .anki-ritmo-slider-input {
@@ -945,34 +961,47 @@ html.transicion-entrada-pendiente .test-column {
   box-sizing: border-box;
   width: 18px;
   height: 18px;
-  margin-top: -7px;
   appearance: none;
-  border: 4px solid var(--primario);
+  border: 0;
   border-radius: var(--radius-circulo);
-  background: var(--bg-tarjeta);
-  box-shadow: 0 1px 4px color-mix(in srgb, var(--texto-principal) 18%, transparent);
+  background: transparent;
 }
 
 .anki-ritmo-slider-input::-moz-range-thumb {
   box-sizing: border-box;
   width: 18px;
   height: 18px;
+  border: 0;
+  border-radius: var(--radius-circulo);
+  background: transparent;
+}
+
+.anki-ritmo-thumb {
+  position: absolute;
+  z-index: 3;
+  top: 3px;
+  left: calc(
+    var(--anki-ritmo-radio) +
+    (100% - 2 * var(--anki-ritmo-radio)) * var(--anki-ritmo-paso) / 6
+  );
+  width: 18px;
+  height: 18px;
   border: 4px solid var(--primario);
   border-radius: var(--radius-circulo);
-  background: var(--bg-tarjeta);
+  background-color: var(--bg-tarjeta);
   box-shadow: 0 1px 4px color-mix(in srgb, var(--texto-principal) 18%, transparent);
+  pointer-events: none;
+  transform: translateX(-50%);
+  transition: left 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.2s ease-in-out;
 }
 
-.anki-ritmo-slider-input:focus-visible {
-  outline: none;
-}
-
-.anki-ritmo-slider-input:focus-visible::-webkit-slider-thumb {
+.anki-ritmo-slider-input:focus-visible ~ .anki-ritmo-thumb {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--primario) 20%, transparent);
 }
 
-.anki-ritmo-slider-input:focus-visible::-moz-range-thumb {
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--primario) 20%, transparent);
+.anki-ritmo-slider.arrastrando .anki-ritmo-relleno,
+.anki-ritmo-slider.arrastrando .anki-ritmo-thumb {
+  transition: none;
 }
 
 .anki-ritmo-etiquetas {
@@ -1001,7 +1030,7 @@ html.transicion-entrada-pendiente .test-column {
 }
 
 .anki-ritmo-etiquetas button[data-recomendado="true"] {
-  color: var(--exito);
+  color: var(--primario);
   font-weight: var(--weight-bold);
 }
 
@@ -1021,7 +1050,7 @@ html.transicion-entrada-pendiente .test-column {
   border-radius: var(--radius-md);
   background-color: var(--bg-suave);
   color: var(--texto-principal);
-  transition: background-color 0.15s, border-color 0.15s;
+  transition: color 0.2s ease-in-out, background-color 0.2s ease-in-out, border-color 0.2s ease-in-out, opacity 0.2s ease-in-out;
 }
 
 .anki-ritmo-feedback strong {
@@ -1039,8 +1068,8 @@ html.transicion-entrada-pendiente .test-column {
 }
 
 .anki-ritmo-feedback--recomendado {
-  border-color: color-mix(in srgb, var(--exito) 24%, var(--borde));
-  background-color: var(--acierto-fondo-suave);
+  border-color: color-mix(in srgb, var(--primario) 24%, var(--borde));
+  background-color: var(--primario-fondo);
 }
 
 .anki-ritmo-feedback--exigente {
@@ -1057,6 +1086,15 @@ html.transicion-entrada-pendiente .test-column {
 .anki-ritmo-feedback--no-recomendado {
   border-color: color-mix(in srgb, var(--fallo) 24%, var(--borde));
   background-color: var(--fallo-fondo);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anki-ritmo-relleno,
+  .anki-ritmo-thumb,
+  .anki-ritmo-badge,
+  .anki-ritmo-feedback {
+    transition: none;
+  }
 }
 
 /* Interruptor */

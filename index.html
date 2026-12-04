@@ -21,7 +21,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="css/variables.css?v=12">
-  <link rel="stylesheet" href="css/componentes.css?v=16">
+  <link rel="stylesheet" href="css/componentes.css?v=19">
   <link rel="stylesheet" href="css/index.css?v=40">
   <!-- Fuente (ya no hay @import dentro de los CSS) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,600;12..96,700;12..96,800&display=swap">
@@ -268,8 +268,8 @@
       <div class="anki-cfg-cuerpo">
         <!-- 1. Límite diario -->
         <section class="anki-cfg-seccion">
-          <h3 class="anki-cfg-titulo"><span class="anki-cfg-num">1</span> Límite de tarjetas diarias</h3>
-          <div class="pill-grupo" role="radiogroup" aria-label="Límite de tarjetas diarias">
+          <h3 class="anki-cfg-titulo"><span class="anki-cfg-num">1</span> Máximo de revisiones al día</h3>
+          <div class="pill-grupo" role="radiogroup" aria-label="Máximo de revisiones al día">
             <label class="opcion-pildora">
               <input type="radio" name="ankiModoLimite" value="auto" checked>
               <span class="opcion opcion--pildora optical-left">Automático (según examen)</span>
@@ -286,8 +286,8 @@
 
           <div class="anki-cfg-extra" id="ankiCampoPersonalizado" hidden>
             <div class="anki-cfg-fila">
-              <label class="anki-cfg-label" for="ankiLimiteDiario">Tarjetas por día</label>
-              <input type="number" class="input-numero" id="ankiLimiteDiario" min="1" max="200" step="1" value="50" inputmode="numeric" aria-label="Tarjetas por día personalizado">
+              <label class="anki-cfg-label" for="ankiLimiteDiario">Máximo de revisiones al día</label>
+              <input type="number" class="input-numero" id="ankiLimiteDiario" min="1" max="200" step="1" value="50" inputmode="numeric" aria-label="Máximo de revisiones al día personalizado">
             </div>
             <label class="check-simple">
               <input type="checkbox" id="ankiLimiteEstricto">
@@ -310,6 +310,7 @@
             </div>
             <div class="anki-ritmo-slider">
               <div class="anki-ritmo-slider-pista" aria-hidden="true">
+                <span class="anki-ritmo-relleno"></span>
                 <span class="anki-ritmo-marca" data-paso="0"></span>
                 <span class="anki-ritmo-marca" data-paso="1"></span>
                 <span class="anki-ritmo-marca" data-paso="2" data-recomendado="true"></span>
@@ -329,6 +330,7 @@
                 aria-label="Máximo de tarjetas nuevas al día"
                 aria-valuetext="10 tarjetas nuevas al día"
                 aria-describedby="ankiRitmoFeedback">
+              <span class="anki-ritmo-thumb" aria-hidden="true"></span>
               <div class="anki-ritmo-etiquetas" role="group" aria-label="Pasos del máximo de tarjetas nuevas al día">
                 <button type="button" data-paso="0" aria-label="5 tarjetas nuevas al día">5</button>
                 <button type="button" data-paso="1" aria-label="10 tarjetas nuevas al día">10</button>
