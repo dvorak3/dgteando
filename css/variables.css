@@ -10,6 +10,7 @@
   /* ===== FONDOS ===== */
   --bg-pagina: #f3f2ee;  /* Fondo de la página */
   --bg-tarjeta: #ffffff;  /* Tarjetas, modales, inputs y filas */
+  --bg-grupo: #fdfdfc;  /* Fondo casi blanco para grupos de controles */
   --bg-suave: #f6f5f1;  /* Hover, botones secundarios, teclas y chips */
 
   /* ===== TEXTOS ===== */

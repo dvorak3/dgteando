@@ -859,7 +859,7 @@ html.transicion-entrada-pendiente .test-column {
   padding: 14px;
   border: 1px solid var(--borde);
   border-radius: var(--radius-xl);
-  background-color: var(--bg-tarjeta);
+  background-color: var(--bg-grupo);
 }
 
 .anki-ritmo-slider {

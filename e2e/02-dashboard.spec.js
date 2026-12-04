@@ -44,6 +44,7 @@ test('el slider de nuevas tarjetas ofrece siete pasos, feedback y entrada manual
   const btnNuevasManual = page.locator('#btnAnkiNuevasManual');
   await expect(page.locator('#ankiNuevasDialog')).toHaveCount(0);
   await expect(page.getByRole('heading', { name: '2 Máximo de tarjetas nuevas al día' })).toBeVisible();
+  await expect(page.locator('.anki-ritmo-control')).toHaveCSS('background-color', 'rgb(253, 253, 252)');
   await expect(slider).toBeVisible();
   await expect(slider).toHaveAttribute('min', '0');
   await expect(slider).toHaveAttribute('max', '6');
