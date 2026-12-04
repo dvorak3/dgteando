@@ -52,8 +52,31 @@ test('el slider de nuevas tarjetas ofrece siete pasos discretos y persiste la se
   await expect(slider).toHaveAttribute('min', '0');
   await expect(slider).toHaveAttribute('max', '6');
   await expect(slider).toHaveAttribute('step', '1');
+  await expect(page.locator('.anki-ritmo-zona')).toHaveCount(0);
   const pasos = page.locator('.anki-ritmo-etiquetas button');
   await expect(pasos).toHaveCount(7);
+  const comprobarAlineacion = async () => {
+    const posiciones = await slider.evaluate((input) => {
+      const contenedor = input.parentElement;
+      const caja = contenedor.getBoundingClientRect();
+      const radio = Number.parseFloat(getComputedStyle(contenedor).getPropertyValue('--anki-ritmo-radio'));
+      const marcas = Array.from(contenedor.querySelectorAll('.anki-ritmo-marca'));
+      const etiquetas = Array.from(contenedor.querySelectorAll('.anki-ritmo-etiquetas button'));
+      return marcas.map((marca, indice) => {
+        const punto = marca.getBoundingClientRect();
+        const etiqueta = etiquetas[indice].getBoundingClientRect();
+        return {
+          esperado: caja.left + radio + (caja.width - 2 * radio) * indice / 6,
+          punto: punto.left + punto.width / 2,
+          numero: etiqueta.left + etiqueta.width / 2
+        };
+      });
+    });
+    for (const posicion of posiciones) {
+      expect(Math.abs(posicion.punto - posicion.esperado)).toBeLessThan(1);
+      expect(Math.abs(posicion.numero - posicion.esperado)).toBeLessThan(1);
+    }
+  };
   const casos = [
     ['5', '🐢 Suave', 'Temario en ~17 meses', 'Ritmo muy suave para tomar contacto sin presión.'],
     ['10', '🧘 Moderado', 'Temario en ~8,5 meses', 'Ideal si empiezas con mucha antelación.'],
@@ -70,14 +93,27 @@ test('el slider de nuevas tarjetas ofrece siete pasos discretos y persiste la se
     await expect(page.locator('#ankiRitmoTiempo')).toHaveText(tiempo);
     await expect(page.locator('#ankiRitmoDescripcion')).toHaveText(descripcion);
     await expect(slider).toHaveValue(String(indice));
+    await comprobarAlineacion();
+    if (indice === 2 || indice === 3) {
+      await expect(pasos.nth(indice)).toHaveCSS('color', 'rgb(21, 128, 61)');
+      await expect(pasos.nth(indice)).toHaveCSS('font-weight', '800');
+    }
   }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await slider.scrollIntoViewIfNeeded();
+  for (let indice = 0; indice < 7; indice += 1) {
+    await pasos.nth(indice).click();
+    await expect(slider).toHaveValue(String(indice));
+    await comprobarAlineacion();
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
   const sliderBounds = await slider.boundingBox();
-  await slider.click({ position: { x: sliderBounds.width * 4 / 6, y: sliderBounds.height / 2 } });
+  await slider.click({ position: { x: sliderBounds.width * 4 / 6, y: 12 } });
   await expect(slider).toHaveValue('4');
   await expect(page.locator('#ankiNuevasValor')).toHaveText('50');
   await pasos.nth(2).click();
-  await expect(pasos.nth(2)).toHaveCSS('background-color', 'rgb(48, 127, 226)');
-  await expect(pasos.nth(2)).toHaveCSS('color', 'rgb(255, 255, 255)');
+  await expect(pasos.nth(2)).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(pasos.nth(2)).toHaveCSS('color', 'rgb(21, 128, 61)');
   await expect(page.locator('#ankiRitmoFeedback')).toHaveCSS('background-color', 'rgb(229, 245, 237)');
   await page.locator('#btnAnkiGuardar').click();
   await expect(page.locator('#modalAnki')).not.toHaveClass(/activo/);
