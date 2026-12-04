@@ -21,14 +21,15 @@
       "correcta": 0
     },
     {
-      "texto": "Si lleva insta lado un navegador GPS debe tener en cuenta que...",
+      "texto": "Si lleva instalado un navegador GPS debe tener en cuenta que...",
       "opciones": [
         "el criterio del conductor debe prevalecer en todo momento.",
         "las instrucciones del navegador deben prevalecer en todo momento.",
-        "debe mirar siempre al mapade lapantalla."
+        "debe mirar siempre al mapa de la pantalla."
       ],
       "imagen": "../img/test_012_p03.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Un peatón, ¿está obligado a someterse a una prueba de control de alcoholemia?",
@@ -51,12 +52,13 @@
     {
       "texto": "Entra en esta curva a mucha velocidad. ¿Que puede pasar?",
       "opciones": [
-        "Nada, porqueesta bien señalizada.",
+        "Nada, porque está bien señalizada.",
         "El vehículo se puede ir hacia la izquierda.",
         "El vehículo se puede ir hacia la derecha."
       ],
       "imagen": "../img/test_012_p06.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "En esta intersección, los conductores están obligados a detenerse...",
@@ -106,24 +108,26 @@
       "correcta": 0
     },
     {
-      "texto": "¿Cuando está prohibido ade lantar en los túneles?",
+      "texto": "¿Cuando está prohibido adelantar en los túneles?",
       "opciones": [
         "Cuando el túnel no está iluminado.",
         "Cuando solo existe un carril para cada sentido.",
         "Cuando existe más de un carril para cada sentido."
       ],
       "imagen": "../img/test_012_p12.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
-      "texto": "¿En vías con trafico denso, ise puede hacer uso del claxon?",
+      "texto": "En vías con trafico denso, ¿se puede hacer uso del claxon?",
       "opciones": [
         "Sí, pero solo fuera de poblado.",
         "Sí, pero solo dentro de poblado.",
-        "No, salvo quesea estrictamente necesario."
+        "No, salvo que sea estrictamente necesario."
       ],
       "imagen": "../img/test_012_p13.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Al estacionar un vehículo con remolque en una pendiente ascendente, si no dispone de calzos, ¿que debe hacer?",
@@ -155,14 +159,15 @@
       "correcta": 2
     },
     {
-      "texto": "¿Circulando por un paso inferior suficientemente iluminado zes necesario encender algún alumbrado?",
+      "texto": "Circulando por un paso inferior suficientemente iluminado ¿es necesario encender algún alumbrado?",
       "opciones": [
         "Sí, el alumbrado de posición, para advertir mi presencia a los demas usuarios.",
         "No, porque con la iluminación de la vía es suficiente.",
         "Sí, el alumbrado de posición y el de corto alcance."
       ],
       "imagen": "../img/test_012_p17.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Las personas que beben y conducen...",
@@ -174,24 +179,26 @@
       "correcta": 2
     },
     {
-      "texto": "Si observa que el vehículo blanco acaba de iniciar un desplazamiento al carril de la izquierda, ¿puede iniciar la maniobra de ade lantamiento?",
+      "texto": "Si observa que el vehículo blanco acaba de iniciar un desplazamiento al carril de la izquierda, ¿puede iniciar la maniobra de adelantamiento?",
       "opciones": [
         "No, porque tiene preferencia.",
         "No, únicamente si la ha señalizado antes.",
         "Sí, debe realizar la maniobra lo antes posible para no entorpecer al otro vehículo."
       ],
       "imagen": "../img/test_012_p19.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Al cambiar el sentido de la marcha, ¿que debe tener en cuenta?",
       "opciones": [
         "Que no ponga en peligro ni obstaculice a otros usuarios.",
         "Que siempre debe existir un lugar acondicionado en la vía para realizar la maniobra.",
-        "Que debe dejar una distancia de más de 100 metros con el vehículo que circula de lante."
+        "Que debe dejar una distancia de más de 100 metros con el vehículo que circula delante."
       ],
       "imagen": "../img/test_012_p20.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Circula por una vía y se encuentra a este agente, ¿que indica con la bandera roja?",
@@ -265,12 +272,13 @@
     {
       "texto": "En una zona de calzada helada...",
       "opciones": [
-        "se puedemejorarlaadherencia, con cadenas o neumáticos de clavos.",
+        "se puede mejorar la adherencia, con cadenas o neumáticos de clavos.",
         "no se pueden utilizar neumaticos de clavos.",
         "no se puede circular."
       ],
       "imagen": "../img/test_012_p28.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "La principal causa de fatiga al volante es conducir...",
