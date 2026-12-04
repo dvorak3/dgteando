@@ -34,6 +34,8 @@ for (const filename of ['index.html', 'test.html']) {
   test(`${filename} incluye metadatos de instalación móvil`, async () => {
     const html = await readFile(path.join(root, filename), 'utf8');
 
+    assert.match(html, /name="viewport"[^>]+maximum-scale=1\.0/);
+    assert.match(html, /name="viewport"[^>]+user-scalable=no/);
     assert.match(html, /name="viewport"[^>]+viewport-fit=cover/);
     assert.match(html, /<link rel="manifest" href="\.\/manifest\.webmanifest">/);
     assert.match(html, /name="apple-mobile-web-app-capable" content="yes"/);

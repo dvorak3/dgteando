@@ -38,7 +38,7 @@ Regla general: **ui → servicios → motor/infra → datos**. `motor` e `infra`
 - `js/datos/`: `config-anki`, `config-repaso`, `estado-tarjeta`, `parche-pregunta`, `pregunta`, `resultado-test`, `sesion-repaso`, `tarjeta`, `tipos`.
 - `js/motor/`: `azar`, `categorias`, `cola-repaso`, `estadisticas`, `examen`, `fechas`, `mazo`, `parches`, `racha`, `resultados`, `srs`.
 - `js/infra/`: `almacen-local`, `fsrs`, `supabase`, `tests-remotos`.
-- `js/servicios/`: `flags`, `mazo`, `parches`, `progreso`, `revision`.
+- `js/servicios/`: `flags`, `mazo`, `notas`, `parches`, `progreso`, `revision`.
 - `js/ui/comun/`: `dom`, `formato`, `transiciones`; `js/ui/correccion/`: `modal-correccion`.
 - `js/ui/dashboard/`: `copia-seguridad`, `grafica`, `modal-anki`, `paneles`, `tabla`, `temas`.
 - `js/ui/test/`: `examen`, `plantillas`, `presentacion`, `repaso`, `repaso-vistas`, `repaso-flujo`, `temporizador`.
@@ -53,3 +53,4 @@ Decisión de cierre: se conserva la composición existente y solo se reubica `tr
 
 - `npm run verificar`: ejecuta pruebas, build y comprobación de capas (`npm test && npm run build && npm run capas`).
 - El test de proyecto ejecuta `tsc -p tsconfig.json --checkJs --noEmit`; filtra `TS2304`, `TS2305`, `TS2307`, `TS2552` y `TS2503`. Para ejecutarlo aislado: `node --test tests/proyecto.test.js`. La salida filtrada esperada no contiene errores.
+- Para la descripción detallada de responsabilidades, dependencias, APIs y flujos de los servicios: [`docs/servicios.md`](docs/servicios.md).
