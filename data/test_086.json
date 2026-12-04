@@ -285,8 +285,9 @@
         "Parada de autobuses.",
         "Carril reservado a autobuses."
       ],
-      "correcta": 2,
-      "imagen": "../img/test_086_p29.jpg"
+      "correcta": 1,
+      "imagen": "../img/test_086_p29.jpg",
+      "corregida": true
     },
     {
       "texto": "La señal indica que...",

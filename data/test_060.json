@@ -166,8 +166,9 @@
         "A partir de las 9 horas del día 16 y hasta las 9 horas del día 1.",
         "A partir de las 9 horas del día 1 y hasta las 9 horas del día 16."
       ],
-      "correcta": 1,
-      "imagen": "../img/test_060_p18.jpg"
+      "correcta": 2,
+      "imagen": "../img/test_060_p18.jpg",
+      "corregida": true
     },
     {
       "texto": "¿Dónde está permitido parar en una vía interurbana?",
