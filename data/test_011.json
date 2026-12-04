@@ -10,7 +10,8 @@
         "A todos los usuarios de la vía."
       ],
       "imagen": "../img/test_011_p01.jpg",
-      "correcta": 2
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Una motocicleta que alcanza una velocidad superior a 100 kilómetros por hora, debe llevar obligatoriamente...",
@@ -53,10 +54,11 @@
       "opciones": [
         "Sí, lo antes posible para evitar asfixias.",
         "Sí, siempre que el herido esté consciente.",
-        "No, salvo que seanecesarioyseconozca latecnica."
+        "No, salvo que sea necesario y se conozca la técnica."
       ],
       "imagen": "../img/test_011_p06.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "¿Que indica esta señal?",
@@ -115,7 +117,8 @@
         "De la proximidad de una zona reservada para los peatones."
       ],
       "imagen": "../img/test_011_p12.jpg",
-      "correcta": 1
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Un niño va sujeto con un sistema de retencion orientado hacia atrás en el asiento delantero del vehículo. ¿Esta permitido?",
@@ -136,7 +139,8 @@
         "La proximidad de una línea continua."
       ],
       "imagen": "../img/test_011_p14.jpg",
-      "correcta": 0
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "¿Se puede circular marcha atrás en cualquier tipo de vía?",
@@ -150,12 +154,13 @@
     {
       "texto": "En un túnel, ¿que distancia de seguridad se debe dejar con el vehículo que circula de lante?",
       "opciones": [
-        "100 metros, al menos, cuando no se pretenda ade lantar.",
+        "100 metros, al menos, cuando no se pretenda adelantar.",
         "Únicamente la distancia suficiente para no colisionar en caso de frenado brusco.",
         "200 metros."
       ],
       "imagen": "../img/test_011_p16.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Esta señal...",
@@ -170,12 +175,13 @@
     {
       "texto": "En vías interurbanas con tres carriles para el mismo sentido, ¿le está permitido circular por el carril izquierdo a un turismo con remolque?",
       "opciones": [
-        "Sí, perosolo paraade lantara otros vehículos.",
+        "Sí, pero sólo para adelantar a otros vehículos.",
         "No, en ningún caso",
         "Sí, cuando la longitud del conjunto no supere los 7 metros."
       ],
       "imagen": "../img/test_011_p18.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "En un paso para peatones, ¿está permitido parar o estacionar?",
@@ -195,7 +201,8 @@
         "prohíbe cambiar de dirección y de sentido."
       ],
       "imagen": "../img/test_011_p20.jpg",
-      "correcta": 0
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "¿Que le indican estas señales?",
@@ -210,11 +217,12 @@
     {
       "texto": "¿Es obligatorio llevar un extintor como equipamiento de un automóvil que circula en servicio particular?",
       "opciones": [
-        "No, sololollevanlos autobuses.",
+        "No, solo lo llevan los autobuses.",
         "Sí, todos los vehículos deben llevarlo.",
         "No, si se trata de un turismo o de una motocicleta."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Es obligatorio utilizar las luces de carretera al circular a más de 40 km/h por una vía...",
@@ -233,16 +241,18 @@
         "Solo es obligatorio cuando se circule por vías interurbanas."
       ],
       "imagen": "../img/test_011_p24.jpg",
-      "correcta": 0
+      "correcta": 1,
+      "corregida": true
     },
     {
-      "texto": "¿Esta permitido ade lantar en una curva o cambio de rasante de visibilidad reducida?",
+      "texto": "¿Esta permitido adelantar en una curva o cambio de rasante de visibilidad reducida?",
       "opciones": [
         "Sí, moderando la velocidad.",
         "Sí, si no hay señal que lo prohiba.",
         "No, salvo si los dos sentidos están claramente delimitados y la maniobra puede efectuarse sin invadir el sentido contrario."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "A los conductores noveles se les aplica una tasa de alcoholemia menor...",
@@ -274,13 +284,26 @@
       "correcta": 1
     },
     {
-      "texto": "Cuando no se puede circular hacia ade lante ni cambiar de dirección o sentido de la marcha, ¿se permite circular marcha atrás?",
+      "texto": "Cuando no se puede circular hacia adelante ni cambiar de dirección o sentido de la marcha, ¿se permite circular marcha atrás?",
       "opciones": [
         "No.",
         "Sí, pero el recorrido hacia atrás no puede ser superior a 15 metros, ni se puede invadir un cruce de vías.",
         "Sí, pero solo con el recorrido mínimo indispensable."
       ],
-      "correcta": 1
+      "correcta": 2,
+      "corregida": true
+    },
+    {
+      "id": "011_30",
+      "texto": "En un tramo estrecho de gran pendiente, sin señal de prioridad, que no permite el paso de dos vehículos, tiene prioridad el vehículo que circula...",
+      "opciones": [
+        "en sentido descendente.",
+        "en sentido ascendente.",
+        "a mayor velocidad."
+      ],
+      "correcta": 1,
+      "imagen": "../img/test_011_pregunta_30_8d898741cb4e.jpg",
+      "corregida": true
     }
   ]
 }
