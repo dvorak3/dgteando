@@ -26,7 +26,7 @@ test('muestra el icono de la app junto al nombre de marca', async ({ page, app }
   expect(accentBackground[2]).toBeGreaterThan(accentBackground[1]);
 });
 
-test('el selector de nuevas tarjetas está en la sección 2 y limita la entrada manual a 200', async ({ page, app }) => {
+test('el slider de nuevas tarjetas ofrece siete pasos, feedback y entrada manual hasta 200', async ({ page, app }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await app.seedProgress({});
   await page.goto('index.html');
@@ -39,88 +39,73 @@ test('el selector de nuevas tarjetas está en la sección 2 y limita la entrada 
   await expect(page.locator('#ankiLimiteDiarioSelect')).toHaveCount(0);
 
   const nuevasSelect = page.locator('#ankiLimiteNuevasSelect');
-  const nuevasTrigger = page.locator('#ankiLimiteNuevasTrigger');
-  const nuevasDialog = page.locator('#ankiNuevasDialog');
+  const slider = page.locator('#ankiLimiteNuevasSlider');
   const nuevasInput = page.locator('#ankiLimiteNuevas');
   const btnNuevasManual = page.locator('#btnAnkiNuevasManual');
-  await expect(nuevasTrigger).toBeVisible();
+  await expect(page.locator('#ankiNuevasDialog')).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '2 Máximo de tarjetas nuevas al día' })).toBeVisible();
+  await expect(slider).toBeVisible();
+  await expect(slider).toHaveAttribute('min', '0');
+  await expect(slider).toHaveAttribute('max', '6');
+  await expect(slider).toHaveAttribute('step', '1');
   await expect(nuevasSelect).toBeHidden();
   await expect(nuevasSelect.locator('option')).toHaveCount(7);
-  await expect(page.locator('#ankiNuevasSinLimite')).toHaveCount(0);
-  const modal = page.locator('.modal-anki');
-  const alturaModal = await modal.evaluate((element) => element.getBoundingClientRect().height);
-  await nuevasTrigger.click();
-  await expect(nuevasDialog).toBeVisible();
-  await expect(nuevasDialog.locator('[role="option"]')).toHaveCount(7);
-  const opcionesGrid = nuevasDialog.locator('.anki-ritmo-opciones');
-  expect(await opcionesGrid.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(2);
-  const opcionVeinte = nuevasDialog.locator('[data-value="20"]');
-  const opcionDoscientas = nuevasDialog.locator('[data-value="200"]');
-  await expect(nuevasDialog).toHaveCSS('max-width', '520px');
-  await expect(opcionVeinte).toHaveCSS('grid-column-start', '1');
-  await expect(opcionVeinte).toHaveCSS('grid-column-end', '-1');
-  await expect(opcionVeinte.locator('.anki-ritmo-opcion-titulo')).toContainText('20 tarjetas/día');
-  await expect(opcionVeinte.locator('.anki-ritmo-opcion-titulo')).not.toContainText('20 tarjetas nuevas/día');
-  await expect(nuevasDialog.locator('[data-value="5"] .anki-ritmo-opcion-titulo')).toContainText('🐢');
-  await expect(nuevasDialog.locator('[data-value="5"] .anki-ritmo-opcion-descripcion')).not.toContainText('🐢');
-  await expect(nuevasDialog.locator('[data-value="10"] .anki-ritmo-opcion-titulo')).toContainText('🧘');
-  await expect(nuevasDialog.locator('[data-value="10"] .anki-ritmo-opcion-descripcion')).not.toContainText('🧘');
-  const opcionSeleccionada = nuevasDialog.locator('[aria-selected="true"]');
-  await expect(opcionSeleccionada).toHaveCSS('border-top-width', '2px');
-  expect(await opcionSeleccionada.locator('.anki-ritmo-opcion-titulo').evaluate((element) =>
-    getComputedStyle(element, '::after').content
-  )).toBe('"✓"');
-  const dimensionesDialogo = await nuevasDialog.evaluate((element) => ({
-    alto: element.clientHeight,
-    contenido: element.scrollHeight
-  }));
-  expect(dimensionesDialogo.contenido).toBeLessThanOrEqual(dimensionesDialogo.alto + 1);
-  const alturasTarjetas = await opcionesGrid.locator('.anki-ritmo-opcion').evaluateAll((opciones) =>
-    opciones.map((opcion) => opcion.getBoundingClientRect().height)
-  );
-  expect(alturasTarjetas[0]).toBe(alturasTarjetas[1]);
-  expect(alturasTarjetas[3]).toBe(alturasTarjetas[4]);
-  expect(alturasTarjetas[5]).toBe(alturasTarjetas[6]);
-  await expect(opcionVeinte.locator('.anki-ritmo-opcion-tiempo')).toHaveText('Completarás todo el temario en ~4 meses y medio');
-  await expect(opcionVeinte.locator('.anki-ritmo-badge--recomendado')).toHaveText('Recomendado');
-  await expect(opcionVeinte.locator('.anki-ritmo-opcion-descripcion')).toContainText('El equilibrio perfecto');
-  await expect(opcionVeinte.locator('.anki-ritmo-opcion-descripcion')).not.toHaveCSS('text-overflow', 'ellipsis');
-  const tiemposEsperados = [
-    ['5', 'Temario en ~17 meses'],
-    ['10', 'Temario en ~8,5 meses'],
-    ['20', 'Completarás todo el temario en ~4 meses y medio'],
-    ['30', 'Temario en < 3 meses'],
-    ['50', 'Examen en < 2 meses'],
-    ['100', 'Examen en < 1 mes'],
-    ['200', 'Contrarreloj: ≤ 2 semanas']
+  const pasos = page.locator('.anki-ritmo-etiquetas button');
+  await expect(pasos).toHaveCount(7);
+  const casos = [
+    ['5', '🐢 Suave', 'Temario en ~17 meses', 'Ritmo muy suave para tomar contacto sin presión.'],
+    ['10', '🧘 Moderado', 'Temario en ~8,5 meses', 'Ideal si empiezas con mucha antelación.'],
+    ['20', '⭐ Recomendado', 'Temario en ~4 meses y medio', 'El equilibrio perfecto para aprender sin saturarte de repasos.'],
+    ['30', '🏔️ Exigente', 'Temario en < 3 meses', 'Ritmo óptimo de oposición si tienes constancia diaria.'],
+    ['50', '⚠️ Intenso', 'Examen en < 2 meses', 'Prepárate para hacer unos 250-300 repasos diarios en pocas semanas.'],
+    ['100', '🔥 Muy intenso', 'Examen en < 1 mes', 'Solo si el examen es inminente; acumularás cientos de repasos cada día.'],
+    ['200', '⛔ No recomendado', 'Contrarreloj: ≤ 2 semanas', 'Genera una carga masiva de repasos diarios difícil de sostener.']
   ];
-  for (const [cantidad, tiempo] of tiemposEsperados) {
-    await expect(nuevasDialog.locator(`[data-value="${cantidad}"] .anki-ritmo-opcion-tiempo`)).toHaveText(tiempo);
+  for (const [indice, [cantidad, estado, tiempo, descripcion]] of casos.entries()) {
+    await pasos.nth(indice).click();
+    await expect(page.locator('#ankiNuevasValor')).toHaveText(cantidad);
+    await expect(page.locator('#ankiNuevasEstado')).toHaveText(estado);
+    await expect(page.locator('#ankiRitmoTiempo')).toHaveText(tiempo);
+    await expect(page.locator('#ankiRitmoDescripcion')).toHaveText(descripcion);
+    await expect(slider).toHaveValue(String(indice));
+    await expect(nuevasSelect).toHaveValue(cantidad);
   }
-  expect(await modal.evaluate((element) => element.getBoundingClientRect().height)).toBe(alturaModal);
-  await opcionVeinte.click();
-  await expect(nuevasDialog).toBeHidden();
-  await expect(nuevasTrigger).toContainText('20 tarjetas nuevas/día');
-
-  await nuevasTrigger.click();
-  await page.keyboard.press('Escape');
-  await expect(nuevasDialog).toBeHidden();
-  await expect(page.locator('#modalAnki')).toHaveClass(/activo/);
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await nuevasTrigger.click();
-  expect(await opcionesGrid.evaluate((element) => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(1);
-  await page.mouse.click(5, 5);
-  await expect(nuevasDialog).toBeHidden();
+  const sliderBounds = await slider.boundingBox();
+  await slider.click({ position: { x: sliderBounds.width * 4 / 6, y: sliderBounds.height / 2 } });
+  await expect(slider).toHaveValue('4');
+  await expect(page.locator('#ankiNuevasValor')).toHaveText('50');
+  await pasos.nth(2).click();
+  await page.locator('#btnAnkiGuardar').click();
+  await expect(page.locator('#modalAnki')).not.toHaveClass(/activo/);
+  await page.locator('#btnConfigAnki').click();
+  await expect(slider).toHaveValue('2');
+  await expect(page.locator('#ankiNuevasValor')).toHaveText('20');
 
   await btnNuevasManual.click();
   await expect(nuevasInput).toBeVisible();
   await expect(nuevasInput).toHaveValue('20');
-
+  await nuevasInput.fill('27');
+  await expect(page.locator('#ankiNuevasValor')).toHaveText('27');
+  await expect(page.locator('#ankiNuevasEstado')).toHaveText('✏️ Personalizado');
+  await expect(slider).toHaveValue('3');
+  await expect(nuevasSelect).toHaveValue('30');
+  await expect(page.locator('#ankiRitmoDescripcion')).toContainText('El punto más cercano es 30 tarjetas/día');
+  await page.locator('#btnAnkiGuardar').click();
+  await expect(page.locator('#modalAnki')).not.toHaveClass(/activo/);
+  await page.locator('#btnConfigAnki').click();
+  await expect(nuevasInput).toBeVisible();
+  await expect(nuevasInput).toHaveValue('27');
+  await expect(slider).toHaveValue('3');
   await nuevasInput.fill('220');
   await expect(nuevasInput).toHaveValue('200');
   await nuevasInput.fill('999');
   await expect(nuevasInput).toHaveValue('200');
+  await page.locator('#btnAnkiGuardar').click();
+  await expect(page.locator('#modalAnki')).not.toHaveClass(/activo/);
+  await page.locator('#btnConfigAnki').click();
+  await expect(nuevasInput).toBeHidden();
+  await expect(page.locator('#ankiNuevasValor')).toHaveText('200');
+  await expect(slider).toHaveValue('6');
 
   const ordenTrigger = page.locator('#ankiOrdenTrigger');
   await ordenTrigger.click();

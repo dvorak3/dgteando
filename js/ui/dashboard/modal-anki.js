@@ -34,13 +34,13 @@ const DIAS_SEMANA = [
 const ESTADOS_DIA_FACIL = ['normal', 'suave', 'minimo'];
 const ETIQUETAS_DIA_FACIL = { normal: 'Normal', suave: 'Suave', minimo: 'Mínimo' };
 const METADATOS_RITMO_NUEVAS = {
-  5: { emoji: '🐢', badge: 'Suave', tono: 'suave', tiempo: 'Temario en ~17 meses' },
-  10: { emoji: '🧘', badge: 'Moderado', tono: 'moderado', tiempo: 'Temario en ~8,5 meses' },
-  20: { emoji: '⭐', badge: 'Recomendado', tono: 'recomendado', tiempo: 'Completarás todo el temario en ~4 meses y medio' },
-  30: { emoji: '🏔️', badge: 'Exigente', tono: 'exigente', tiempo: 'Temario en < 3 meses' },
-  50: { emoji: '⚠️', badge: 'Intenso', tono: 'intenso', tiempo: 'Examen en < 2 meses' },
-  100: { emoji: '🔥', badge: 'Muy intenso', tono: 'muy-intenso', tiempo: 'Examen en < 1 mes' },
-  200: { emoji: '⛔', badge: 'No recomendado', tono: 'no-recomendado', tiempo: 'Contrarreloj: ≤ 2 semanas' }
+  5: { badge: '🐢 Suave', tono: 'suave', tiempo: 'Temario en ~17 meses', descripcion: 'Ritmo muy suave para tomar contacto sin presión.' },
+  10: { badge: '🧘 Moderado', tono: 'moderado', tiempo: 'Temario en ~8,5 meses', descripcion: 'Ideal si empiezas con mucha antelación.' },
+  20: { badge: '⭐ Recomendado', tono: 'recomendado', tiempo: 'Temario en ~4 meses y medio', descripcion: 'El equilibrio perfecto para aprender sin saturarte de repasos.' },
+  30: { badge: '🏔️ Exigente', tono: 'exigente', tiempo: 'Temario en < 3 meses', descripcion: 'Ritmo óptimo de oposición si tienes constancia diaria.' },
+  50: { badge: '⚠️ Intenso', tono: 'intenso', tiempo: 'Examen en < 2 meses', descripcion: 'Prepárate para hacer unos 250-300 repasos diarios en pocas semanas.' },
+  100: { badge: '🔥 Muy intenso', tono: 'muy-intenso', tiempo: 'Examen en < 1 mes', descripcion: 'Solo si el examen es inminente; acumularás cientos de repasos cada día.' },
+  200: { badge: '⛔ No recomendado', tono: 'no-recomendado', tiempo: 'Contrarreloj: ≤ 2 semanas', descripcion: 'Genera una carga masiva de repasos diarios difícil de sostener.' }
 };
 
 /**
@@ -142,10 +142,13 @@ export function crearModalAnki({
   const ankiInputNuevas = document.getElementById('ankiLimiteNuevas');
   const ankiSelectNuevas = document.getElementById('ankiLimiteNuevasSelect');
   const btnAnkiNuevasManual = document.getElementById('btnAnkiNuevasManual');
-  const ankiNuevasSelector = document.getElementById('ankiLimiteNuevasTrigger').closest('.anki-dropdown');
-  const ankiNuevasTrigger = document.getElementById('ankiLimiteNuevasTrigger');
-  const ankiNuevasDialog = document.getElementById('ankiNuevasDialog');
-  const ankiRitmoOpciones = document.getElementById('ankiRitmoOpciones');
+  const ankiSliderNuevas = document.getElementById('ankiLimiteNuevasSlider');
+  const ankiRitmoValor = document.getElementById('ankiNuevasValor');
+  const ankiRitmoEstado = document.getElementById('ankiNuevasEstado');
+  const ankiRitmoFeedback = document.getElementById('ankiRitmoFeedback');
+  const ankiRitmoTiempo = document.getElementById('ankiRitmoTiempo');
+  const ankiRitmoDescripcion = document.getElementById('ankiRitmoDescripcion');
+  const ankiRitmoEtiquetas = document.querySelectorAll('.anki-ritmo-etiquetas button');
   const ankiSelectOrden = document.getElementById('ankiOrden');
   const dropdownOrden = crearDropdown(
     ankiSelectOrden,
@@ -228,87 +231,49 @@ export function crearModalAnki({
 
   const LIMITES_NUEVAS_PREDEFINIDOS = [5, 10, 20, 30, 50, 100, 200];
 
-  function actualizarSelectorNuevas() {
-    const seleccion = ankiSelectNuevas.value;
-    ankiNuevasTrigger.querySelector('.anki-dropdown-valor').textContent =
-      `${seleccion} tarjetas nuevas/día`;
-    ankiRitmoOpciones.querySelectorAll('[role="option"]').forEach((opcion) => {
-      opcion.setAttribute('aria-selected', String(opcion.dataset.value === seleccion));
+  function indiceRitmoMasCercano(cantidad) {
+    return LIMITES_NUEVAS_PREDEFINIDOS.reduce((indiceMasCercano, valor, indice) =>
+      Math.abs(valor - cantidad) < Math.abs(LIMITES_NUEVAS_PREDEFINIDOS[indiceMasCercano] - cantidad)
+        ? indice
+        : indiceMasCercano,
+    0);
+  }
+
+  function actualizarSelectorNuevas(cantidad) {
+    const indice = indiceRitmoMasCercano(cantidad);
+    const valorCercano = LIMITES_NUEVAS_PREDEFINIDOS[indice];
+    const metaExacta = METADATOS_RITMO_NUEVAS[cantidad];
+    const meta = metaExacta || METADATOS_RITMO_NUEVAS[valorCercano];
+
+    ankiSelectNuevas.value = String(valorCercano);
+    ankiSliderNuevas.value = String(indice);
+    ankiSliderNuevas.setAttribute('aria-valuetext', `${cantidad} tarjetas nuevas al día`);
+    ankiSliderNuevas.parentElement.style.setProperty('--anki-ritmo-progreso', `${(indice / 6) * 100}%`);
+    ankiRitmoValor.textContent = String(cantidad);
+    ankiRitmoEstado.textContent = metaExacta?.badge || '✏️ Personalizado';
+    ankiRitmoEstado.className = `anki-ritmo-badge anki-ritmo-badge--${metaExacta?.tono || 'personalizado'}`;
+    ankiRitmoFeedback.className = `anki-ritmo-feedback anki-ritmo-feedback--${metaExacta?.tono || 'personalizado'}`;
+
+    if (metaExacta) {
+      ankiRitmoTiempo.textContent = metaExacta.tiempo;
+      ankiRitmoDescripcion.textContent = metaExacta.descripcion;
+    } else {
+      ankiRitmoTiempo.textContent = `Ritmo personalizado: ${cantidad} tarjetas/día`;
+      ankiRitmoDescripcion.textContent =
+        `El punto más cercano es ${valorCercano} tarjetas/día (${meta.tiempo.toLowerCase()}). ${meta.descripcion}`;
+    }
+
+    ankiRitmoEtiquetas.forEach((etiqueta, etiquetaIndice) => {
+      etiqueta.setAttribute('aria-pressed', String(etiquetaIndice === indice));
     });
   }
 
-  function renderizarOpcionesRitmoNuevas() {
-    const botones = Array.from(ankiSelectNuevas.options).map((opcionSelect) => {
-      const cantidad = Number(opcionSelect.value);
-      const meta = METADATOS_RITMO_NUEVAS[cantidad];
-      if (!meta) throw new Error(`No hay presentación configurada para ${cantidad} tarjetas nuevas.`);
-
-      const descripcion = opcionSelect.textContent
-        .replace(/^\[[^\]]+\]\s*/, '')
-        .replace(/^(?:🧘|⭐|🏔️|⚠️|⛔)\s*/u, '')
-        .replace(/^(?:Recomendado|Muy intenso|No recomendado)\.\s*/i, '');
-      const opcion = document.createElement('button');
-      opcion.type = 'button';
-      opcion.className = 'anki-ritmo-opcion';
-      opcion.setAttribute('role', 'option');
-      opcion.dataset.value = opcionSelect.value;
-      opcion.setAttribute('aria-selected', String(opcionSelect.value === ankiSelectNuevas.value));
-
-      const cabecera = document.createElement('span');
-      cabecera.className = 'anki-ritmo-opcion-cabecera';
-      const titulo = document.createElement('span');
-      titulo.className = 'anki-ritmo-opcion-titulo';
-      const emoji = document.createElement('span');
-      emoji.className = 'anki-ritmo-opcion-emoji';
-      emoji.setAttribute('aria-hidden', 'true');
-      emoji.textContent = meta.emoji;
-      const textoTitulo = document.createElement('strong');
-      textoTitulo.textContent = `${cantidad} tarjetas/día`;
-      titulo.append(emoji, textoTitulo);
-
-      const badge = document.createElement('span');
-      badge.className = `anki-ritmo-badge anki-ritmo-badge--${meta.tono}`;
-      badge.textContent = meta.badge;
-      cabecera.append(titulo, badge);
-
-      const tiempo = document.createElement('span');
-      tiempo.className = 'anki-ritmo-opcion-tiempo';
-      tiempo.textContent = meta.tiempo;
-
-      const textoDescripcion = document.createElement('span');
-      textoDescripcion.className = 'anki-ritmo-opcion-descripcion';
-      textoDescripcion.textContent = descripcion;
-      opcion.append(cabecera, tiempo, textoDescripcion);
-      opcion.addEventListener('click', () => {
-        ankiSelectNuevas.value = opcionSelect.value;
-        actualizarSelectorNuevas();
-        ankiNuevasDialog.close('selected');
-      });
-      return opcion;
-    });
-    ankiRitmoOpciones.replaceChildren(...botones);
-
-    botones.forEach((opcion, indice) => {
-      opcion.addEventListener('keydown', (evento) => {
-        if (evento.key === 'Escape') {
-          evento.preventDefault();
-          evento.stopPropagation();
-          ankiNuevasDialog.close('cancel');
-          return;
-        }
-        if (evento.key === 'ArrowDown' || evento.key === 'ArrowUp' || evento.key === 'Home' || evento.key === 'End') {
-          evento.preventDefault();
-          const siguiente = evento.key === 'Home'
-            ? 0
-            : evento.key === 'End'
-              ? botones.length - 1
-              : (indice + (evento.key === 'ArrowDown' ? 1 : -1) + botones.length) % botones.length;
-          botones[siguiente]?.focus();
-        }
-      });
-    });
+  function seleccionarPasoRitmo(indice) {
+    const cantidad = LIMITES_NUEVAS_PREDEFINIDOS[indice];
+    if (cantidad === undefined) return;
+    if (!ankiInputNuevas.hidden) ankiInputNuevas.value = String(cantidad);
+    actualizarSelectorNuevas(cantidad);
   }
-  renderizarOpcionesRitmoNuevas();
 
   /**
    * Alterna entre el selector predefinido y el cuadro numérico de nuevas tarjetas.
@@ -317,8 +282,7 @@ export function crearModalAnki({
    */
   function establecerModoNuevasManual(manual) {
     ankiInputNuevas.hidden = !manual;
-    ankiNuevasSelector.hidden = manual;
-    btnAnkiNuevasManual.textContent = manual ? 'Elegir de la lista' : 'Quiero escribirlo yo >';
+    btnAnkiNuevasManual.textContent = manual ? 'Usar el valor sugerido más cercano' : 'Quiero escribirlo yo >';
   }
 
   /**
@@ -332,6 +296,7 @@ export function crearModalAnki({
     ankiSelectNuevas.value = '10';
     if (cfg.limiteNuevas > 0 && LIMITES_NUEVAS_PREDEFINIDOS.includes(cfg.limiteNuevas)) {
       ankiSelectNuevas.value = String(cfg.limiteNuevas);
+      ankiInputNuevas.value = String(cfg.limiteNuevas);
       establecerModoNuevasManual(false);
     } else if (cfg.limiteNuevas > 0) {
       ankiInputNuevas.value = cfg.limiteNuevas;
@@ -341,7 +306,7 @@ export function crearModalAnki({
       ankiInputNuevas.value = '10';
       establecerModoNuevasManual(false);
     }
-    actualizarSelectorNuevas();
+    actualizarSelectorNuevas(Number(ankiInputNuevas.hidden ? ankiSelectNuevas.value : ankiInputNuevas.value));
     pintarDiasFaciles(cfg.diasFaciles);
     ankiChkEstricto.checked = cfg.limiteEstricto;
     ankiSelectOrden.value = cfg.orden;
@@ -416,7 +381,7 @@ export function crearModalAnki({
       limiteNuevas = n;
     } else if (!LIMITES_NUEVAS_PREDEFINIDOS.includes(limiteNuevas)) {
       ankiEstadoGuardado.textContent = 'Selecciona un máximo de tarjetas nuevas válido.';
-      ankiNuevasTrigger.focus();
+      ankiSliderNuevas.focus();
       return;
     }
 
@@ -524,22 +489,11 @@ export function crearModalAnki({
     e.stopPropagation();
     abrir();
   });
-  ankiNuevasTrigger.addEventListener('click', () => {
-    if (ankiNuevasDialog.open) return;
-    actualizarSelectorNuevas();
-    ankiNuevasDialog.showModal();
-    ankiNuevasTrigger.setAttribute('aria-expanded', 'true');
-    ankiRitmoOpciones.querySelector('[aria-selected="true"]')?.focus();
+  ankiSliderNuevas.addEventListener('input', () => {
+    seleccionarPasoRitmo(Number(ankiSliderNuevas.value));
   });
-  ankiNuevasDialog.addEventListener('click', (evento) => {
-    if (evento.target === ankiNuevasDialog) ankiNuevasDialog.close('backdrop');
-  });
-  document.getElementById('btnCerrarAnkiNuevasDialog').addEventListener('click', () => {
-    ankiNuevasDialog.close('cancel');
-  });
-  ankiNuevasDialog.addEventListener('close', () => {
-    ankiNuevasTrigger.setAttribute('aria-expanded', 'false');
-    if (!ankiNuevasSelector.hidden) ankiNuevasTrigger.focus();
+  ankiRitmoEtiquetas.forEach((etiqueta) => {
+    etiqueta.addEventListener('click', () => seleccionarPasoRitmo(Number(etiqueta.dataset.paso)));
   });
   btnAnkiNuevasManual.addEventListener('click', () => {
     const pasarAManual = ankiInputNuevas.hidden;
@@ -549,13 +503,17 @@ export function crearModalAnki({
       ankiInputNuevas.focus();
     } else {
       const n = enteroPositivo(ankiInputNuevas.value);
-      if (n !== null && LIMITES_NUEVAS_PREDEFINIDOS.includes(n)) {
-        ankiSelectNuevas.value = String(n);
+      if (n === null || n > 200) {
+        ankiInputNuevas.classList.add('invalido');
+        ankiEstadoGuardado.textContent = 'El máximo de nuevas debe estar entre 1 y 200.';
+        ankiInputNuevas.focus();
+        return;
       }
+      actualizarSelectorNuevas(n);
       ankiInputNuevas.classList.remove('invalido');
       establecerModoNuevasManual(false);
-      actualizarSelectorNuevas();
-      ankiNuevasTrigger.focus();
+      ankiEstadoGuardado.textContent = '';
+      ankiSliderNuevas.focus();
     }
   });
   document.getElementById('btnCerrarModalAnki').addEventListener('click', cerrar);
@@ -567,6 +525,12 @@ export function crearModalAnki({
   ankiInputNuevas.addEventListener('input', () => {
     const cantidad = Number(ankiInputNuevas.value);
     if (cantidad > 200) ankiInputNuevas.value = '200';
+    const cantidadValida = enteroPositivo(ankiInputNuevas.value);
+    if (cantidadValida !== null && cantidadValida <= 200) {
+      ankiInputNuevas.classList.remove('invalido');
+      ankiEstadoGuardado.textContent = '';
+      actualizarSelectorNuevas(cantidadValida);
+    }
   });
   ankiBotonesDiasFaciles.forEach((boton) => {
     boton.addEventListener('click', () => {
@@ -588,7 +552,7 @@ export function crearModalAnki({
     }
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && !ankiNuevasDialog.open && modalAnki.classList.contains('activo')) {
+    if (e.key === 'Escape' && modalAnki.classList.contains('activo')) {
       cerrar();
     }
   });
