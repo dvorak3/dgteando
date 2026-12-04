@@ -244,10 +244,12 @@
       "texto": "En un turismo con cinco plazas autorizadas, ¿puede transportar a seis personas?",
       "opciones": [
         "No, no está permitido.",
-        "Sí, siempre que no supere la masa máxima autorizada."
+        "Sí, siempre que no supere la masa máxima autorizada.",
+        "Sí, siempre que no supere en un 50% el número de plazas autorizado."
       ],
       "correcta": 0,
-      "imagen": "../img/test_010_p26.jpg"
+      "imagen": "../img/test_010_p26.jpg",
+      "corregida": true
     },
     {
       "texto": "En las curvas el vehículo tiende a salirse de la calzada (por la fuerza centrífuga). ¿Cómo se puede evitar?",
