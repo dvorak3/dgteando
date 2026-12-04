@@ -782,34 +782,29 @@ html.transicion-entrada-pendiente .test-column {
   outline-offset: -2px;
 }
 
-.anki-ritmo-seccion-cabecera {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.anki-ritmo-seccion-cabecera .anki-cfg-titulo {
-  margin-bottom: 10px;
-}
-
 .anki-ritmo-activo {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 10px;
   margin-bottom: 10px;
   white-space: nowrap;
 }
 
-.anki-ritmo-activo > strong {
+.anki-ritmo-activo-valor {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.anki-ritmo-activo-valor > strong {
   color: var(--texto-principal);
   font-size: var(--text-rem-150);
   font-weight: var(--weight-extrabold);
   line-height: 1;
 }
 
-.anki-ritmo-activo > span:not(.anki-ritmo-badge) {
+.anki-ritmo-activo-valor > span {
   font-size: var(--text-xs);
   font-weight: var(--weight-semibold);
 }
@@ -848,11 +843,6 @@ html.transicion-entrada-pendiente .test-column {
 .anki-ritmo-badge--no-recomendado {
   background-color: var(--fallo-fondo);
   color: var(--fallo);
-}
-
-.anki-ritmo-badge--personalizado {
-  background-color: var(--bg-suave);
-  color: var(--texto-secundario);
 }
 
 .anki-ritmo-control {
@@ -987,7 +977,13 @@ html.transicion-entrada-pendiente .test-column {
 }
 
 .anki-ritmo-etiquetas button[aria-pressed="true"] {
-  color: var(--primario);
+  justify-self: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: var(--radius-circulo);
+  background-color: var(--primario);
+  color: var(--texto-inverso);
   font-weight: var(--weight-extrabold);
 }
 
@@ -1028,7 +1024,7 @@ html.transicion-entrada-pendiente .test-column {
 
 .anki-ritmo-feedback--recomendado {
   border-color: color-mix(in srgb, var(--exito) 24%, var(--borde));
-  background-color: color-mix(in srgb, var(--acierto-fondo) 72%, white);
+  background-color: var(--acierto-fondo-suave);
 }
 
 .anki-ritmo-feedback--exigente {
@@ -1045,39 +1041,6 @@ html.transicion-entrada-pendiente .test-column {
 .anki-ritmo-feedback--no-recomendado {
   border-color: color-mix(in srgb, var(--fallo) 24%, var(--borde));
   background-color: var(--fallo-fondo);
-}
-
-.anki-ritmo-feedback--personalizado {
-  border-color: var(--borde);
-  background-color: var(--bg-suave);
-}
-
-.anki-ritmo-manual {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 10px;
-}
-
-.anki-ritmo-manual .input-numero {
-  width: 100px;
-}
-
-@media (max-width: 560px) {
-  .anki-ritmo-seccion-cabecera {
-    align-items: flex-start;
-    flex-wrap: wrap;
-    gap: 0 8px;
-  }
-
-  .anki-ritmo-seccion-cabecera .anki-cfg-titulo {
-    flex: 1 1 100%;
-  }
-
-  .anki-ritmo-activo {
-    margin: -4px 0 10px 28px;
-  }
 }
 
 /* Interruptor */

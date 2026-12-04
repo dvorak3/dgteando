@@ -139,9 +139,6 @@ export function crearModalAnki({
   /** @type {NodeListOf<HTMLButtonElement>} */
   const ankiBotonesDiasFaciles = document.querySelectorAll('.anki-dia-facil');
   const ankiChkEstricto = document.getElementById('ankiLimiteEstricto');
-  const ankiInputNuevas = document.getElementById('ankiLimiteNuevas');
-  const ankiSelectNuevas = document.getElementById('ankiLimiteNuevasSelect');
-  const btnAnkiNuevasManual = document.getElementById('btnAnkiNuevasManual');
   const ankiSliderNuevas = document.getElementById('ankiLimiteNuevasSlider');
   const ankiRitmoValor = document.getElementById('ankiNuevasValor');
   const ankiRitmoEstado = document.getElementById('ankiNuevasEstado');
@@ -242,26 +239,17 @@ export function crearModalAnki({
   function actualizarSelectorNuevas(cantidad) {
     const indice = indiceRitmoMasCercano(cantidad);
     const valorCercano = LIMITES_NUEVAS_PREDEFINIDOS[indice];
-    const metaExacta = METADATOS_RITMO_NUEVAS[cantidad];
-    const meta = metaExacta || METADATOS_RITMO_NUEVAS[valorCercano];
+    const meta = METADATOS_RITMO_NUEVAS[valorCercano];
 
-    ankiSelectNuevas.value = String(valorCercano);
     ankiSliderNuevas.value = String(indice);
-    ankiSliderNuevas.setAttribute('aria-valuetext', `${cantidad} tarjetas nuevas al día`);
+    ankiSliderNuevas.setAttribute('aria-valuetext', `${valorCercano} tarjetas nuevas al día`);
     ankiSliderNuevas.parentElement.style.setProperty('--anki-ritmo-progreso', `${(indice / 6) * 100}%`);
-    ankiRitmoValor.textContent = String(cantidad);
-    ankiRitmoEstado.textContent = metaExacta?.badge || '✏️ Personalizado';
-    ankiRitmoEstado.className = `anki-ritmo-badge anki-ritmo-badge--${metaExacta?.tono || 'personalizado'}`;
-    ankiRitmoFeedback.className = `anki-ritmo-feedback anki-ritmo-feedback--${metaExacta?.tono || 'personalizado'}`;
-
-    if (metaExacta) {
-      ankiRitmoTiempo.textContent = metaExacta.tiempo;
-      ankiRitmoDescripcion.textContent = metaExacta.descripcion;
-    } else {
-      ankiRitmoTiempo.textContent = `Ritmo personalizado: ${cantidad} tarjetas/día`;
-      ankiRitmoDescripcion.textContent =
-        `El punto más cercano es ${valorCercano} tarjetas/día (${meta.tiempo.toLowerCase()}). ${meta.descripcion}`;
-    }
+    ankiRitmoValor.textContent = String(valorCercano);
+    ankiRitmoEstado.textContent = meta.badge;
+    ankiRitmoEstado.className = `anki-ritmo-badge anki-ritmo-badge--${meta.tono}`;
+    ankiRitmoFeedback.className = `anki-ritmo-feedback anki-ritmo-feedback--${meta.tono}`;
+    ankiRitmoTiempo.textContent = meta.tiempo;
+    ankiRitmoDescripcion.textContent = meta.descripcion;
 
     ankiRitmoEtiquetas.forEach((etiqueta, etiquetaIndice) => {
       etiqueta.setAttribute('aria-pressed', String(etiquetaIndice === indice));
@@ -271,18 +259,7 @@ export function crearModalAnki({
   function seleccionarPasoRitmo(indice) {
     const cantidad = LIMITES_NUEVAS_PREDEFINIDOS[indice];
     if (cantidad === undefined) return;
-    if (!ankiInputNuevas.hidden) ankiInputNuevas.value = String(cantidad);
     actualizarSelectorNuevas(cantidad);
-  }
-
-  /**
-   * Alterna entre el selector predefinido y el cuadro numérico de nuevas tarjetas.
-   * @param {boolean} manual
-   * @returns {void}
-   */
-  function establecerModoNuevasManual(manual) {
-    ankiInputNuevas.hidden = !manual;
-    btnAnkiNuevasManual.textContent = manual ? 'Usar el valor sugerido más cercano' : 'Quiero escribirlo yo >';
   }
 
   /**
@@ -293,27 +270,13 @@ export function crearModalAnki({
     const cfg = obtenerConfigAnki();
     ankiRadiosModo.forEach(r => { r.checked = r.value === cfg.modoLimite; });
     ankiInputLimiteDiario.value = cfg.limiteDiario;
-    ankiSelectNuevas.value = '10';
-    if (cfg.limiteNuevas > 0 && LIMITES_NUEVAS_PREDEFINIDOS.includes(cfg.limiteNuevas)) {
-      ankiSelectNuevas.value = String(cfg.limiteNuevas);
-      ankiInputNuevas.value = String(cfg.limiteNuevas);
-      establecerModoNuevasManual(false);
-    } else if (cfg.limiteNuevas > 0) {
-      ankiInputNuevas.value = cfg.limiteNuevas;
-      establecerModoNuevasManual(true);
-    } else {
-      ankiSelectNuevas.value = '10';
-      ankiInputNuevas.value = '10';
-      establecerModoNuevasManual(false);
-    }
-    actualizarSelectorNuevas(Number(ankiInputNuevas.hidden ? ankiSelectNuevas.value : ankiInputNuevas.value));
+    actualizarSelectorNuevas(cfg.limiteNuevas > 0 ? cfg.limiteNuevas : 10);
     pintarDiasFaciles(cfg.diasFaciles);
     ankiChkEstricto.checked = cfg.limiteEstricto;
     ankiSelectOrden.value = cfg.orden;
     dropdownOrden.actualizar();
     ankiChkBarajar.checked = cfg.barajarOpciones;
     ankiInputLimiteDiario.classList.remove('invalido');
-    ankiInputNuevas.classList.remove('invalido');
     ankiEstadoGuardado.textContent = '';
     mostrarMensajeMant('');
     actualizarCamposAnki();
@@ -352,7 +315,6 @@ export function crearModalAnki({
     const previa = obtenerConfigAnki();
     const modo = modoAnkiSeleccionado();
     ankiInputLimiteDiario.classList.remove('invalido');
-    ankiInputNuevas.classList.remove('invalido');
     ankiEstadoGuardado.textContent = '';
 
     let limiteDiario = previa.limiteDiario;
@@ -369,17 +331,8 @@ export function crearModalAnki({
       }
     }
 
-    let limiteNuevas = Number(ankiSelectNuevas.value);
-    if (!ankiInputNuevas.hidden) {
-      const n = enteroPositivo(ankiInputNuevas.value);
-      if (n === null || n > 200) {
-        ankiInputNuevas.classList.add('invalido');
-        ankiEstadoGuardado.textContent = 'El máximo de nuevas debe estar entre 1 y 200.';
-        ankiInputNuevas.focus();
-        return;
-      }
-      limiteNuevas = n;
-    } else if (!LIMITES_NUEVAS_PREDEFINIDOS.includes(limiteNuevas)) {
+    const limiteNuevas = LIMITES_NUEVAS_PREDEFINIDOS[Number(ankiSliderNuevas.value)];
+    if (!LIMITES_NUEVAS_PREDEFINIDOS.includes(limiteNuevas)) {
       ankiEstadoGuardado.textContent = 'Selecciona un máximo de tarjetas nuevas válido.';
       ankiSliderNuevas.focus();
       return;
@@ -495,43 +448,12 @@ export function crearModalAnki({
   ankiRitmoEtiquetas.forEach((etiqueta) => {
     etiqueta.addEventListener('click', () => seleccionarPasoRitmo(Number(etiqueta.dataset.paso)));
   });
-  btnAnkiNuevasManual.addEventListener('click', () => {
-    const pasarAManual = ankiInputNuevas.hidden;
-    if (pasarAManual) {
-      ankiInputNuevas.value = ankiSelectNuevas.value;
-      establecerModoNuevasManual(true);
-      ankiInputNuevas.focus();
-    } else {
-      const n = enteroPositivo(ankiInputNuevas.value);
-      if (n === null || n > 200) {
-        ankiInputNuevas.classList.add('invalido');
-        ankiEstadoGuardado.textContent = 'El máximo de nuevas debe estar entre 1 y 200.';
-        ankiInputNuevas.focus();
-        return;
-      }
-      actualizarSelectorNuevas(n);
-      ankiInputNuevas.classList.remove('invalido');
-      establecerModoNuevasManual(false);
-      ankiEstadoGuardado.textContent = '';
-      ankiSliderNuevas.focus();
-    }
-  });
   document.getElementById('btnCerrarModalAnki').addEventListener('click', cerrar);
   btnAnkiCancelar.addEventListener('click', cerrar);
   btnAnkiGuardar.addEventListener('click', guardarCambiosAnki);
   btnAnkiSync.addEventListener('click', buscarNuevosTestsAnki);
   btnAnkiReset.addEventListener('click', reiniciarAnki);
   ankiRadiosModo.forEach(r => r.addEventListener('change', actualizarCamposAnki));
-  ankiInputNuevas.addEventListener('input', () => {
-    const cantidad = Number(ankiInputNuevas.value);
-    if (cantidad > 200) ankiInputNuevas.value = '200';
-    const cantidadValida = enteroPositivo(ankiInputNuevas.value);
-    if (cantidadValida !== null && cantidadValida <= 200) {
-      ankiInputNuevas.classList.remove('invalido');
-      ankiEstadoGuardado.textContent = '';
-      actualizarSelectorNuevas(cantidadValida);
-    }
-  });
   ankiBotonesDiasFaciles.forEach((boton) => {
     boton.addEventListener('click', () => {
       const indice = Number(boton.dataset.diaFacil);

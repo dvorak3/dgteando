@@ -30,6 +30,7 @@
   --exito: #15803d;  /* Verde semántico para aciertos, éxito y confirmación */
   --exito-hover: #166534;  /* Verde de texto y hover en estados de éxito */
   --acierto-fondo: #dcfce7;  /* Fondo verde suave (acierto, seleccionado, píldoras) */
+  --acierto-fondo-suave: #e5f5ed;  /* Fondo verde muy suave para feedback recomendado */
   --fallo: #b91c1c;  /* Rojo señal: errores, texto de fallo, suspenso */
   --fallo-fondo: #fee2e2;  /* Fondo rojo suave (fallo, acciones destructivas) */
   --aviso: #b45309;  /* Ámbar vial: avisos, racha, foco de teclado */

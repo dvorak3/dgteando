@@ -299,15 +299,15 @@
 
         <!-- 2. Máximo de nuevas -->
         <section class="anki-cfg-seccion">
-          <div class="anki-ritmo-seccion-cabecera">
-            <h3 class="anki-cfg-titulo"><span class="anki-cfg-num">2</span> Máximo de tarjetas nuevas al día</h3>
+          <h3 class="anki-cfg-titulo"><span class="anki-cfg-num">2</span> Máximo de tarjetas nuevas al día</h3>
+          <div class="anki-ritmo-control">
             <div class="anki-ritmo-activo" aria-live="polite">
-              <strong id="ankiNuevasValor">10</strong>
-              <span>tarjetas/día</span>
+              <span class="anki-ritmo-activo-valor">
+                <strong id="ankiNuevasValor">10</strong>
+                <span>tarjetas/día</span>
+              </span>
               <span class="anki-ritmo-badge anki-ritmo-badge--moderado" id="ankiNuevasEstado">🧘 Moderado</span>
             </div>
-          </div>
-          <div class="anki-ritmo-control">
             <div class="anki-ritmo-slider">
               <div class="anki-ritmo-slider-pista" aria-hidden="true">
                 <span class="anki-ritmo-marca" data-paso="0"></span>
@@ -344,19 +344,6 @@
               <strong id="ankiRitmoTiempo">Temario en ~8,5 meses</strong>
               <p id="ankiRitmoDescripcion">Ideal si empiezas con mucha antelación.</p>
             </div>
-            <div class="anki-ritmo-manual">
-              <input type="number" class="input-numero" id="ankiLimiteNuevas" min="1" max="200" step="1" value="10" inputmode="numeric" hidden aria-label="Máximo de tarjetas nuevas al día personalizado">
-              <button type="button" class="btn btn--suave btn--xs btn--pastilla" id="btnAnkiNuevasManual">Quiero escribirlo yo &gt;</button>
-            </div>
-            <select class="anki-dropdown-nativo" id="ankiLimiteNuevasSelect" aria-hidden="true" tabindex="-1" hidden>
-              <option value="5">5</option>
-              <option value="10">10</option>
-              <option value="20">20</option>
-              <option value="30">30</option>
-              <option value="50">50</option>
-              <option value="100">100</option>
-              <option value="200">200</option>
-            </select>
           </div>
         </section>
 
