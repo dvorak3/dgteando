@@ -1644,6 +1644,13 @@ html.transicion-entrada-pendiente .test-column {
   opacity: 0.7;
 }
 
+.repaso-aviso-intervalos {
+  margin: 12px 0 0;
+  color: var(--aviso);
+  font-size: var(--text-rem-82);
+  text-align: center;
+}
+
 .repaso-confianza-titulo {
   font-size: var(--text-rem-100);
   font-weight: var(--weight-extrabold);

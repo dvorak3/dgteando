@@ -213,13 +213,25 @@ export function crearRepasoVistas(deps) {
       }
     });
 
-    const intervalos = previsualizarIntervalosTarjeta(estadoTarjeta.claveActual) || {};
+    let intervalos = {};
+    let falloPrevisualizacion = false;
+    try {
+      intervalos = previsualizarIntervalosTarjeta(estadoTarjeta.claveActual) || {};
+    } catch (err) {
+      console.error('Error previsualizando los intervalos de la tarjeta:', err);
+      falloPrevisualizacion = true;
+    }
     const panel = el('repasoConfianza');
     const hoyStr = hoyISO();
     const generarBotonHTML = (n) => {
       const dias = intervalos[n.nivel];
-      const fecha = n.nivel !== 'again' && dias > 0 ? fechaCortaISO(sumarDiasISO(hoyStr, dias)) : '';
-      return botonHTML(n, etiquetaIntervalo(n.nivel, dias), fecha, sug.nivel);
+      const fecha = !falloPrevisualizacion && n.nivel !== 'again' && dias > 0
+        ? fechaCortaISO(sumarDiasISO(hoyStr, dias))
+        : '';
+      const textoIntervalo = falloPrevisualizacion
+        ? 'No disponible'
+        : etiquetaIntervalo(n.nivel, dias);
+      return botonHTML(n, textoIntervalo, fecha, sug.nivel);
     };
     const botones = NIVELES.filter((n) => n.nivel !== 'again').map(generarBotonHTML).join('')
       + '\n          <span class="repaso-confianza-sep" aria-hidden="true"></span>\n          '
@@ -230,6 +242,13 @@ export function crearRepasoVistas(deps) {
       textoSugerencia: sug.texto,
       botonesHTML: botones
     });
+    if (falloPrevisualizacion) {
+      const aviso = document.createElement('p');
+      aviso.className = 'repaso-aviso-intervalos';
+      aviso.setAttribute('role', 'status');
+      aviso.textContent = 'No se pudieron calcular los intervalos; puedes seguir calificando la tarjeta.';
+      panel.appendChild(aviso);
+    }
     panel.hidden = false;
     panel.querySelectorAll('.repaso-btn-confianza').forEach((btn) => {
       btn.addEventListener('click', () => getCalificar()(btn.dataset.nivel));
