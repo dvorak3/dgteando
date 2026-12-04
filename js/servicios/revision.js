@@ -42,6 +42,7 @@ import {
   calcularProgresoRegistrarFallosEnMazo
 } from "../motor/mazo.js";
 import {
+  calcularRetencionHastaExamen,
   calcularNuevoEstadoTarjeta,
   calcularProgresoCalificarTarjetaAnki
 } from "../motor/srs.js";
@@ -63,7 +64,17 @@ import { calcularSiguienteEstadoFsrs } from "../infra/fsrs.js";
 import { obtenerConfigAnki, calcularDiasHastaExamen } from "./progreso.js";
 import { categoriaDePregunta, obtenerTarjetas } from "./mazo.js";
 
-function contextoProgramacionDiaFacil(clave, nivel, hoy, tarjetas, config) {
+/**
+ * Crea el contexto reproducible compartido por la previsualización y la calificación.
+ * @param {string} clave Clave estable de la tarjeta.
+ * @param {'again'|'hard'|'medium'|'easy'} nivel Calificación que se previsualiza o guarda.
+ * @param {string} hoy Fecha local ISO de la operación.
+ * @param {Object<string, *>} tarjetas Estado actual del mazo.
+ * @param {Object<string, *>} config Configuración Anki normalizada.
+ * @param {number} diasRestantes Días naturales hasta el examen.
+ * @returns {Object<string, *>} Opciones de planificación con retención ajustada y azar sembrado.
+ */
+function contextoProgramacionDiaFacil(clave, nivel, hoy, tarjetas, config, diasRestantes) {
   const tarjeta = tarjetas[clave];
   const revisiones = tarjeta ? Number(tarjeta.revisiones) || 0 : 0;
   return {
@@ -71,7 +82,9 @@ function contextoProgramacionDiaFacil(clave, nivel, hoy, tarjetas, config) {
     tarjetas,
     clave,
     azar: crearAzarSembrado(`${clave}|${revisiones}|${hoy}|${nivel}`),
-    ...(Number.isFinite(config.requestRetention) ? { requestRetention: config.requestRetention } : {})
+    ...(Number.isFinite(config.requestRetention)
+      ? { requestRetention: calcularRetencionHastaExamen(config.requestRetention, diasRestantes) }
+      : {})
   };
 }
 
@@ -79,6 +92,7 @@ function contextoProgramacionDiaFacil(clave, nivel, hoy, tarjetas, config) {
  * Calcula los intervalos que mostrarían los botones de confianza para una tarjeta.
  * @param {string} clave Clave de tarjeta.
  * @returns {Object<string, number>|null} Intervalos por nivel o null si no existe.
+ * @remarks Usa el mismo FSRS, retención dinámica, tope preexamen y distribución por días fáciles que la calificación.
  */
 function previsualizarIntervalosTarjeta(clave) {
   const tarjetas = obtenerTarjetas();
@@ -89,7 +103,7 @@ function previsualizarIntervalosTarjeta(clave) {
   const config = obtenerConfigAnki();
   const resultado = {};
   ["hard", "medium", "easy", "again"].forEach((nivel) => {
-    const contexto = contextoProgramacionDiaFacil(clave, nivel, hoy, tarjetas, config);
+    const contexto = contextoProgramacionDiaFacil(clave, nivel, hoy, tarjetas, config, dias);
     resultado[nivel] = calcularNuevoEstadoTarjeta(
       tarjeta,
       nivel,
@@ -115,14 +129,17 @@ function calificarTarjetaAnki(clave, nivelConfianza, tiempoSegundos, acierto) {
   const progreso = obtenerProgreso();
   const hoy = hoyISO();
   const config = obtenerConfigAnki();
-  const contexto = contextoProgramacionDiaFacil(clave, nivelConfianza, hoy, progreso._tarjetas || {}, config);
+  const diasRestantes = calcularDiasHastaExamen();
+  const contexto = contextoProgramacionDiaFacil(
+    clave, nivelConfianza, hoy, progreso._tarjetas || {}, config, diasRestantes
+  );
   const nuevoProgreso = calcularProgresoCalificarTarjetaAnki(
     progreso,
     clave,
     nivelConfianza,
     tiempoSegundos,
     acierto,
-    calcularDiasHastaExamen(),
+    diasRestantes,
     hoy,
     config,
     contexto.azar,

@@ -11,6 +11,7 @@ docs/
 !docs/
 docs/*
 !docs/docs-api-readme.md
+!docs/fsrs.md
 node_modules/
 dist/
 test-results/

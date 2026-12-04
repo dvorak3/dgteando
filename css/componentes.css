@@ -863,7 +863,6 @@ html.transicion-entrada-pendiente .test-column {
   margin: 8px 0 0;
   --anki-ritmo-radio: 9px;
   --anki-ritmo-progreso: 0.166667;
-  --anki-ritmo-paso: 1;
 }
 
 .anki-ritmo-slider-pista {
@@ -900,10 +899,7 @@ html.transicion-entrada-pendiente .test-column {
 .anki-ritmo-marca {
   position: absolute;
   top: 8px;
-  left: calc(
-    var(--anki-ritmo-radio) +
-    (100% - 2 * var(--anki-ritmo-radio)) * var(--paso) / 6
-  );
+  left: var(--anki-ritmo-radio);
   width: 8px;
   height: 8px;
   border: 1px solid var(--bg-tarjeta);
@@ -912,21 +908,6 @@ html.transicion-entrada-pendiente .test-column {
   transform: translateX(-50%);
   z-index: 2;
 }
-
-.anki-ritmo-marca[data-paso="0"],
-.anki-ritmo-etiquetas button[data-paso="0"] { --paso: 0; }
-.anki-ritmo-marca[data-paso="1"],
-.anki-ritmo-etiquetas button[data-paso="1"] { --paso: 1; }
-.anki-ritmo-marca[data-paso="2"],
-.anki-ritmo-etiquetas button[data-paso="2"] { --paso: 2; }
-.anki-ritmo-marca[data-paso="3"],
-.anki-ritmo-etiquetas button[data-paso="3"] { --paso: 3; }
-.anki-ritmo-marca[data-paso="4"],
-.anki-ritmo-etiquetas button[data-paso="4"] { --paso: 4; }
-.anki-ritmo-marca[data-paso="5"],
-.anki-ritmo-etiquetas button[data-paso="5"] { --paso: 5; }
-.anki-ritmo-marca[data-paso="6"],
-.anki-ritmo-etiquetas button[data-paso="6"] { --paso: 6; }
 
 .anki-ritmo-marca[data-completado="true"],
 .anki-ritmo-marca[data-recomendado="true"] {
@@ -980,10 +961,7 @@ html.transicion-entrada-pendiente .test-column {
   position: absolute;
   z-index: 3;
   top: 3px;
-  left: calc(
-    var(--anki-ritmo-radio) +
-    (100% - 2 * var(--anki-ritmo-radio)) * var(--anki-ritmo-paso) / 6
-  );
+  left: var(--anki-ritmo-radio);
   width: 18px;
   height: 18px;
   border: 4px solid var(--primario);
@@ -1004,6 +982,10 @@ html.transicion-entrada-pendiente .test-column {
   transition: none;
 }
 
+.anki-ritmo-slider.recalculando .anki-ritmo-thumb {
+  transition: none;
+}
+
 .anki-ritmo-etiquetas {
   position: absolute;
   inset: 0;
@@ -1013,10 +995,7 @@ html.transicion-entrada-pendiente .test-column {
 .anki-ritmo-etiquetas button {
   position: absolute;
   top: 31px;
-  left: calc(
-    var(--anki-ritmo-radio) +
-    (100% - 2 * var(--anki-ritmo-radio)) * var(--paso) / 6
-  );
+  left: var(--anki-ritmo-radio);
   padding: 0;
   border: 0;
   border-radius: var(--radius-sm);

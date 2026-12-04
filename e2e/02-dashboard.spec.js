@@ -70,34 +70,23 @@ test('el slider de nuevas tarjetas ofrece siete pasos discretos y persiste la se
   const pasos = page.locator('.anki-ritmo-etiquetas button');
   await expect(pasos).toHaveCount(7);
   const comprobarAlineacion = async () => {
-    const posiciones = await slider.evaluate((input) => {
+    await expect.poll(() => slider.evaluate((input) => {
       const contenedor = input.parentElement;
       const caja = contenedor.getBoundingClientRect();
       const radio = Number.parseFloat(getComputedStyle(contenedor).getPropertyValue('--anki-ritmo-radio'));
       const marcas = Array.from(contenedor.querySelectorAll('.anki-ritmo-marca'));
       const etiquetas = Array.from(contenedor.querySelectorAll('.anki-ritmo-etiquetas button'));
-      return marcas.map((marca, indice) => {
+      const errores = marcas.map((marca, indice) => {
         const punto = marca.getBoundingClientRect();
         const etiqueta = etiquetas[indice].getBoundingClientRect();
-        return {
-          esperado: caja.left + radio + (caja.width - 2 * radio) * indice / 6,
-          punto: punto.left + punto.width / 2,
-          numero: etiqueta.left + etiqueta.width / 2
-        };
+        const esperado = caja.left + radio + (caja.width - 2 * radio) * indice / 6;
+        return Math.max(Math.abs(punto.left + punto.width / 2 - esperado), Math.abs(etiqueta.left + etiqueta.width / 2 - esperado));
       });
-    });
-    for (const posicion of posiciones) {
-      expect(Math.abs(posicion.punto - posicion.esperado)).toBeLessThan(1);
-      expect(Math.abs(posicion.numero - posicion.esperado)).toBeLessThan(1);
-    }
-    await expect.poll(() => slider.evaluate((input) => {
-      const contenedor = input.parentElement;
-      const caja = contenedor.getBoundingClientRect();
-      const radio = Number.parseFloat(getComputedStyle(contenedor).getPropertyValue('--anki-ritmo-radio'));
       const indice = Number(input.value);
       const thumb = contenedor.querySelector('.anki-ritmo-thumb').getBoundingClientRect();
       const esperado = caja.left + radio + (caja.width - 2 * radio) * indice / 6;
-      return thumb.width ? Math.abs(thumb.left + thumb.width / 2 - esperado) : Infinity;
+      errores.push(thumb.width ? Math.abs(thumb.left + thumb.width / 2 - esperado) : Infinity);
+      return Math.max(...errores);
     })).toBeLessThan(1);
   };
   const casos = [
@@ -143,6 +132,10 @@ test('el slider de nuevas tarjetas ofrece siete pasos discretos y persiste la se
   for (let indice = 0; indice < 7; indice += 1) {
     await pasos.nth(indice).click();
     await expect(slider).toHaveValue(String(indice));
+    await comprobarAlineacion();
+  }
+  for (const width of [320, 360, 430, 390]) {
+    await page.setViewportSize({ width, height: 844 });
     await comprobarAlineacion();
   }
   await page.setViewportSize({ width: 1280, height: 900 });

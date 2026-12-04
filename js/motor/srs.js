@@ -39,7 +39,7 @@
  * @property {Object<string, TarjetaAnki>} tarjetas Tarjetas actuales del mazo.
  * @property {string} clave Clave de la tarjeta reprogramada.
  * @property {() => number} azar Fuente de azar reproducible.
- * @property {number} [requestRetention] Retención deseada de FSRS.
+ * @property {number} [requestRetention] Retención efectiva de FSRS, ajustada según los días hasta el examen.
  */
 
 import { diasEntreISO, sumarDiasISO } from "./fechas.js";
@@ -52,6 +52,8 @@ const RANGOS_FUZZ_REVIEW = [
 ];
 const PESOS_DIA_FACIL = { normal: 1, suave: 0.5, minimo: 0 };
 const RETENCION_FSRS_POR_DEFECTO = 0.9;
+const RETENCION_FSRS_PREEXAMEN = 0.99;
+const DIAS_RAMP_RETENCION_EXAMEN = 30;
 
 function fechaFsrs(fecha) {
   const [anio, mes, dia] = fecha.split("-").map(Number);
@@ -61,6 +63,27 @@ function fechaFsrs(fecha) {
 function estadoReview(tarjeta) {
   return tarjeta.state === "Review"
     || (!tarjeta.state && (tarjeta.madurez === "joven" || tarjeta.madurez === "madura"));
+}
+
+/**
+ * Aumenta gradualmente la retención deseada de FSRS durante los 30 días previos al examen.
+ * @param {number} retencionBase Retención base configurada, entre 0 y 1.
+ * @param {number} diasRestantes Días naturales restantes hasta el examen.
+ * @returns {number} Retención objetivo para programar la siguiente revisión.
+ * @throws {Error} Si la retención base o los días restantes no son válidos.
+ * @remarks Conserva la retención base con 30 o más días y llega a max(retencionBase, 0.99) el día previo.
+ */
+function calcularRetencionHastaExamen(retencionBase, diasRestantes) {
+  if (!Number.isFinite(retencionBase) || retencionBase <= 0 || retencionBase > 1) {
+    throw new Error("La retención base de FSRS debe estar entre 0 y 1.");
+  }
+  if (!Number.isFinite(diasRestantes)) {
+    throw new Error("Los días restantes hasta el examen deben ser un número finito.");
+  }
+  const dias = Math.max(1, Math.floor(diasRestantes));
+  const progreso = Math.min(1, Math.max(0, (DIAS_RAMP_RETENCION_EXAMEN - dias) / (DIAS_RAMP_RETENCION_EXAMEN - 1)));
+  const objetivo = Math.max(retencionBase, RETENCION_FSRS_PREEXAMEN);
+  return retencionBase + (objetivo - retencionBase) * progreso;
 }
 
 /**
@@ -189,7 +212,7 @@ function elegirIntervaloDiaFacil(min_ivl, max_ivl, hoy, diasFaciles, tarjetas, c
  * Calcula el próximo estado de una tarjeta sin mutar el objeto original.
  * @param {TarjetaAnki} tarjeta Estado actual.
  * @param {'again'|'hard'|'medium'|'easy'} nivelConfianza Calificación elegida.
- * @param {number} diasRestantes Días que faltan para el examen.
+ * @param {number} diasRestantes Días naturales que faltan para el examen; las revisiones nuevas se limitan al día anterior.
  * @param {string} hoy Fecha de referencia AAAA-MM-DD.
  * @param {ContextoDiasFaciles|null} [contextoDiasFaciles=null] Configuración para FSRS y balance de Reviews.
  * @param {(tarjeta: Object<string, *>, ahora: Date, nivel: string, requestRetention: number) => Object<string, *>} calcularSiguienteEstadoFsrs Adaptador FSRS inyectado.
@@ -227,8 +250,8 @@ function calcularNuevoEstadoTarjeta(tarjeta, nivelConfianza, diasRestantes, hoy,
   }, fechaFsrs(hoy), nivelConfianza, contextoDiasFaciles?.requestRetention ?? RETENCION_FSRS_POR_DEFECTO);
   const estadoFsrs = tarjetaFsrs.state;
   const dias = Number(diasRestantes);
-  const maximoExamen = Number.isFinite(dias) ? Math.max(1, Math.floor(dias)) : 36500;
-  let intervaloFinal = Math.min(maximoExamen, Math.max(0, tarjetaFsrs.scheduled_days));
+  const maximoPreExamen = Number.isFinite(dias) ? Math.max(0, Math.floor(dias) - 1) : 36500;
+  let intervaloFinal = Math.min(maximoPreExamen, Math.max(0, tarjetaFsrs.scheduled_days));
   let proximaRevision = sumarDiasISO(hoy, intervaloFinal);
 
   const nueva = {
@@ -261,7 +284,7 @@ function calcularNuevoEstadoTarjeta(tarjeta, nivelConfianza, diasRestantes, hoy,
 
   if (contextoDiasFaciles && estadoFsrs === "Review" && intervaloFinal >= 3) {
     const { diasFaciles, tarjetas, clave, azar } = contextoDiasFaciles;
-    const { min_ivl, max_ivl } = limitesFuzzReview(intervaloFinal, 1, maximoExamen);
+    const { min_ivl, max_ivl } = limitesFuzzReview(intervaloFinal, 1, maximoPreExamen);
     intervaloFinal = elegirIntervaloDiaFacil(
       min_ivl,
       max_ivl,
@@ -304,13 +327,13 @@ function normalizarTiempoSeg(tiempoSegundos) {
  * @param {'again'|'hard'|'medium'|'easy'} nivelConfianza Nivel elegido.
  * @param {*} tiempoSegundos Duración de la respuesta en segundos.
  * @param {boolean|undefined} acierto Si la respuesta fue correcta.
- * @param {number} diasRestantes Días que faltan para el examen.
+ * @param {number} diasRestantes Días naturales que faltan para el examen.
  * @param {string} hoy Fecha de referencia AAAA-MM-DD.
  * @param {Object<string, *> | null} [config=null] Configuración Anki actual.
  * @param {(() => number) | null} [azar=null] Fuente de azar inyectada.
  * @param {(tarjeta: Object<string, *>, ahora: Date, nivel: string, requestRetention: number) => Object<string, *>} calcularSiguienteEstadoFsrs Adaptador FSRS inyectado.
  * @returns {Object<string, *>} Copia actualizada del progreso.
- * @throws {Error} Si la tarjeta no existe o el nivel no es válido.
+ * @throws {Error} Si la tarjeta no existe o el nivel, los días o la configuración son inválidos.
  */
 function calcularProgresoCalificarTarjetaAnki(progreso, clave, nivelConfianza, tiempoSegundos, acierto, diasRestantes, hoy, config = null, azar = null, calcularSiguienteEstadoFsrs) {
   const tarjeta = progreso._tarjetas && progreso._tarjetas[clave];
@@ -322,7 +345,9 @@ function calcularProgresoCalificarTarjetaAnki(progreso, clave, nivelConfianza, t
       tarjetas: progreso._tarjetas,
       clave,
       azar,
-      ...(Number.isFinite(config.requestRetention) ? { requestRetention: config.requestRetention } : {})
+      ...(Number.isFinite(config.requestRetention)
+        ? { requestRetention: calcularRetencionHastaExamen(config.requestRetention, diasRestantes) }
+        : {})
     }
     : null;
   const nueva = calcularNuevoEstadoTarjeta(
@@ -383,6 +408,7 @@ export {
   limitesFuzzReview,
   elegirIntervaloDiaFacil,
   calcularNuevoEstadoTarjeta,
+  calcularRetencionHastaExamen,
   normalizarTiempoSeg,
   calcularProgresoCalificarTarjetaAnki,
   revisionesDeTarjeta

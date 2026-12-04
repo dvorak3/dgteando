@@ -32,7 +32,7 @@ const NOMBRE_ESTADO_FSRS = [
   "Review",
   "Relearning"
 ];
-// Relearning is represented by the scheduler's learning status.
+// ts-fsrs accepts only new/learning/review as scheduleStatus; state still preserves Relearning.
 const ESTADO_SCHEDULER = ["new", "learning", "review", "learning"];
 
 const scheduler = defineScheduler({
@@ -60,6 +60,12 @@ const scheduler = defineScheduler({
     }
   });
 
+/**
+ * Normaliza una fecha de tarjeta a Date sin aceptar fechas inválidas.
+ * @param {*} valor Fecha Date o texto ISO guardado en el progreso.
+ * @param {?Date} respaldo Fecha usada si el valor no es válido.
+ * @returns {?Date} Fecha válida o el respaldo.
+ */
 function fechaScheduler(valor, respaldo) {
   if (valor instanceof Date && Number.isFinite(valor.getTime())) return valor;
   if (typeof valor === "string") {
@@ -69,6 +75,12 @@ function fechaScheduler(valor, respaldo) {
   return respaldo;
 }
 
+/**
+ * Convierte una tarjeta de dominio al esquema de entrada del scheduler ts-fsrs.
+ * @param {Object<string, *>} tarjeta Estado normalizado del dominio.
+ * @param {Date} ahora Fecha usada como respaldo para una fecha de vencimiento ausente.
+ * @returns {Object<string, *>} Estado de tarjeta con los campos que consume ts-fsrs.
+ */
 function tarjetaScheduler(tarjeta, ahora) {
   const estado = typeof tarjeta.state === "string"
     ? Math.max(0, ["New", "Learning", "Review", "Relearning"].indexOf(tarjeta.state))
@@ -104,6 +116,8 @@ function tarjetaScheduler(tarjeta, ahora) {
  * @param {'again'|'hard'|'medium'|'easy'} nivel Calificación de la aplicación.
  * @param {number} requestRetention Retención deseada entre 0 y 1.
  * @returns {Object<string, *>} Estado FSRS resultante.
+ * @throws {Error} Si el nivel o la retención no son válidos, o ts-fsrs rechaza el estado de la tarjeta.
+ * @remarks Mapea Medium a Rating.Good y adapta Relearning al scheduleStatus learning requerido por ts-fsrs.
  */
 function calcularSiguienteEstadoFsrs(tarjeta, ahora, nivel, requestRetention) {
   const rating = CALIFICACION_FSRS[nivel];

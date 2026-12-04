@@ -140,6 +140,7 @@ export function crearModalAnki({
   const ankiBotonesDiasFaciles = document.querySelectorAll('.anki-dia-facil');
   const ankiChkEstricto = document.getElementById('ankiLimiteEstricto');
   const ankiSliderNuevas = document.getElementById('ankiLimiteNuevasSlider');
+  const controlRitmoNuevas = ankiSliderNuevas.parentElement;
   const ankiRitmoValor = document.getElementById('ankiNuevasValor');
   const ankiRitmoEstado = document.getElementById('ankiNuevasEstado');
   const ankiRitmoFeedback = document.getElementById('ankiRitmoFeedback');
@@ -147,6 +148,7 @@ export function crearModalAnki({
   const ankiRitmoDescripcion = document.getElementById('ankiRitmoDescripcion');
   const ankiRitmoEtiquetas = document.querySelectorAll('.anki-ritmo-etiquetas button');
   const ankiRitmoMarcas = document.querySelectorAll('.anki-ritmo-marca');
+  const ankiRitmoThumb = controlRitmoNuevas.querySelector('.anki-ritmo-thumb');
   const ankiSelectOrden = document.getElementById('ankiOrden');
   const dropdownOrden = crearDropdown(
     ankiSelectOrden,
@@ -237,6 +239,32 @@ export function crearModalAnki({
     0);
   }
 
+  function posicionarSliderNuevas() {
+    const ancho = controlRitmoNuevas.getBoundingClientRect().width;
+    const radio = Number.parseFloat(getComputedStyle(controlRitmoNuevas).getPropertyValue('--anki-ritmo-radio'));
+    const espacio = Math.max(0, ancho - 2 * radio);
+    const posicion = (indice) => `${radio + espacio * indice / 6}px`;
+
+    ankiRitmoMarcas.forEach((marca, indice) => {
+      marca.style.left = posicion(indice);
+    });
+    ankiRitmoEtiquetas.forEach((etiqueta, indice) => {
+      etiqueta.style.left = posicion(indice);
+    });
+    ankiRitmoThumb.style.left = posicion(Number(ankiSliderNuevas.value));
+  }
+
+  let frameRecalculoRitmoNuevas = 0;
+  function recalcularSliderNuevas() {
+    controlRitmoNuevas.classList.add('recalculando');
+    posicionarSliderNuevas();
+    if (frameRecalculoRitmoNuevas) cancelAnimationFrame(frameRecalculoRitmoNuevas);
+    frameRecalculoRitmoNuevas = requestAnimationFrame(() => {
+      controlRitmoNuevas.classList.remove('recalculando');
+      frameRecalculoRitmoNuevas = 0;
+    });
+  }
+
   function actualizarSelectorNuevas(cantidad) {
     const indice = indiceRitmoMasCercano(cantidad);
     const valorCercano = LIMITES_NUEVAS_PREDEFINIDOS[indice];
@@ -245,7 +273,7 @@ export function crearModalAnki({
     ankiSliderNuevas.value = String(indice);
     ankiSliderNuevas.setAttribute('aria-valuetext', `${valorCercano} tarjetas nuevas al día`);
     ankiSliderNuevas.parentElement.style.setProperty('--anki-ritmo-progreso', String(indice / 6));
-    ankiSliderNuevas.parentElement.style.setProperty('--anki-ritmo-paso', String(indice));
+    posicionarSliderNuevas();
     ankiRitmoValor.textContent = String(valorCercano);
     ankiRitmoEstado.textContent = meta.badge;
     ankiRitmoEstado.className = `anki-ritmo-badge anki-ritmo-badge--${meta.tono}`;
@@ -294,6 +322,7 @@ export function crearModalAnki({
   function abrir() {
     rellenarFormularioAnki();
     modalAnki.classList.add('activo');
+    recalcularSliderNuevas();
     setTimeout(() => {
       const marcado = document.querySelector('input[name="ankiModoLimite"]:checked');
       if (marcado) marcado.focus();
@@ -451,7 +480,12 @@ export function crearModalAnki({
     seleccionarPasoRitmo(Number(ankiSliderNuevas.value));
   });
   let gestoSliderNuevas = null;
-  const controlRitmoNuevas = ankiSliderNuevas.parentElement;
+  if (typeof ResizeObserver === 'function') {
+    const observadorRitmoNuevas = new ResizeObserver(recalcularSliderNuevas);
+    observadorRitmoNuevas.observe(controlRitmoNuevas);
+  } else {
+    window.addEventListener('resize', recalcularSliderNuevas);
+  }
   ankiSliderNuevas.addEventListener('pointerdown', (evento) => {
     gestoSliderNuevas = { pointerId: evento.pointerId, x: evento.clientX, y: evento.clientY };
   });

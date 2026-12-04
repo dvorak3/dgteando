@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   calcularProgresoCalificarTarjetaAnki,
   calcularNuevoEstadoTarjeta,
+  calcularRetencionHastaExamen,
   elegirIntervaloDiaFacil,
   limitesFuzzReview,
   normalizarTiempoSeg,
@@ -102,6 +103,35 @@ test('la fuente de azar sembrada es reproducible para previsualizar y guardar el
   assert.deepEqual(Array.from({ length: 4 }, primera), Array.from({ length: 4 }, segunda));
 });
 
+test('FSRS sube linealmente la retención deseada durante los 30 días previos al examen', () => {
+  assert.equal(calcularRetencionHastaExamen(0.9, 45), 0.9);
+  assert.equal(calcularRetencionHastaExamen(0.9, 30), 0.9);
+  assert.ok(Math.abs(calcularRetencionHastaExamen(0.9, 15) - (0.9 + (0.09 * 15 / 29))) < 1e-12);
+  assert.equal(calcularRetencionHastaExamen(0.9, 1), 0.99);
+  assert.equal(calcularRetencionHastaExamen(0.995, 1), 0.995);
+
+  const tarjeta = {
+    due: new Date(`${HOY}T12:00:00.000Z`),
+    stability: 10,
+    difficulty: 5,
+    elapsed_days: 10,
+    scheduled_days: 10,
+    reps: 5,
+    lapses: 0,
+    learning_steps: 0,
+    state: 'Review',
+    last_review: new Date('2026-11-22T12:00:00.000Z')
+  };
+  const fechaHoy = new Date(`${HOY}T12:00:00.000Z`);
+  const intervaloNormal = calcularSiguienteEstadoFsrs(
+    tarjeta, fechaHoy, 'medium', calcularRetencionHastaExamen(0.9, 30)
+  ).scheduled_days;
+  const intervaloPreExamen = calcularSiguienteEstadoFsrs(
+    tarjeta, fechaHoy, 'medium', calcularRetencionHastaExamen(0.9, 6)
+  ).scheduled_days;
+  assert.ok(intervaloPreExamen < intervaloNormal);
+});
+
 test('FSRS evoluciona estabilidad y dificultad al recordar y al olvidar', () => {
   const tarjeta = {
     testId: 7,
@@ -159,6 +189,32 @@ test('las tarjetas nuevas comienzan FSRS en New y una respuesta Again las pone e
   assert.ok(resultado.difficulty >= 1 && resultado.difficulty <= 10);
 });
 
+test('no programa revisiones el día del examen ni después', () => {
+  const tarjeta = {
+    madurez: 'madura',
+    fallos: 0,
+    aciertosSeguidos: 4,
+    intervaloDias: 10,
+    estabilidad: 10,
+    dificultad: 5,
+    proximaRevision: HOY,
+    ultimaRevision: '2026-11-22',
+    revisiones: 5
+  };
+
+  const conSeisDias = calcularNuevoEstadoTarjeta(
+    tarjeta, 'medium', 6, HOY, null, calcularSiguienteEstadoFsrs
+  );
+  assert.ok(conSeisDias.intervaloDias <= 5);
+  assert.ok(conSeisDias.proximaRevision <= '2026-12-07');
+
+  const examenManana = calcularNuevoEstadoTarjeta(
+    tarjeta, 'medium', 1, HOY, null, calcularSiguienteEstadoFsrs
+  );
+  assert.equal(examenManana.intervaloDias, 0);
+  assert.equal(examenManana.proximaRevision, HOY);
+});
+
 test('Días fáciles ajusta solo Reviews y respeta el tope de examen sin alterar S ni D', () => {
   const tarjeta = {
     madurez: 'madura',
@@ -183,7 +239,7 @@ test('Días fáciles ajusta solo Reviews y respeta el tope de examen sin alterar
   );
 
   assert.equal(ajustada.state, 'Review');
-  assert.ok(ajustada.intervaloDias >= 3 && ajustada.intervaloDias <= 4);
+  assert.ok(ajustada.intervaloDias >= 1 && ajustada.intervaloDias <= 3);
   assert.equal(ajustada.scheduled_days, ajustada.intervaloDias);
   assert.equal(ajustada.proximaRevision, `2026-12-${String(2 + ajustada.intervaloDias).padStart(2, '0')}`);
   assert.equal(ajustada.stability, base.stability);
