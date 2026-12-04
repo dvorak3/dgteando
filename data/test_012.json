@@ -57,7 +57,7 @@
         "El vehículo se puede ir hacia la derecha."
       ],
       "imagen": "../img/test_012_p06.jpg",
-      "correcta": 1,
+      "correcta": 2,
       "corregida": true
     },
     {
