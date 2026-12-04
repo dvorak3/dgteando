@@ -25,7 +25,8 @@ test("filaFlagDesdeParche convierte los campos b√°sicos", () => {
       opciones: [" A ", "B"],
       correcta: 1,
       explicacion: null,
-      nota: null
+      nota: null,
+      es_nueva: false
     }
   );
 });
@@ -80,6 +81,7 @@ test("filaFlagDesdeParche incluye la ruta de Storage y convierte opcionales vac√
       correcta: 0,
       explicacion: null,
       nota: null,
+      es_nueva: false,
       imagen_storage_path: "uid/4/9-foto.png"
     }
   );

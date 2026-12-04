@@ -32,6 +32,12 @@ test('añade una pregunta y simula la subida de una imagen pequeña a Storage', 
   await app.seedProgress({});
   await page.goto('test.html?id=001&modo=examen');
   await expect(page.locator('#formTest')).toBeVisible();
+
+  await page.locator('.btn-bandera-test').first().click();
+  await page.locator('#corrEnunciado').fill('Corrección existente en el mismo lote');
+  await page.locator('#corrGuardar').click();
+  await expect(page.locator('#modalCorreccion')).not.toHaveClass(/activo/);
+
   await page.locator('#btnAnadirPregunta').click();
   await expect(page.locator('#corrTitulo')).toContainText('Añadir pregunta');
   await expect(page.locator('#corrImagenCampo')).toBeVisible();
@@ -56,6 +62,10 @@ test('añade una pregunta y simula la subida de una imagen pequeña a Storage', 
   expect(app.supabaseRequests.some((request) =>
     request.method === 'POST' && request.pathname === '/rest/v1/flags_preguntas'
   )).toBe(true);
+  const filasFlags = JSON.parse(app.supabaseRequests.find((request) =>
+    request.method === 'POST' && request.pathname === '/rest/v1/flags_preguntas'
+  ).body);
+  expect(filasFlags.map((fila) => fila.es_nueva)).toEqual([false, true]);
   expect(app.supabaseRequests.some((request) =>
     request.method === 'POST' && request.pathname === '/rest/v1/flags_sesiones'
   )).toBe(true);

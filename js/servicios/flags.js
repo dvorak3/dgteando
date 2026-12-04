@@ -45,7 +45,7 @@ function filaFlagDesdeParche(parche, userId) {
     correcta: parche.correcta,
     explicacion: parche.explicacion || null,
     nota: parche.nota || null,
-    ...(parche.esNueva ? { es_nueva: true } : {}),
+    es_nueva: parche.esNueva === true,
     ...(parche.imagenStoragePath ? { imagen_storage_path: parche.imagenStoragePath } : {})
   };
 }
