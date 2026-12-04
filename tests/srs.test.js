@@ -136,6 +136,8 @@ test('FSRS evoluciona estabilidad y dificultad al recordar y al olvidar', () => 
   assert.equal(fallo.lapses, 1);
   assert.equal(fallo.fallos, 1);
   assert.ok(fallo.stability > 0);
+  const recuperacion = calcularNuevoEstadoTarjeta(fallo, 'medium', 30, HOY, null, calcularSiguienteEstadoFsrs);
+  assert.ok(Number.isFinite(recuperacion.intervaloDias));
   assert.deepEqual(progreso._tarjetas['007_01'], tarjeta);
 });
 

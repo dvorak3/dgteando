@@ -12,6 +12,44 @@ test('inicializa el mazo desde los JSON locales al abrir el modo repaso', async 
   expect(mazo._tarjetas['001_01']).toBeDefined();
 });
 
+test('previsualiza intervalos FSRS de tarjetas en estado Relearning', async ({ page, app }) => {
+  const today = localDate();
+  await app.seedProgress({
+    _meta: { ankiInicializado: true, fechaExamen: localDate(30) },
+    _tarjetas: {
+      '001_01': {
+        testId: 1,
+        preguntaIdx: 0,
+        madurez: 'aprendiendo',
+        fallos: 1,
+        aciertosSeguidos: 0,
+        intervaloDias: 1,
+        proximaRevision: today,
+        revisiones: 2,
+        estabilidad: 2,
+        dificultad: 5,
+        stability: 2,
+        difficulty: 5,
+        elapsed_days: 1,
+        scheduled_days: 1,
+        reps: 2,
+        lapses: 1,
+        learning_steps: 0,
+        state: 'Relearning',
+        last_review: localDate(-1),
+        categoria: 'Velocidad'
+      }
+    }
+  }, { anki_sync_tests: '1' });
+  await page.goto('test.html?modo=repaso');
+  await expect(page.locator('.opcion--tarjeta').first()).toBeVisible();
+  await page.locator('.opcion--tarjeta').first().click();
+
+  await expect(page.locator('.repaso-btn-confianza')).toHaveCount(4);
+  await expect(page.locator('.repaso-aviso-intervalos')).toHaveCount(0);
+  await expect(page.locator('.repaso-btn-confianza[data-nivel="medium"]')).not.toContainText('No disponible');
+});
+
 test('califica con teclas 1-4, actualiza SRS y llega al final con categorías débiles', async ({ page, app }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const due = localDate();

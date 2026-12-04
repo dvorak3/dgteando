@@ -32,12 +32,8 @@ const NOMBRE_ESTADO_FSRS = [
   "Review",
   "Relearning"
 ];
-const ESTADO_SCHEDULER = [
-  "new",
-  "learning",
-  "review",
-  "relearning"
-];
+// Relearning is represented by the scheduler's learning status.
+const ESTADO_SCHEDULER = ["new", "learning", "review", "learning"];
 
 const scheduler = defineScheduler({
   model: FSRS5Model,
