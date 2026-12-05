@@ -168,7 +168,8 @@
         "El vehículo azul porque circula por la vía principal."
       ],
       "imagen": "../img/test_013_p17.jpg",
-      "correcta": 1
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "¿Que finalidad tiene el sistema ADAS \"Deteccion de fatiga\"?",
