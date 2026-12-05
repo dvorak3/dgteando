@@ -51,14 +51,15 @@
       "correcta": 0
     },
     {
-      "texto": "¿Hay hielo en la vía. Que debe hacer?",
+      "texto": "Hay hielo en la vía. ¿Qué debe hacer?",
       "opciones": [
         "Circular pisando el freno intermitentemente.",
         "Circular a poca velocidad para no tener que frenar.",
         "Circular con el pie en el embrague."
       ],
       "imagen": "../img/test_013_p06.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "En caso de caida de la carga en la calzada, el conductor debera...",
@@ -94,10 +95,11 @@
       "texto": "En una autopista, ¿donde puede realizar un cambio de sentido?",
       "opciones": [
         "En una autopista no está permitido nunca el cambio de sentido.",
-        "En aquellos lugares habilitadospor la señalización.",
+        "En aquellos lugares habilitados por la señalización.",
         "En cualquier mediana o paso abierto."
       ],
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Al llegar a una plaza se encuentra esta señal, ¿puede cambiar de sentido?",
@@ -112,11 +114,12 @@
     {
       "texto": "¿En que asiento debe viajar un niño de dos años?",
       "opciones": [
-        "En el asiento de lantero o trasero, utilizando siempre el cinturón de seguridad.",
-        "En el asiento de lantero o trasero, utilizando siempre un dispositivo homologado adaptado a su talla y peso.",
+        "En el asiento delantero o trasero, utilizando siempre el cinturón de seguridad.",
+        "En el asiento delantero o trasero, utilizando siempre un dispositivo homologado adaptado a su talla y peso.",
         "En el asiento trasero, utilizando siempre un dispositivo homologado adaptado a su talla y peso."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Conducir con sueño, hace que...",
@@ -131,20 +134,22 @@
       "texto": "Uno de los factores que propician la accidentalidad de los jovenes conductores es...",
       "opciones": [
         "la mayor capacidad para controlar el vehículo.",
-        "lapercepcionde la conducción como algo peligroso.",
+        "la percepción de la conducción como algo peligroso.",
         "la menor percepción del riesgo."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "Las ma las condiciones meteorologicas, como lluvia, viento o hielo, ¿pueden influir en los accidentes de motocicleta?",
+      "texto": "Las malas condiciones meteorologicas, como lluvia, viento o hielo, ¿pueden influir en los accidentes de motocicleta?",
       "opciones": [
         "Sí, pero solamente cuando el conductor no va bien equipado.",
         "Sí, ya que existe mayor probabilidad de movimientos bruscos o caidas de los motoristas.",
         "No, las condiciones meteorológicas no influyen en la conducción de motocicletas."
       ],
       "imagen": "../img/test_013_p15.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "¿Quien es el responsable de pasar la ITV a un turismo?",
@@ -175,14 +180,15 @@
       "correcta": 1
     },
     {
-      "texto": "Si circula por una carretera con dos carriles para su sentido, ¿puede permanecer en el carril izquierdo tras efectuar un ade lantamiento?",
+      "texto": "Si circula por una carretera con dos carriles para su sentido, ¿puede permanecer en el carril izquierdo tras efectuar un adelantamiento?",
       "opciones": [
         "Sí, puesto que no hay trafico en sentido contrario.",
-        "No, hay que volver al carril derecho, excepto si se va a realizar otro ade lantamiento.",
+        "No, hay que volver al carril derecho, excepto si se va a realizar otro adelantamiento.",
         "Sí, en cualquier caso."
       ],
       "imagen": "../img/test_013_p19.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Utilizar pinzas para retener el cinturón de seguridad...",
@@ -207,11 +213,12 @@
       "texto": "¿Esta permitido parar a la vista de la señal en el sentido que indica la flecha?",
       "opciones": [
         "Sí, solamente prohíbe el estacionamiento en el sentido de la flecha.",
-        "No, seprohibetantolaparada como el estacionamiento.",
+        "No, se prohibe tanto la parada como el estacionamiento.",
         "Sí, porque esta señal no hace referencia a la parada."
       ],
       "imagen": "../img/test_013_p23.jpg",
-      "correcta": 0
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Al aproximarse a un semáforo con una o dos luces amarillas intermitentes, ¿que hay que hacer?",
@@ -227,28 +234,32 @@
       "texto": "La distancia de detención es el espacio que recorre el vehículo...",
       "opciones": [
         "desde que el conductor percibe un peligro hasta que el vehículo se detiene.",
-        "desde que el conductor frena hasta que se detiene el vehículo."
+        "desde que el conductor frena hasta que se detiene el vehículo.",
+        "durante el tiempo que pasa desde que el conductor reacciona hasta que pisa el pedal del freno."
       ],
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "En una intersección hay un semáforo en verde y una señal de stop, ¿a cual se debe obedecer?",
       "opciones": [
-        "Aninguna, porsercontradictorias.",
-        "Alstop, por ser la señal más restrictiva.",
+        "A ninguna, por ser contradictorias.",
+        "Al stop, por ser la señal más restrictiva.",
         "Al semáforo, por ser la señal prioritaria."
       ],
       "imagen": "../img/test_013_p26.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "Para conducir un turismo con remolque de menos de 750Kg. de MMA, ique permiso, al menos, ¿se necesita?",
+      "texto": "Para conducir un turismo con remolque de menos de 750Kg. de MMA, ¿que permiso, al menos, se necesita?",
       "opciones": [
         "El de la clase B.",
         "El de la clase B+E.",
         "El de la clase C1, al ser un remolque ligero."
       ],
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Nada más producirse un accidente, antes de atender a las victimas hay que...",
@@ -273,10 +284,22 @@
       "texto": "¿Quien debe realizar las actuaciones de soporte vital basico a las victimas de un accidente?",
       "opciones": [
         "El personal especializado, siempre.",
-        "Estas actuaciones siempredeben realizarse en un hospital. b)Estas actuaciones siempredeben realizarseenunhospital.",
+        "Estas actuaciones siempre deben realizarse en un hospital.",
         "El personal especializado, salvo que la persona que preste auxilio este totalmente segura de conocerlas y poderlas realizar."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
+    },
+    {
+      "id": "013_30",
+      "texto": "Para conducir con más seguridad, es necesario...",
+      "opciones": [
+        "circular a una velocidad adecuada que se adapte a las circunstancias.",
+        "instalar más dispositivos de seguridad, como los airbags.",
+        "reducir la velocidad por debajo de la mínima genérica."
+      ],
+      "correcta": 0,
+      "corregida": true
     }
   ]
 }
