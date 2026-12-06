@@ -17,10 +17,11 @@
       "opciones": [
         "no puede desplazarse lateralmente ni a la derecha ni a la izquierda.",
         "debe circular en el sentido indicado por la flecha, ya que es una calzada de sentido único.",
-        "estaprohibidoelcambio dedireccion."
+        "esta prohibido el cambio de dirección."
       ],
       "imagen": "../img/test_015_p02.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "¿Se puede circular marcha atrás en una autopista?",
@@ -56,9 +57,10 @@
       "opciones": [
         "para la realizacion de trabajos agrícolas.",
         "para transportar personas o cosas o ambas a la vez, o para la tracción de otros vehículos con ese fin.",
-        "para realizarobrasodeterminadosservicios."
+        "para realizar obras o determinados servicios."
       ],
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "En las motocicletas, la postura del conductor ha de ser...",
@@ -80,33 +82,36 @@
       "correcta": 1
     },
     {
-      "texto": "¿Cual es la tasa máxima de alcohol en sangre permitida a los conductores con caracter general?",
+      "texto": "¿Cuál es la tasa máxima de alcohol en sangre permitida a los conductores con caracter general?",
       "opciones": [
         "0,5 gramos por litro.",
         "0,25 miligramos por litro.",
         "0,3 gramos por litro."
       ],
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "¿Hay muchos vehículos circulando y prevé que va a quedar detenido en el paso para peatones. Debe entrar en el paso?",
       "opciones": [
         "Sí.",
         "Sí, cuando el semáforo está verde.",
-        "No, porquecortoel paso a los peatones."
+        "No, porque corto el paso a los peatones."
       ],
       "imagen": "../img/test_015_p10.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "¿Esta permitido que una persona en silla de ruedas se desplace por el arcén?",
       "opciones": [
         "Solo en vías urbanas.",
         "No.",
-        "Sí, siempre queadoptelas debidas precauciones."
+        "Sí, siempre que adopte las debidas precauciones."
       ],
       "imagen": "../img/test_015_p11.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Si sopla un fuerte viento lateral de la izquierda, los conductores de turismos deberan...",
@@ -122,21 +127,23 @@
       "texto": "En un carril reversible...",
       "opciones": [
         "debe circular como máximo a 100 km/h y como mínimo a 60 km/h.",
-        "no debe cambiar nunca de carril salvo para ade lantar.",
+        "no debe cambiar nunca de carril salvo para adelantar.",
         "debe llevar encendida la luz de cruce, siempre"
       ],
       "imagen": "../img/test_015_p13.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "¿Que relacion existe entre la velocidad y el campo de visión del conductor?",
+      "texto": "¿Que relación existe entre la velocidad y el campo de visión del conductor?",
       "opciones": [
         "A mayor velocidad, mayor campo visual.",
         "A mayor velocidad, menor campo visual.",
         "A menor velocidad, menor campo visual."
       ],
       "imagen": "../img/test_015_p14.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Cuando su vehículo quede inmovilizado de noche en el arcén de esta vía, ¿que luces debe dejar encendidas?",
@@ -274,12 +281,24 @@
     {
       "texto": "Modificar la señalización de la vía...",
       "opciones": [
-        "estaprohibido, salvoporcausa justificada.",
+        "esta prohibido, salvo por causa justificada.",
         "no está prohibido, pero no es recomendable.",
         "está permitido siempre que la modificacion ayude a aclarar el sentido de la señalización."
       ],
       "imagen": "../img/test_015_p30.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
+    },
+    {
+      "id": "015_30",
+      "texto": "Un conductor con dos años de antigüedad en el permiso AM y que acaba de obtener el permiso B. ¿Cuál es su tasa máxima permitida de alcohol?",
+      "opciones": [
+        "0,25 miligramos por litro de aire espirado.",
+        "0,15 miligramos por litro de aire espirado.",
+        "0,30 miligramos por litro de aire espirado."
+      ],
+      "correcta": 0,
+      "corregida": true
     }
   ]
 }
