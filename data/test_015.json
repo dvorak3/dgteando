@@ -3,13 +3,14 @@
   "respuestas_verificadas": true,
   "preguntas": [
     {
-      "texto": "¿Cual es la finalidad de la cámara de marcha atrás insta lada en el vehículo?",
+      "texto": "¿Cual es la finalidad de la cámara de marcha atrás instalada en el vehículo?",
       "opciones": [
         "Realizar la maniobra de estacionamiento de forma rápida y segura.",
         "Tener una vista clara y en tiempo real de la zona situada detrás del vehículo.",
         "Poder circular más de 15 metros para realizar un estacionamiento."
       ],
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "La señal indica que...",
