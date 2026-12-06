@@ -25,12 +25,13 @@
     {
       "texto": "¿Es eficaz el airbag en el caso de que los ocupantes del vehículo no utilicen el cinturón de seguridad?",
       "opciones": [
-        "No, ypuedeprovocar graves lesiones.",
+        "No, y puede provocar graves lesiones.",
         "Sí, pero solo para el conductor.",
         "Sí."
       ],
       "imagen": "../img/test_014_p03.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "El conductor, al circular marcha atrás para estacionar, ¿debe llevar puesto el cinturón de seguridad?",
@@ -161,19 +162,21 @@
       "opciones": [
         "Sí, pero solo en vías urbanas a poca velocidad.",
         "No, cuando no dispone de un dispositivo \"manos libres\".",
-        "Sí, porejemplodetenidoenunsemaforo."
+        "Sí, por ejemplo detenido en un semáforo."
       ],
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
-      "texto": "En un tramo de vía con un carril de aceleracion, ¿se considera ade lantamiento que un vehículo avance más rápidamente que otro que lo hace por el carril normal?",
+      "texto": "En un tramo de vía con un carril de aceleracion, ¿se considera adelantamiento que un vehículo avance más rápidamente que otro que lo hace por el carril normal?",
       "opciones": [
         "No.",
         "si, como otro ade lantamiento cualquiera.",
         "Sí, porque se trata de una vía interurbana."
       ],
       "imagen": "../img/test_014_p19.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "En un cruce no hay señales de preferencia.zDebe ceder el paso a un tranvía?",
@@ -244,11 +247,12 @@
     {
       "texto": "El consumo de drogas de abuso, ¿tiene relacion con los accidentes más graves?",
       "opciones": [
-        "Sí, granparteestacausadoporesteconsumo.",
+        "Sí, gran parte esta causado por este consumo.",
         "Solo cuando se mezclan con alcohol.",
         "No, se relaciona generalmente con los accidentes de menor gravedad."
       ],
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Estas señales significan...",
@@ -278,6 +282,17 @@
         "No, si no han sido previamente homologados."
       ],
       "correcta": 0
+    },
+    {
+      "id": "014_30",
+      "texto": "¿De dónde proceden las imágenes que capta el sistema 360° del vehículo para simular un plano cenital del mismo?",
+      "opciones": [
+        "No existe ningún sistema que simule un plano centil del vehículo.",
+        "De un satélite.",
+        "De las cámaras instaladas en la periferia del vehículo."
+      ],
+      "correcta": 2,
+      "corregida": true
     }
   ]
 }
