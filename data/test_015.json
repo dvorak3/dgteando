@@ -276,7 +276,8 @@
         "Que el itinerario que sigue de frente tiene prioridad."
       ],
       "imagen": "../img/test_015_p29.jpg",
-      "correcta": 0
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Modificar la señalización de la vía...",
