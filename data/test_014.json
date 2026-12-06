@@ -10,7 +10,8 @@
         "La velocidad mínima aconsejada."
       ],
       "imagen": "../img/test_014_p01.jpg",
-      "correcta": 0
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "El intermitente derecho se utilizara para indicar...",
@@ -204,7 +205,8 @@
         "un extintor de incendios.",
         "un calzo adecuado para el vehículo."
       ],
-      "correcta": 0
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Para evitar la contaminación acústica, es aconsejable que los conductores de motocicletas...",
