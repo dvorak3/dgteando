@@ -174,12 +174,13 @@
     {
       "texto": "Encuentra estas dos señales, ¿a cual debe obedecer?",
       "opciones": [
-        "A la que solo prohíbe estacionar..",
+        "A la que solo prohíbe estacionar.",
         "A la que prohíbe parar y estacionar.",
         "A ninguna por estar en contradiccion."
       ],
       "imagen": "../img/test_016_p18.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "¿Por donde se debe circular en un cambio de rasante de reducida visibilidad?",
