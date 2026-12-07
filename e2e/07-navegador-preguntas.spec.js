@@ -66,7 +66,7 @@ test('navegador muestra estados y salta a la pregunta seleccionada en escritorio
     probe.remove();
     return color;
   }, token);
-  await expect(buttons.nth(0)).toHaveCSS('background-color', await resolvedTokenColor('--borde-fuerte'));
+  await expect(buttons.nth(0)).toHaveCSS('background-color', await resolvedTokenColor('--navegador-contestada-fondo'));
   await expect(buttons.nth(0)).toHaveCSS('color', await resolvedTokenColor('--texto-principal'));
   await expect(buttons.nth(24)).toHaveCSS('background-color', await resolvedTokenColor('--primario'));
 });

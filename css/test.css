@@ -240,8 +240,8 @@ a:hover {
 }
 
 .question-navigator-button.is-answered {
-  border-color: var(--borde-fuerte);
-  background-color: var(--borde-fuerte);
+  border-color: var(--navegador-contestada-fondo);
+  background-color: var(--navegador-contestada-fondo);
   color: var(--texto-principal);
 }
 
