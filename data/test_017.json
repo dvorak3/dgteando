@@ -253,7 +253,8 @@
         "debe llevar al menos dos ocupantes."
       ],
       "imagen": "../img/test_017_p25.jpg",
-      "correcta": 0
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Los Agentes de la autoridad y el personal de obras, ¿están obligados a utilizar dispositivos retrorreflectantes que permitan distinguirlos a una distancia mínima de 150 metros?",
