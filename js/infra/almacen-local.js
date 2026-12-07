@@ -19,7 +19,7 @@ let fusionarProgresoConfigurado = null;
 
 /**
  * Configura la fusión de dominio desde el punto de composición de la aplicación.
- * @param {(local: ProgresoUsuario, nube: ProgresoUsuario) => ProgresoUsuario} fusionar
+ * @param {(local: ProgresoUsuario, nube: ProgresoUsuario, preferirLocal: boolean) => ProgresoUsuario} fusionar
  * @returns {void}
  */
 function configurarFusionProgreso(fusionar) {
@@ -32,6 +32,7 @@ function configurarFusionProgreso(fusionar) {
 /**
  * Crea la persistencia del progreso con dependencias sustituibles para su validación.
  * @param {Object} deps Dependencias de almacenamiento, reloj y red.
+ * @returns {Object} Operaciones de lectura, guardado y sincronización.
  */
 function crearAlmacenLocal({
   getSupabaseClient = () => supabaseClient,
@@ -49,15 +50,28 @@ function crearAlmacenLocal({
   let sincronizacionEnCurso = null;
   let sincronizacionNubeEnCurso = null;
 
+  /**
+   * Actualiza el estado de sincronización y notifica a la interfaz.
+   * @param {boolean} ok Indica si la última sincronización terminó correctamente.
+   * @returns {void}
+   */
   function marcarEstadoSincronizacion(ok) {
     ultimaSincronizacionOk = ok;
     onSyncState(ok);
   }
 
+  /**
+   * Obtiene el almacenamiento local inyectado.
+   * @returns {Storage} Almacenamiento del navegador.
+   */
   function leerAlmacen() {
     return getLocalStorage();
   }
 
+  /**
+   * Lee y analiza el progreso local si existe.
+   * @returns {{progreso: ProgresoUsuario, existe: boolean}} Progreso y estado de existencia.
+   */
   function leerLocal() {
     const almacen = leerAlmacen();
     const texto = almacen.getItem(STORAGE_KEY);
@@ -69,18 +83,36 @@ function crearAlmacenLocal({
     }
   }
 
+  /**
+   * Serializa y guarda el progreso local.
+   * @param {ProgresoUsuario} progreso Estado que se persistirá.
+   * @returns {void}
+   */
   function guardarLocal(progreso) {
     leerAlmacen().setItem(STORAGE_KEY, JSON.stringify(progreso));
   }
 
+  /**
+   * Guarda la marca temporal de la última sincronización.
+   * @param {string|null} marca Marca ISO de sincronización.
+   * @returns {void}
+   */
   function guardarMarcaSincronizacion(marca) {
     if (marca) leerAlmacen().setItem(STORAGE_SYNC_KEY, marca);
   }
 
+  /**
+   * Marca el progreso local como pendiente de sincronización.
+   * @returns {void}
+   */
   function marcarPendientePersistido() {
     leerAlmacen().setItem(STORAGE_PENDING_KEY, "true");
   }
 
+  /**
+   * Elimina la marca persistida de cambios pendientes.
+   * @returns {void}
+   */
   function limpiarPendientePersistido() {
     const almacen = leerAlmacen();
     if (typeof almacen.removeItem === "function") {
@@ -90,6 +122,10 @@ function crearAlmacenLocal({
     }
   }
 
+  /**
+   * Restaura el estado pendiente desde el almacenamiento al iniciar.
+   * @returns {boolean} Si se restauró un cambio pendiente.
+   */
   function restaurarPendiente() {
     if (hayPendiente || leerAlmacen().getItem(STORAGE_PENDING_KEY) !== "true") return false;
     hayPendiente = true;
@@ -97,6 +133,12 @@ function crearAlmacenLocal({
     return true;
   }
 
+  /**
+   * Comprueba si la marca remota es posterior a la marca local.
+   * @param {string|null} marcaNube Marca remota.
+   * @param {string|null} marcaLocal Marca local.
+   * @returns {boolean} Si la marca remota es válida y más nueva.
+   */
   function marcaEsMasNueva(marcaNube, marcaLocal) {
     const tiempoNube = Date.parse(marcaNube);
     const tiempoLocal = Date.parse(marcaLocal || "");
@@ -104,6 +146,10 @@ function crearAlmacenLocal({
       && (!Number.isFinite(tiempoLocal) || tiempoNube > tiempoLocal);
   }
 
+  /**
+   * Genera una marca ISO posterior a la marca local y al reloj actual.
+   * @returns {string} Nueva marca temporal.
+   */
   function nuevaMarcaSincronizacion() {
     const marcaLocal = leerAlmacen().getItem(STORAGE_SYNC_KEY);
     const tiempoLocal = Date.parse(marcaLocal || "");
@@ -111,6 +157,11 @@ function crearAlmacenLocal({
     return new Date(Math.max(getNow(), siguienteMs)).toISOString();
   }
 
+  /**
+   * Consulta la marca temporal del progreso remoto.
+   * @returns {Promise<string|null>} Marca remota o null si aún no hay fila.
+   * @throws {Error} Si falla la consulta remota.
+   */
   async function consultarMarcaNube() {
     const { data, error } = await getSupabaseClient()
       .from("progreso")
@@ -121,6 +172,11 @@ function crearAlmacenLocal({
     return data ? data.updated_at : null;
   }
 
+  /**
+   * Descarga la fila completa de progreso remoto.
+   * @returns {Promise<Object|null>} Fila remota o null si no existe.
+   * @throws {Error} Si falla la descarga.
+   */
   async function descargarFilaNube() {
     const { data, error } = await getSupabaseClient()
       .from("progreso")
@@ -131,13 +187,18 @@ function crearAlmacenLocal({
     return data;
   }
 
+  /**
+   * Fusiona una fila remota con el estado local y actualiza la marca de sincronización.
+   * @param {Object|null} fila Fila descargada desde Supabase.
+   * @returns {Promise<boolean>} Si se fusionó y guardó la fila.
+   */
   async function fusionarFilaNube(fila) {
     if (!fila || !fila.datos || typeof fila.datos !== "object") return false;
     const local = leerLocal();
     const fusionar = getFusionarProgreso();
     if (local.existe && !fusionar) return false;
     const fusionado = fusionar
-      ? fusionar(local.progreso, fila.datos)
+      ? fusionar(local.progreso, fila.datos, hayPendiente)
       : fila.datos;
     guardarLocal(fusionado);
     guardarMarcaSincronizacion(fila.updated_at);
@@ -177,11 +238,20 @@ function crearAlmacenLocal({
     return operacion;
   }
 
+  /**
+   * Devuelve el progreso local actual.
+   * @returns {ProgresoUsuario} Progreso guardado en el dispositivo.
+   */
   function obtenerProgreso() {
     const { progreso } = leerLocal();
     return progreso;
   }
 
+  /**
+   * Obtiene la sesión autenticada necesaria para la petición keepalive.
+   * @returns {Promise<Object>} Sesión autenticada.
+   * @throws {Error} Si no hay sesión o falla su lectura.
+   */
   async function obtenerSesion() {
     const { data, error } = await getSupabaseClient().auth.getSession();
     if (error) throw error;
@@ -191,6 +261,14 @@ function crearAlmacenLocal({
     return data.session;
   }
 
+  /**
+   * Envía el progreso usando Fetch keepalive al cerrar la página.
+   * @param {ProgresoUsuario} progreso Progreso que se enviará.
+   * @param {string} marca Marca ISO que acompaña al progreso.
+   * @param {string} accessToken Token de acceso de la sesión.
+   * @returns {Promise<void>}
+   * @throws {Error} Si el servidor rechaza la petición.
+   */
   async function subirConKeepalive(progreso, marca, accessToken) {
     const respuesta = await getFetch()(
       `${SUPABASE_URL}/rest/v1/progreso?on_conflict=id`,
@@ -215,6 +293,14 @@ function crearAlmacenLocal({
     }
   }
 
+  /**
+   * Envía el progreso por la API de Supabase o mediante keepalive.
+   * @param {ProgresoUsuario} progreso Progreso que se enviará.
+   * @param {boolean} keepalive Si debe utilizarse la petición keepalive.
+   * @param {string} marca Marca ISO que acompaña al progreso.
+   * @returns {Promise<void>}
+   * @throws {Error} Si falla la petición.
+   */
   async function subir(progreso, keepalive, marca) {
     if (keepalive) {
       const sesion = await obtenerSesion();
@@ -232,6 +318,11 @@ function crearAlmacenLocal({
     if (error) throw error;
   }
 
+  /**
+   * Fusiona cambios remotos recientes antes de iniciar una subida.
+   * @returns {Promise<ProgresoUsuario>} Progreso que debe enviarse.
+   * @throws {Error} Si el progreso remoto no puede fusionarse.
+   */
   async function prepararSubida() {
     const marcaNube = await consultarMarcaNube();
     const marcaLocal = leerAlmacen().getItem(STORAGE_SYNC_KEY);
@@ -250,6 +341,11 @@ function crearAlmacenLocal({
     return leerLocal().progreso;
   }
 
+  /**
+   * Envía los cambios pendientes hasta sincronizar la revisión más reciente.
+   * @param {boolean} keepalive Si debe utilizarse la petición keepalive.
+   * @returns {Promise<boolean>} Si se sincronizaron todos los cambios.
+   */
   async function ejecutarSubida(keepalive) {
     let fallo = false;
     while (hayPendiente) {
@@ -293,6 +389,11 @@ function crearAlmacenLocal({
     return !fallo;
   }
 
+  /**
+   * Vacía la cola de cambios pendientes, reutilizando una sincronización activa.
+   * @param {{keepalive?: boolean}} [opciones] Opciones de envío.
+   * @returns {Promise<boolean>} Si no quedan cambios pendientes.
+   */
   function vaciarProgreso({ keepalive = false } = {}) {
     restaurarPendiente();
     if (sincronizacionEnCurso) {
@@ -325,6 +426,10 @@ function crearAlmacenLocal({
     return Promise.resolve(true);
   }
 
+  /**
+   * Espera a que el progreso pendiente se sincronice con la nube.
+   * @returns {Promise<boolean>} Si la sincronización terminó correctamente.
+   */
   function esperarGuardadoProgreso() {
     return vaciarProgreso();
   }
@@ -357,18 +462,35 @@ const almacenLocal = crearAlmacenLocal({
   }
 });
 
+/**
+ * Devuelve el progreso local actual desde el almacén compartido.
+ * @returns {ProgresoUsuario} Progreso guardado en el dispositivo.
+ */
 function obtenerProgreso() {
   return almacenLocal.obtenerProgreso();
 }
 
+/**
+ * Guarda el progreso en el almacén compartido y lo marca para sincronizar.
+ * @param {ProgresoUsuario} progreso Estado que se persistirá.
+ * @returns {Promise<boolean>} Si se guardó localmente.
+ */
 function guardarProgreso(progreso) {
   return almacenLocal.guardarProgreso(progreso);
 }
 
+/**
+ * Espera a que se envíen los cambios pendientes del almacén compartido.
+ * @returns {Promise<boolean>} Si se sincronizaron correctamente.
+ */
 function esperarGuardadoProgreso() {
   return almacenLocal.esperarGuardadoProgreso();
 }
 
+/**
+ * Sincroniza el progreso compartido desde Supabase si hay una versión más reciente.
+ * @returns {Promise<boolean>} Si se descargó y fusionó el progreso remoto.
+ */
 function sincronizarDesdeNube() {
   return almacenLocal.sincronizarDesdeNube();
 }

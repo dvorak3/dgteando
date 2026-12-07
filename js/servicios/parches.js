@@ -28,36 +28,17 @@
 
 import { normalizarParchePregunta } from "../datos/parche-pregunta.js";
 import { claveTarjeta } from "../datos/tarjeta.js";
-import { supabaseClient } from "../infra/supabase.js";
+import { sincronizarDesdeNube as sincronizarProgresoDesdeNube } from "../infra/almacen-local.js";
 import {
-  STORAGE_KEY,
-  USER_ROW_ID,
   obtenerProgreso
 } from "../infra/almacen-local.js";
 
 /**
- * Descarga el progreso remoto y conserva las notas de tarjetas y parches locales más recientes.
- * @returns {Promise<ProgresoUsuario>} Progreso remoto fusionado o el local si falla la lectura.
+ * Sincroniza el progreso remoto mediante el almacenamiento, que gestiona marcas y cambios pendientes.
+ * @returns {Promise<boolean>} Si se descargó y fusionó el documento remoto.
  */
 async function sincronizarDesdeNube() {
-  const { data, error } = await supabaseClient
-    .from("progreso")
-    .select("datos")
-    .eq("id", USER_ROW_ID)
-    .maybeSingle();
-
-  if (error) {
-    console.error("Error leyendo de Supabase:", error);
-    return obtenerProgreso();
-  }
-
-  if (data && data.datos) {
-    const fusionados = conservarParchesLocalesMasRecientes(data.datos);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(fusionados));
-    return fusionados;
-  }
-
-  return obtenerProgreso();
+  return await sincronizarProgresoDesdeNube();
 }
 
 /**
@@ -89,26 +70,32 @@ function obtenerParchePregunta(testId, preguntaIdx) {
 
 /**
  * Fusiona las notas de tarjetas y preserva los parches locales más recientes.
- * @param {ProgresoUsuario} datosNube Progreso descargado para mutar y devolver.
+ * @param {ProgresoUsuario} datosNube Progreso descargado.
+ * @param {ProgresoUsuario} [progresoLocal=obtenerProgreso()] Progreso local que se fusionará.
  * @returns {ProgresoUsuario} Progreso con parches locales preservados.
  */
-function conservarParchesLocalesMasRecientes(datosNube) {
-  const progresoLocal = obtenerProgreso();
+function conservarParchesLocalesMasRecientes(datosNube, progresoLocal = obtenerProgreso()) {
   const locales = progresoLocal._parchesPreguntas;
   if (!locales || typeof locales !== "object") return datosNube;
 
+  let fusionado = datosNube;
   Object.entries(locales).forEach(([clave, local]) => {
     const parcheLocal = normalizarParchePregunta(local);
     if (!parcheLocal) return;
-    const parcheNube = normalizarParchePregunta(datosNube._parchesPreguntas && datosNube._parchesPreguntas[clave]);
+    const parchesNube = fusionado._parchesPreguntas;
+    const parcheNube = normalizarParchePregunta(parchesNube && parchesNube[clave]);
     if (!parcheNube || parcheNube.actualizadoEn < parcheLocal.actualizadoEn) {
-      if (!datosNube._parchesPreguntas || typeof datosNube._parchesPreguntas !== "object") {
-        datosNube._parchesPreguntas = {};
+      if (fusionado === datosNube) fusionado = { ...datosNube };
+      if (!parchesNube || typeof parchesNube !== "object") {
+        fusionado._parchesPreguntas = {};
       }
-      datosNube._parchesPreguntas[clave] = local;
+      if (fusionado._parchesPreguntas === parchesNube) {
+        fusionado._parchesPreguntas = { ...parchesNube };
+      }
+      fusionado._parchesPreguntas[clave] = local;
     }
   });
-  return datosNube;
+  return fusionado;
 }
 
 export {

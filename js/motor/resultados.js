@@ -10,9 +10,37 @@ import { resultadoTestDesdeJSON } from "../datos/resultado-test.js";
  * @typedef {Object<string, *>} ProgresoUsuario
  */
 
+/**
+ * Convierte una fecha ISO a la representación local usada en el historial.
+ * @param {string} hoy Fecha en formato AAAA-MM-DD.
+ * @returns {string} Fecha en formato DD/MM/AAAA.
+ */
 function fechaActividadDesdeISO(hoy) {
   const [anio, mes, dia] = hoy.split("-");
   return `${dia}/${mes}/${anio}`;
+}
+
+/**
+ * Conserva el resultado con más intentos para cada test al fusionar progreso remoto.
+ * @param {ProgresoUsuario} local Progreso local.
+ * @param {ProgresoUsuario} nube Progreso remoto.
+ * @param {boolean} [preferirLocal=false] Si hay cambios locales pendientes, prioriza el local en empates.
+ * @returns {ProgresoUsuario} Progreso remoto con los resultados locales más recientes.
+ */
+function fusionarResultadosTests(local, nube, preferirLocal = false) {
+  const fusionado = { ...nube };
+  Object.entries(local || {}).forEach(([clave, resultadoLocal]) => {
+    if (!/^test_\d{3}$/.test(clave) || !resultadoLocal || typeof resultadoLocal !== "object") return;
+    const resultadoNube = fusionado[clave];
+    const intentosLocal = Number(resultadoLocal.intentos) || 0;
+    const intentosNube = resultadoNube && typeof resultadoNube === "object"
+      ? Number(resultadoNube.intentos) || 0
+      : 0;
+    if (intentosLocal > intentosNube || (preferirLocal && intentosLocal === intentosNube)) {
+      fusionado[clave] = resultadoLocal;
+    }
+  });
+  return fusionado;
 }
 
 /**
@@ -183,5 +211,6 @@ function calcularProgresoActualizarResultadoTest(
 
 export {
   calcularProgresoActualizarResultadoTest,
-  calcularProgresoGuardarResultadoTest
+  calcularProgresoGuardarResultadoTest,
+  fusionarResultadosTests
 };

@@ -30,9 +30,11 @@ import { diasEntreISO, formatearFechaActividad, hoyISO } from "../motor/fechas.j
 import { rachaEstudio } from "../motor/racha.js";
 import {
   calcularProgresoActualizarResultadoTest,
-  calcularProgresoGuardarResultadoTest
+  calcularProgresoGuardarResultadoTest,
+  fusionarResultadosTests
 } from "../motor/resultados.js";
 import { fusionarNotasEnProgreso } from "../motor/notas.js";
+import { conservarParchesLocalesMasRecientes } from "./parches.js";
 import {
   configurarFusionProgreso,
   obtenerProgreso,
@@ -41,7 +43,19 @@ import {
 import { calcularSiguienteEstadoFsrs } from "../infra/fsrs.js";
 
 const FECHA_EXAMEN_DEFECTO = "2026-12-10";
-configurarFusionProgreso(fusionarNotasEnProgreso);
+/**
+ * Combina resultados, notas y parches locales con el progreso remoto.
+ * @param {ProgresoUsuario} local Progreso guardado en el dispositivo.
+ * @param {ProgresoUsuario} nube Progreso descargado de Supabase.
+ * @param {boolean} preferirLocal Si se deben priorizar cambios locales pendientes en empates.
+ * @returns {ProgresoUsuario} Progreso fusionado.
+ */
+function fusionarProgreso(local, nube, preferirLocal) {
+  const conResultados = fusionarResultadosTests(local, nube, preferirLocal);
+  const conNotas = fusionarNotasEnProgreso(local, conResultados);
+  return conservarParchesLocalesMasRecientes(conNotas, local);
+}
+configurarFusionProgreso(fusionarProgreso);
 
 /**
  * Obtiene la fecha de examen configurada, validándola como AAAA-MM-DD.
@@ -152,6 +166,7 @@ function categoriaDePregunta(pregunta) {
  * @param {number} [total=30] Preguntas totales.
  * @param {number[]|null} [indicesFallados=null] Índices 0-based de preguntas incorrectas.
  * @param {PreguntaDatos[]|null} [preguntas=null] Preguntas para registrar su categoría.
+ * @param {boolean} actualizar Si debe recalcularse el último intento existente.
  * @returns {Promise<boolean>} true si se guardó localmente.
  */
 async function persistirResultadoTest(claveTest, aciertos, fallos, total, indicesFallados, preguntas, actualizar) {

@@ -1,3 +1,8 @@
+/**
+ * Pruebas de integración de la fusión del progreso antes de guardarlo localmente.
+ * @module
+ */
+
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import test from "node:test";
@@ -5,6 +10,11 @@ import test from "node:test";
 const require = createRequire(import.meta.url);
 globalThis.WebSocket = require("ws");
 
+/**
+ * Crea un almacén local en memoria para aislar las pruebas.
+ * @param {Object<string, string>} datos Valores iniciales indexados por clave.
+ * @returns {Object} Implementación mínima de localStorage.
+ */
 function crearAlmacen(datos) {
   const valores = new Map(Object.entries(datos));
   return {
@@ -17,10 +27,11 @@ function crearAlmacen(datos) {
   };
 }
 
-test("el servicio compartido inyecta la fusión de notas en el almacenamiento", async () => {
+test("la sincronización conserva notas y resultados locales más recientes", async () => {
   const { STORAGE_KEY, STORAGE_SYNC_KEY } = await import("../js/infra/almacen-local.js");
   const storage = crearAlmacen({
     [STORAGE_KEY]: JSON.stringify({
+      test_017: { intentos: 2, aciertos: 25, fallos: 5, total: 30 },
       _tarjetas: {
         "001_01": { testId: 1, preguntaIdx: 0, nota: "local", notaActualizadaEn: 50 }
       }
@@ -33,6 +44,7 @@ test("el servicio compartido inyecta la fusión de notas en el almacenamiento", 
   const filaRemota = {
     updated_at: "2026-12-02T13:00:00.000Z",
     datos: {
+      test_017: { intentos: 1, aciertos: 20, fallos: 10, total: 30 },
       _tarjetas: {
         "001_01": { testId: 1, preguntaIdx: 0, nota: "nube", notaActualizadaEn: 40 }
       }
@@ -60,9 +72,12 @@ test("el servicio compartido inyecta la fusión de notas en el almacenamiento", 
   };
 
   await import("../js/servicios/progreso.js");
-  const { sincronizarDesdeNube } = await import("../js/infra/almacen-local.js");
+  const { sincronizarDesdeNube } = await import("../js/servicios/parches.js");
   await sincronizarDesdeNube();
 
   const guardado = JSON.parse(storage.getItem(STORAGE_KEY));
   assert.equal(guardado._tarjetas["001_01"].nota, "local");
+  assert.equal(guardado.test_017.intentos, 2);
+  assert.equal(guardado.test_017.aciertos, 25);
+  assert.equal(storage.getItem(STORAGE_SYNC_KEY), filaRemota.updated_at);
 });
