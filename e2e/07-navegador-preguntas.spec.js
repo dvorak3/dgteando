@@ -100,6 +100,19 @@ test('navegador funciona como bottom sheet en tablet y móvil', async ({ page, a
   await expect(page.locator('#questionNavigatorQuickTotal')).toHaveText('30');
   await expect(backdrop).toBeHidden();
 
+  await page.evaluate(() => {
+    document.documentElement.classList.add('transicion-entrada-pendiente');
+    document.querySelector('.test-column').classList.add('transicion-vista', 'es-visible');
+  });
+  await expect(page.locator('.test-column')).toHaveCSS('transform', 'none');
+  await expect.poll(() => navigator.evaluate((element) =>
+    Math.round(element.getBoundingClientRect().top)
+  )).toBe(840);
+  await page.evaluate(() => {
+    document.documentElement.classList.remove('transicion-entrada-pendiente');
+    document.querySelector('.test-column').classList.remove('transicion-vista', 'es-visible');
+  });
+
   await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
   await expect(navigator).toHaveClass(/is-collapsed/);
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');

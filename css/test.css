@@ -699,6 +699,11 @@ html.modo-tema .test-column {
     --question-navigator-clearance: calc(80px + env(safe-area-inset-bottom, 0px));
   }
 
+  html.transicion-entrada-pendiente .test-column,
+  .test-column.transicion-vista {
+    transform: none;
+  }
+
   .test-column {
     max-width: 820px;
   }
