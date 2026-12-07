@@ -712,7 +712,7 @@ html.modo-tema .test-column {
   }
 
   .question-navigator {
-    --sheet-collapsed-height: calc(64px + env(safe-area-inset-bottom, 0px));
+    --sheet-collapsed-height: calc(60px + env(safe-area-inset-bottom, 0px));
     position: fixed;
     z-index: 31;
     top: auto;

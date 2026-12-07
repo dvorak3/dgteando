@@ -231,10 +231,8 @@ export function crearExamen(deps) {
     const abrir = gesto.estabaAbierto
       ? !(desplazamiento > 50 || deslizamientoRapidoAbajo)
       : desplazamiento < -40 || deslizamientoRapidoArriba;
-    if (gesto.tipo === 'mouse') {
-      suprimirClickNavegador = true;
-      setTimeout(() => { suprimirClickNavegador = false; }, 0);
-    }
+    suprimirClickNavegador = true;
+    setTimeout(() => { suprimirClickNavegador = false; }, 500);
     terminarArrastreNavegador(abrir);
   }
 

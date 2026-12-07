@@ -95,7 +95,7 @@ test('navegador funciona como bottom sheet en tablet y móvil', async ({ page, a
   )).toBeGreaterThan(64);
   await expect.poll(() => navigator.evaluate((element) =>
     Math.round(element.getBoundingClientRect().top)
-  )).toBe(836);
+  )).toBe(840);
   await expect(page.locator('.question-navigator-content')).toHaveCSS('opacity', '1');
   await expect(page.locator('#questionNavigatorQuickTotal')).toHaveText('30');
   await expect(backdrop).toBeHidden();
@@ -108,6 +108,9 @@ test('navegador funciona como bottom sheet en tablet y móvil', async ({ page, a
     const rect = element.getBoundingClientRect();
     return rect.top < window.innerHeight && rect.top > window.innerHeight - 80;
   })).toBe(true);
+  await expect.poll(() => page.locator('#questionNavigatorGrid button').first().evaluate((element) =>
+    element.getBoundingClientRect().top >= window.innerHeight
+  )).toBe(true);
   await page.evaluate(() => window.scrollTo(0, 0));
 
   const inner = page.locator('.question-navigator-inner');
@@ -133,6 +136,10 @@ test('navegador funciona como bottom sheet en tablet y móvil', async ({ page, a
   traslacionCerrada)).toBeLessThan(1);
 
   await swipeNavigator(page, 200, 100);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await navigator.evaluate((element) => {
+    element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+  });
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect.poll(() => navigator.evaluate((element) =>
     getComputedStyle(element).transform
@@ -182,6 +189,10 @@ test('navegador funciona como bottom sheet en tablet y móvil', async ({ page, a
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
   await expect(navigator).toHaveCSS('touch-action', 'none');
   await swipeNavigator(page, 100, 200);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await navigator.evaluate((element) => {
+    element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+  });
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 
   const collapsedBounds = await toggle.boundingBox();
