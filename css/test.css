@@ -240,9 +240,9 @@ a:hover {
 }
 
 .question-navigator-button.is-answered {
-  border-color: var(--acierto-fondo);
-  background-color: var(--acierto-fondo);
-  color: var(--exito-hover);
+  border-color: var(--borde-fuerte);
+  background-color: var(--borde-fuerte);
+  color: var(--texto-principal);
 }
 
 .question-navigator-button.is-active,
@@ -734,6 +734,11 @@ html.modo-tema .test-column {
     transform: translateY(calc(100% - var(--sheet-collapsed-height)));
     will-change: transform;
     touch-action: pan-y;
+  }
+
+  .question-navigator.is-collapsed {
+    box-shadow: var(--sombra-panel-inferior-cerrado);
+    transform: translateY(calc(100% - var(--sheet-collapsed-height)));
   }
 
   .question-navigator-handle,

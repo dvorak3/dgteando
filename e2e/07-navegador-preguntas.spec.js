@@ -58,6 +58,17 @@ test('navegador muestra estados y salta a la pregunta seleccionada en escritorio
   await page.locator('input[name="p_24"][value="0"]').check();
   await expect(buttons.nth(24)).toHaveAttribute('aria-current', 'true');
   await expect(buttons.nth(0)).not.toHaveAttribute('aria-current', 'true');
+  const resolvedTokenColor = (token) => page.evaluate((name) => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${name})`;
+    document.body.appendChild(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }, token);
+  await expect(buttons.nth(0)).toHaveCSS('background-color', await resolvedTokenColor('--borde-fuerte'));
+  await expect(buttons.nth(0)).toHaveCSS('color', await resolvedTokenColor('--texto-principal'));
+  await expect(buttons.nth(24)).toHaveCSS('background-color', await resolvedTokenColor('--primario'));
 });
 
 test('navegador funciona como bottom sheet en tablet y móvil', async ({ page, app }) => {
@@ -73,6 +84,7 @@ test('navegador funciona como bottom sheet en tablet y móvil', async ({ page, a
   await expect(toggle).toBeVisible();
   await expect(toggle).toHaveCSS('touch-action', 'none');
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(navigator).toHaveClass(/is-collapsed/);
   await expect(toggle.locator('svg')).toHaveCount(0);
   await expect(navigator).toHaveCSS('border-top-style', 'solid');
   await expect.poll(() => navigator.evaluate((element) =>
@@ -87,6 +99,16 @@ test('navegador funciona como bottom sheet en tablet y móvil', async ({ page, a
   await expect(page.locator('.question-navigator-content')).toHaveCSS('opacity', '1');
   await expect(page.locator('#questionNavigatorQuickTotal')).toHaveText('30');
   await expect(backdrop).toBeHidden();
+
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await expect(navigator).toHaveClass(/is-collapsed/);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(backdrop).toBeHidden();
+  await expect.poll(() => navigator.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.top < window.innerHeight && rect.top > window.innerHeight - 80;
+  })).toBe(true);
+  await page.evaluate(() => window.scrollTo(0, 0));
 
   const inner = page.locator('.question-navigator-inner');
   await expect(inner).toHaveCSS('max-width', '760px');
@@ -181,6 +203,10 @@ test('navegador funciona como bottom sheet en tablet y móvil', async ({ page, a
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(navigator).toHaveCSS('position', 'fixed');
   await expect(toggle).toBeVisible();
+  await expect.poll(() => navigator.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return rect.top < window.innerHeight && rect.bottom > window.innerHeight - 1;
+  })).toBe(true);
   await toggle.click();
   await expect.poll(() => page.locator('#questionNavigatorGrid').evaluate((element) =>
     getComputedStyle(element).gridTemplateColumns.split(' ').length

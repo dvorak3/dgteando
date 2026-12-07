@@ -54,6 +54,7 @@ export function crearExamen(deps) {
   function establecerNavegadorAbierto(abierto) {
     if (!navegador || !navegadorToggle || !navegadorBackdrop) return;
     navegador.classList.toggle('is-open', abierto);
+    navegador.classList.toggle('is-collapsed', !abierto);
     navegadorBackdrop.classList.toggle('is-open', abierto);
     navegadorToggle.setAttribute('aria-expanded', String(abierto));
     navegadorBackdrop.setAttribute('aria-hidden', String(!abierto));
