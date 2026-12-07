@@ -144,12 +144,13 @@
     {
       "texto": "¿Que debe tener en cuenta sobre el sistema RCTA de alerta de trafico cruzado trasero?",
       "opciones": [
-        "Alerta de vehículos que se aproximan transversalmente; algunos mode los incorporan frenado automático.",
-        "Todos losmode los frenan automáticamente a cualquier velocidad.",
+        "Alerta de vehículos que se aproximan transversalmente; algunos modelos incorporan frenado automático.",
+        "Todos los modelos frenan automáticamente a cualquier velocidad.",
         "Sustituye la observación del conductor al salir marcha atrás."
       ],
       "imagen": "../img/test_017_p15.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "El vehículo del arcén, ¿está bien estacionado?",
@@ -218,7 +219,7 @@
       "texto": "Un turismo que lleve esta señal de minusválido, ¿puede circular por un carril VAO?",
       "opciones": [
         "No, salvo que tenga una autorización especial del titular de la vía.",
-        "Solo siestaocupadopordosomaspersonas.",
+        "Solo si esta ocupado por dos o más personas.",
         "Sí, aún cuando solo lo ocupe su conductor."
       ],
       "imagen": "../img/test_017_p22.jpg",
