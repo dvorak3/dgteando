@@ -50,7 +50,7 @@
   --tinte-claro-fuerte: color-mix(in srgb, var(--texto-inverso) 65%, transparent);  /* Tecla sobre botones de color (65 %) */
   --tinte-oscuro-suave: color-mix(in srgb, var(--texto-principal) 10%, transparent);  /* Borde de tecla sobre botones de color (10 %) */
   --primario-velo: color-mix(in srgb, var(--primario) 14%, transparent);  /* Borde del logo (14 %) */
-  --navegador-contestada-fondo: color-mix(in srgb, var(--bg-suave) 80%, var(--texto-principal) 20%);  /* Fondo neutral contestado, 20 % más oscuro */
+  --navegador-contestada-fondo: color-mix(in srgb, var(--bg-suave) 95%, var(--texto-principal) 5%);  /* Fondo neutral contestado, 5 % más oscuro */
 
   /* ===== CORRECCIÓN DE PREGUNTAS (botón bandera y modal de edición) ===== */
   --bandera-fondo: var(--aviso-fondo);
