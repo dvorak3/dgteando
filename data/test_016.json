@@ -108,7 +108,8 @@
         "el acceso a un lago en una ciudad."
       ],
       "imagen": "../img/test_016_p11.jpg",
-      "correcta": 0
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Durante el dia, el mayor numero de accidentes tiene lugar...",
