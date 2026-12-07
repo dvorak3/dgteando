@@ -52,13 +52,14 @@
       "correcta": 2
     },
     {
-      "texto": "¿En esta carretera estrecha quiere realizar un cambio de sentido.zDonde debe colocarse para no molestar a otros vehículos?",
+      "texto": "En esta carretera estrecha quiere realizar un cambio de sentido.¿Dónde debe colocarse para no molestar a otros vehículos?",
       "opciones": [
         "En el centro de la calzada, sin ocupar el carril contrario.",
         "En el borde derecho y esperar hasta poder hacerlo sin peligro."
       ],
       "imagen": "../img/test_016_p06.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "A la vista de la señal, ¿es obligatorio detenerse para dejar pasar a un vehículo que circula en sentido contrario?",
@@ -71,13 +72,14 @@
       "correcta": 0
     },
     {
-      "texto": "Si va a ade lantar y el vehículo que circula de lante ha encendido el intermitente izquierdo, manifestando su intencion de ade lantar, ¿quien tiene preferencia en el ade lantamiento?",
+      "texto": "Si va a adelantar y el vehículo que circula delante ha encendido el intermitente izquierdo, manifestando su intencion de adelantar, ¿quien tiene preferencia en el adelantamiento?",
       "opciones": [
         "El que inicie antes el desplazamiento lateral.",
         "El que circule a mayor velocidad.",
         "El conductor del vehículo que ya ha encendido el intermitente."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Bajo condiciones de luminosidad desfavorables, el alumbrado...",
@@ -113,10 +115,11 @@
       "opciones": [
         "al mediodia.",
         "a ultima hora de la tarde al salir del trabajo.",
-        "a primera hora de lamanana, los fines de semana."
+        "a primera hora de la mañana, los fines de semana."
       ],
       "imagen": "../img/test_016_p12.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "En caso de incendio en un túnel debe...",
@@ -141,11 +144,12 @@
     {
       "texto": "Desde el punto de vista de la circulación, ¿es una motocicleta un automóvil?",
       "opciones": [
-        "No, porquelosautomovilessonlosturismos.",
+        "No, porque los automoviles son los turismos.",
         "Sí.",
         "Sí, porque es un vehículo que se mueve por si mismo."
       ],
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "De los siguientes sistemas avanzados de ayuda a la conducción o ADAS, ¿cual es conocido con el nombre de \"Alerta de trafico cruzado\"?",
@@ -179,12 +183,13 @@
     {
       "texto": "¿Por donde se debe circular en un cambio de rasante de reducida visibilidad?",
       "opciones": [
-        "Dejando completamente libre la mitad de lacalzadaquecorresponda a los que puedan circular en sentido contrario.",
+        "Dejando completamente libre la mitad de la calzada que corresponda a los que puedan circular en sentido contrario.",
         "Por la izquierda, aunque se invada parte del centro de la calzada.",
         "Por donde más convenga a mi destino."
       ],
       "imagen": "../img/test_016_p19.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "En carretera, circula con la luz de corto alcance por averia. ¿Que debe hacer?",
@@ -196,14 +201,15 @@
       "correcta": 0
     },
     {
-      "texto": "¿En que curvas está prohibido ade lantar?",
+      "texto": "¿En que curvas está prohibido adelantar?",
       "opciones": [
         "En todas las curvas.",
         "Encurvasa la derecha.",
         "En curvas de visibilidad reducida."
       ],
       "imagen": "../img/test_016_p21.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "¿Pueden los agentes inmovilizar un vehículo si produce un ruido excesivo?",
@@ -228,11 +234,12 @@
       "texto": "Una de las principales causas de mortalidad en los accidentes de moto y ciclomotor es...",
       "opciones": [
         "no utilizar el casco.",
-        "el arrollamientoporotros vehículos.",
+        "el arrollamiento por otros vehículos.",
         "los golpes contra el asfalto en las caidas."
       ],
       "imagen": "../img/test_016_p24.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "¿Cual es la velocidad máxima permitida en esta vía para un camión de 3500 kg de MMA?",
@@ -257,12 +264,13 @@
     {
       "texto": "Los animales conducidos en manada o en rebaño...",
       "opciones": [
-        "atravesaran las vías por cualquierlugar, siempre que estén custodiados por una persona mayor de 18 años.",
+        "atravesaran las vías por cualquier lugar, siempre que estén custodiados por una persona mayor de 18 años.",
         "no podran circular por la noche a no ser que el conductor disponga de elementos retrorreflectantes.",
         "iran al paso, lo más cerca al borde derecho de la vía y sin ocupar más de la mitad derecha de la calzada."
       ],
       "imagen": "../img/test_016_p27.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Las motocicletas que se pueden conducir con el permiso de la clase A1, ¿están obligadas a llevar placa de matricula?",
@@ -291,7 +299,8 @@
         "de un muelle."
       ],
       "imagen": "../img/test_016_p30.jpg",
-      "correcta": 2
+      "correcta": 0,
+      "corregida": true
     }
   ]
 }
