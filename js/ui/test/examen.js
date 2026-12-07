@@ -127,10 +127,17 @@ export function crearExamen(deps) {
 
   let gestoNavegador = null;
   let suprimirClickNavegador = false;
+  let temporizadorSupresionClickNavegador = null;
+
+  function limpiarSupresionClickNavegador() {
+    suprimirClickNavegador = false;
+    clearTimeout(temporizadorSupresionClickNavegador);
+    temporizadorSupresionClickNavegador = null;
+  }
 
   navegador?.addEventListener('click', (event) => {
     if (!suprimirClickNavegador) return;
-    suprimirClickNavegador = false;
+    limpiarSupresionClickNavegador();
     event.preventDefault();
     event.stopImmediatePropagation();
   }, true);
@@ -232,11 +239,12 @@ export function crearExamen(deps) {
       ? !(desplazamiento > 50 || deslizamientoRapidoAbajo)
       : desplazamiento < -40 || deslizamientoRapidoArriba;
     suprimirClickNavegador = true;
-    setTimeout(() => { suprimirClickNavegador = false; }, 500);
+    temporizadorSupresionClickNavegador = setTimeout(limpiarSupresionClickNavegador, 1500);
     terminarArrastreNavegador(abrir);
   }
 
   navegador?.addEventListener('touchstart', (event) => {
+    limpiarSupresionClickNavegador();
     const touch = event.changedTouches[0];
     if (touch) iniciarArrastreNavegador(touch.clientY, 'touch');
   }, { passive: true });
@@ -262,6 +270,8 @@ export function crearExamen(deps) {
   }, { passive: true });
 
   navegador?.addEventListener('mousedown', (event) => {
+    if (event.sourceCapabilities?.firesTouchEvents) return;
+    limpiarSupresionClickNavegador();
     if (event.button === 0) iniciarArrastreNavegador(event.clientY, 'mouse');
   });
 

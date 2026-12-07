@@ -137,6 +137,7 @@ test('navegador funciona como bottom sheet en tablet y móvil', async ({ page, a
 
   await swipeNavigator(page, 200, 100);
   await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  await page.waitForTimeout(1000);
   await navigator.evaluate((element) => {
     element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
   });
@@ -190,6 +191,7 @@ test('navegador funciona como bottom sheet en tablet y móvil', async ({ page, a
   await expect(navigator).toHaveCSS('touch-action', 'none');
   await swipeNavigator(page, 100, 200);
   await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await page.waitForTimeout(1000);
   await navigator.evaluate((element) => {
     element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
   });
