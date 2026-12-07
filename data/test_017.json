@@ -35,11 +35,12 @@
       "texto": "Los remolques y semirremolques, ¿deben tener tarjeta de inspección técnica?",
       "opciones": [
         "No, es suficiente con la del vehículo que los arrastra.",
-        "Sí, perounicamentelosnoligeros.",
+        "Sí, pero únicamente los no ligeros.",
         "Sí, todos."
       ],
       "imagen": "../img/test_017_p04.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Ante esta situación...",
@@ -100,33 +101,36 @@
       "correcta": 1
     },
     {
-      "texto": "En una carretera con un carril para cada sentido, un camión esta ade lantando y no le deja ver. ¿Puede ade lantar detrás del camión?",
+      "texto": "En una carretera con un carril para cada sentido, un camión esta adelantando y no le deja ver. ¿Puede adelantar detrás del camión?",
       "opciones": [
-        "Sí, porqueel camión me protege.",
+        "Sí, porque el camión me protege.",
         "No, porque no hay visibilidad.",
-        "Sí, cuando no hay señal de prohibición de ade lantar."
+        "Sí, cuando no hay señal de prohibición de adelantar."
       ],
       "imagen": "../img/test_017_p11.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "¿Esta permitido circular utilizando solamente el alumbrado de posición del vehículo entre la puesta y la salida del sol?",
       "opciones": [
         "Sí, en vías de poblado suficientemente iluminadas.",
-        "Sí, encualquiervia suficientemente iluminada.",
+        "Sí, en cualquier vía suficientemente iluminada.",
         "No, debe utilizarse además el alumbrado de cruce o el de carretera."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Si realiza con su motocicleta un giro muy cerrado a una velocidad lenta, ¿que precaución debe tener?",
       "opciones": [
         "A esa velocidad tan lenta no es necesario tomar ninguna precaución.",
         "Debe compensar el efecto giroscópico con el peso del cuerpo.",
-        "No frenar con el freno de lantero porque la rueda puede bloquearse y producirse una caida."
+        "No frenar con el freno delantero porque la rueda puede bloquearse y producirse una caida."
       ],
       "imagen": "../img/test_017_p13.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Las motocicletas con más de cinco años de antigüedad deben pasar la ITV...",
@@ -161,40 +165,44 @@
       "texto": "Hay que mirar por los retrovisores...",
       "opciones": [
         "con regularidad durante la marcha.",
-        "solamente cuando haya que ade lantar.",
+        "solamente cuando haya que adelantar.",
         "únicamente al realizar maniobras."
       ],
       "imagen": "../img/test_017_p17.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "¿Que puede hacer para evitar los accidentes debidos al sueño o a la fatiga?",
       "opciones": [
         "Conducir más rápido para que la conducción sea más distraida.",
-        "Prestar atención a los signos y síntomas del sueño, a la fatiga, yparar a descansar.",
+        "Prestar atención a los signos y síntomas del sueño, a la fatiga, y parar a descansar.",
         "Circular por vías desconocidas.."
       ],
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
-      "texto": "¿Como puede advertir fuera de poblado la intencion de ade lantar?",
+      "texto": "¿Como puede advertir fuera de poblado la intencion de adelantar?",
       "opciones": [
         "Con las luces de corto o de largo alcance, únicamente.",
         "Con señales ópticas y acústicas.",
         "Con las señales acústicas, exclusivamente."
       ],
       "imagen": "../img/test_017_p19.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
-      "texto": "Después de la señal vertical, ¿está permitido ade lantar al vehículo blanco?",
+      "texto": "Después de la señal vertical, ¿está permitido adelantar al vehículo blanco?",
       "opciones": [
         "No, porque la señal prohíbe ade lantar.",
-        "Sí, porque la señal es de fin de prohibido ade lantar.",
+        "Sí, porque la señal es de fin de prohibido adelantar.",
         "No, porquela línea continua me lo prohíbe."
       ],
       "imagen": "../img/test_017_p20.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Una motocicleta, ¿puede circular por la vía señalada con esta señal?",
@@ -211,10 +219,11 @@
       "opciones": [
         "No, salvo que tenga una autorización especial del titular de la vía.",
         "Solo siestaocupadopordosomaspersonas.",
-        "Sí, aun cuando solo lo ocupe su conductor."
+        "Sí, aún cuando solo lo ocupe su conductor."
       ],
       "imagen": "../img/test_017_p22.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "La señal prohíbe la entrada a...",
@@ -266,14 +275,15 @@
       "correcta": 1
     },
     {
-      "texto": "El vehículo amarillo va a girar a la izquierda, ¿está permitido ade lantarle por la derecha?",
+      "texto": "El vehículo amarillo va a girar a la izquierda, ¿está permitido adelantarle por la derecha?",
       "opciones": [
-        "No, porque el ade lantamiento siempre debe efectuarse por la izquierda.",
-        "Solo cuando suponga un riesgo para la seguridad vial el no ade lantar.",
+        "No, porque el adelantamiento siempre debe efectuarse por la izquierda.",
+        "Solo cuando suponga un riesgo para la seguridad vial el no adelantar.",
         "Sí, porque está indicando claramente su proposito de girar a la izquierda."
       ],
       "imagen": "../img/test_017_p28.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "¿Esta permitido llevar las puertas o el maletero abiertos para aumentar la capacidad de carga?",
