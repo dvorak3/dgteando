@@ -29,9 +29,9 @@
   <!-- Hojas de estilo · orden obligatorio: 1º variables.css · 2º componentes.css · 3º CSS de la página -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="css/variables.css?v=12">
+  <link rel="stylesheet" href="css/variables.css?v=16">
   <link rel="stylesheet" href="css/componentes.css?v=27">
-  <link rel="stylesheet" href="css/test.css?v=27">
+  <link rel="stylesheet" href="css/test.css?v=37">
   <!-- Fuente (ya no hay @import dentro de los CSS) -->
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap">
 </head>
@@ -65,23 +65,79 @@
     <div id="repasoContainer" class="repaso-app" style="display:none;"></div>
 
     <form id="formTest" hidden>
-      <div id="preguntasContainer"></div>
+      <div class="test-layout">
+        <aside class="question-navigator" aria-labelledby="questionNavigatorTitle">
+          <span class="question-navigator-handle" aria-hidden="true"></span>
+          <div class="question-navigator-inner">
+            <h2 class="question-navigator-title" id="questionNavigatorTitle">NAVEGADOR DE PREGUNTAS</h2>
+            <button
+              type="button"
+              class="question-navigator-toggle"
+              id="questionNavigatorToggle"
+              aria-expanded="false"
+              aria-controls="questionNavigatorContent"
+            >
+              <span>NAVEGADOR DE PREGUNTAS</span>
+              <span class="question-navigator-quick-count" aria-live="polite">
+                <span id="questionNavigatorQuickAnswered">0</span>/<span id="questionNavigatorQuickTotal">0</span>
+              </span>
+            </button>
+            <div class="question-navigator-content" id="questionNavigatorContent">
+              <nav class="question-navigator-grid" id="questionNavigatorGrid" aria-label="Ir a una pregunta"></nav>
+              <div class="question-navigator-legend" aria-live="polite">
+                <div class="question-navigator-legend-row" id="questionNavigatorAnsweredRow">
+                  <span class="question-navigator-indicator question-navigator-indicator--answered" aria-hidden="true"></span>
+                  <span>CONTESTADAS</span>
+                  <strong id="questionNavigatorAnswered">0</strong>
+                </div>
+                <div class="question-navigator-legend-row" id="questionNavigatorCorrectRow" hidden>
+                  <span class="question-navigator-indicator question-navigator-indicator--answered" aria-hidden="true"></span>
+                  <span>ACERTADAS</span>
+                  <strong id="questionNavigatorCorrect">0</strong>
+                </div>
+                <div class="question-navigator-legend-row" id="questionNavigatorWrongRow" hidden>
+                  <span class="question-navigator-indicator question-navigator-indicator--unanswered" aria-hidden="true"></span>
+                  <span>FALLADAS</span>
+                  <strong id="questionNavigatorWrong">0</strong>
+                </div>
+                <div class="question-navigator-legend-row">
+                  <span class="question-navigator-indicator question-navigator-indicator--unanswered" aria-hidden="true"></span>
+                  <span>SIN CONTESTAR</span>
+                  <strong id="questionNavigatorUnanswered">0</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+        <button
+          type="button"
+          class="question-navigator-backdrop"
+          id="questionNavigatorBackdrop"
+          aria-label="Cerrar navegador de preguntas"
+          aria-hidden="true"
+          tabindex="-1"
+        ></button>
 
-      <div class="corregir-box">
-        <button type="button" class="btn btn--primario btn--lg" id="btnCorregir">Corregir el test</button>
-        <a href="index.html" class="btn btn--secundario btn--lg" id="btnVolver">Volver a la lista</a>
+        <div class="test-content">
+          <div id="preguntasContainer"></div>
+
+          <div class="corregir-box">
+            <button type="button" class="btn btn--primario btn--lg" id="btnCorregir">Corregir el test</button>
+            <a href="index.html" class="btn btn--secundario btn--lg" id="btnVolver">Volver a la lista</a>
+          </div>
+          <p class="aviso-respuestas-incompletas" id="avisoRespuestasIncompletas" role="alert" hidden></p>
+
+          <div class="reportar-error-box">
+            <button type="button" class="btn btn--suave btn--xs btn-reportar-error" id="btnAnadirPregunta" hidden>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>
+              REPORTAR ERROR
+            </button>
+          </div>
+
+          <div class="resultado-panel" id="resultadoPanel"></div>
+          <div id="estadoGuardado" aria-live="polite"></div>
+        </div>
       </div>
-      <p class="aviso-respuestas-incompletas" id="avisoRespuestasIncompletas" role="alert" hidden></p>
-
-      <div class="reportar-error-box">
-        <button type="button" class="btn btn--suave btn--xs btn-reportar-error" id="btnAnadirPregunta" hidden>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4"/><path d="M5 4h11l-2 4 2 4H5"/></svg>
-          REPORTAR ERROR
-        </button>
-      </div>
-
-      <div class="resultado-panel" id="resultadoPanel"></div>
-      <div id="estadoGuardado" aria-live="polite"></div>
     </form>
   </main>
 
@@ -165,7 +221,7 @@
 
   <noscript>Este test necesita JavaScript. <a href="index.html">Volver a la lista</a></noscript>
 
-  <script type="module" src="js/test_engine.js?v=49"></script>
+  <script type="module" src="js/test_engine.js?v=52"></script>
   <script>
     const pesosFuente = [400, 500, 600, 700, 800];
     const textoMuestraFuente = 'dgt-eando test preparación teórica 0123456789 áéíóú';

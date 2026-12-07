@@ -36,6 +36,243 @@ export function crearExamen(deps) {
   let PREGUNTAS = [];
   let BANDERA_TEST_VISIBLE = false;
   let corrigiendo = false;
+  let ultimaPreguntaContestadaIdx = null;
+  const navegadorGrid = document.getElementById('questionNavigatorGrid');
+  const navegadorContestadas = document.getElementById('questionNavigatorAnswered');
+  const navegadorSinContestar = document.getElementById('questionNavigatorUnanswered');
+  const navegadorAnsweredRow = document.getElementById('questionNavigatorAnsweredRow');
+  const navegadorCorrectas = document.getElementById('questionNavigatorCorrect');
+  const navegadorCorrectRow = document.getElementById('questionNavigatorCorrectRow');
+  const navegadorFalladas = document.getElementById('questionNavigatorWrong');
+  const navegadorWrongRow = document.getElementById('questionNavigatorWrongRow');
+  const navegadorQuickAnswered = document.getElementById('questionNavigatorQuickAnswered');
+  const navegadorQuickTotal = document.getElementById('questionNavigatorQuickTotal');
+  const navegador = document.querySelector('.question-navigator');
+  const navegadorToggle = document.getElementById('questionNavigatorToggle');
+  const navegadorBackdrop = document.getElementById('questionNavigatorBackdrop');
+
+  function establecerNavegadorAbierto(abierto) {
+    if (!navegador || !navegadorToggle || !navegadorBackdrop) return;
+    navegador.classList.toggle('is-open', abierto);
+    navegadorBackdrop.classList.toggle('is-open', abierto);
+    navegadorToggle.setAttribute('aria-expanded', String(abierto));
+    navegadorBackdrop.setAttribute('aria-hidden', String(!abierto));
+    document.documentElement.classList.toggle('question-navigator-open', abierto);
+  }
+
+  function actualizarEstadoNavegador() {
+    if (!navegadorGrid) return;
+    let contestadas = 0;
+    let acertadas = 0;
+    let falladas = 0;
+    navegadorGrid.querySelectorAll('.question-navigator-button').forEach((boton) => {
+      const idx = Number(boton.dataset.questionIndex);
+      const seleccionada = contenedor.querySelector(`input[name="p_${idx}"]:checked`);
+      const respondida = Boolean(seleccionada);
+      if (respondida) contestadas++;
+      if (corrigiendo && respondida) {
+        if (Number(seleccionada.value) === PREGUNTAS[idx].correcta) acertadas++;
+        else falladas++;
+      }
+      boton.classList.toggle('is-answered', respondida);
+      boton.classList.toggle('is-active', idx === ultimaPreguntaContestadaIdx);
+      if (idx === ultimaPreguntaContestadaIdx) {
+        boton.setAttribute('aria-current', 'true');
+      } else {
+        boton.removeAttribute('aria-current');
+      }
+    });
+    if (navegadorContestadas) navegadorContestadas.textContent = String(contestadas);
+    if (navegadorSinContestar) navegadorSinContestar.textContent = String(PREGUNTAS.length - contestadas);
+    if (navegadorAnsweredRow) navegadorAnsweredRow.hidden = corrigiendo;
+    if (navegadorCorrectRow) navegadorCorrectRow.hidden = !corrigiendo;
+    if (navegadorWrongRow) navegadorWrongRow.hidden = !corrigiendo;
+    if (navegadorCorrectas) navegadorCorrectas.textContent = String(acertadas);
+    if (navegadorFalladas) navegadorFalladas.textContent = String(falladas);
+    if (navegadorQuickAnswered) navegadorQuickAnswered.textContent = String(contestadas);
+    if (navegadorQuickTotal) navegadorQuickTotal.textContent = String(PREGUNTAS.length);
+  }
+
+  function reconstruirNavegador() {
+    if (!navegadorGrid) return;
+    const fragmento = document.createDocumentFragment();
+    PREGUNTAS.forEach((_, idx) => {
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.className = 'question-navigator-button';
+      boton.dataset.questionIndex = String(idx);
+      boton.textContent = String(idx + 1);
+      boton.setAttribute('aria-label', `Ir a la pregunta ${idx + 1}`);
+      fragmento.appendChild(boton);
+    });
+    navegadorGrid.replaceChildren(fragmento);
+    actualizarEstadoNavegador();
+  }
+
+  if (navegadorGrid) {
+    navegadorGrid.addEventListener('click', (event) => {
+      const boton = event.target.closest('.question-navigator-button');
+      if (!boton) return;
+      const idx = Number(boton.dataset.questionIndex);
+      establecerNavegadorAbierto(false);
+      document.getElementById(`pregunta-${idx}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  navegadorToggle?.addEventListener('click', () => {
+    establecerNavegadorAbierto(!navegador.classList.contains('is-open'));
+  });
+  navegadorBackdrop?.addEventListener('click', () => establecerNavegadorAbierto(false));
+
+  let gestoNavegador = null;
+  let suprimirClickNavegador = false;
+
+  navegador?.addEventListener('click', (event) => {
+    if (!suprimirClickNavegador) return;
+    suprimirClickNavegador = false;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }, true);
+
+  function obtenerTraslacionCerradaNavegador() {
+    const medidor = document.createElement('div');
+    medidor.style.position = 'fixed';
+    medidor.style.height = getComputedStyle(navegador).getPropertyValue('--sheet-collapsed-height');
+    medidor.style.visibility = 'hidden';
+    document.body.appendChild(medidor);
+    const altoCabecera = medidor.getBoundingClientRect().height;
+    medidor.remove();
+    return Math.max(0, navegador.getBoundingClientRect().height - altoCabecera);
+  }
+
+  function obtenerTraslacionActualNavegador() {
+    const transform = getComputedStyle(navegador).transform;
+    return transform === 'none' ? 0 : new DOMMatrixReadOnly(transform).m42;
+  }
+
+  function terminarArrastreNavegador(abierto) {
+    establecerNavegadorAbierto(abierto);
+    requestAnimationFrame(() => {
+      navegador.style.transition = '';
+      navegadorBackdrop.style.transition = '';
+      requestAnimationFrame(() => {
+        navegador.style.transform = '';
+        navegadorBackdrop.style.opacity = '';
+        navegadorBackdrop.style.visibility = '';
+        navegadorBackdrop.style.pointerEvents = '';
+      });
+    });
+  }
+
+  function iniciarArrastreNavegador(clientY, tipo) {
+    if (!window.matchMedia('(max-width: 1023px)').matches) return;
+    const abierto = navegador.classList.contains('is-open');
+    gestoNavegador = {
+      tipo,
+      inicioY: clientY,
+      ultimaY: clientY,
+      ultimoTiempo: performance.now(),
+      velocidadY: 0,
+      traslacionInicio: obtenerTraslacionActualNavegador(),
+      traslacionCerrada: obtenerTraslacionCerradaNavegador(),
+      estabaAbierto: abierto,
+      arrastrando: false
+    };
+  }
+
+  function moverArrastreNavegador(clientY, event) {
+    if (!gestoNavegador) return;
+
+    const ahora = performance.now();
+    const desplazamiento = clientY - gestoNavegador.inicioY;
+    if (Math.abs(desplazamiento) < 5 && !gestoNavegador.arrastrando) return;
+
+    event.preventDefault();
+    if (!gestoNavegador.arrastrando) {
+      gestoNavegador.arrastrando = true;
+      navegador.style.transition = 'none';
+      navegadorBackdrop.style.transition = 'none';
+    }
+
+    const deltaTiempo = Math.max(1, ahora - gestoNavegador.ultimoTiempo);
+    gestoNavegador.velocidadY = (clientY - gestoNavegador.ultimaY) / deltaTiempo;
+    gestoNavegador.ultimaY = clientY;
+    gestoNavegador.ultimoTiempo = ahora;
+
+    const traslacion = Math.min(
+      gestoNavegador.traslacionCerrada,
+      Math.max(0, gestoNavegador.traslacionInicio + desplazamiento)
+    );
+    const apertura = gestoNavegador.traslacionCerrada
+      ? 1 - traslacion / gestoNavegador.traslacionCerrada
+      : 1;
+    navegador.style.transform = `translateY(${traslacion}px)`;
+    navegadorBackdrop.style.visibility = 'visible';
+    navegadorBackdrop.style.pointerEvents = apertura > 0 ? 'auto' : 'none';
+    navegadorBackdrop.style.opacity = String(apertura);
+  }
+
+  function finalizarArrastreNavegador(clientY, event) {
+    if (!gestoNavegador) return;
+    const gesto = gestoNavegador;
+    gestoNavegador = null;
+    if (!gesto.arrastrando) return;
+
+    event.preventDefault();
+    const finY = clientY ?? gesto.ultimaY;
+    const desplazamiento = finY - gesto.inicioY;
+    const deltaTiempo = Math.max(1, performance.now() - gesto.ultimoTiempo);
+    const velocidadFinal = (finY - gesto.ultimaY) / deltaTiempo;
+    const velocidadY = Math.abs(velocidadFinal) > 0.2 ? velocidadFinal : gesto.velocidadY;
+    const deslizamientoRapidoArriba = velocidadY < -0.65;
+    const deslizamientoRapidoAbajo = velocidadY > 0.65;
+
+    const abrir = gesto.estabaAbierto
+      ? !(desplazamiento > 50 || deslizamientoRapidoAbajo)
+      : desplazamiento < -40 || deslizamientoRapidoArriba;
+    if (gesto.tipo === 'mouse') {
+      suprimirClickNavegador = true;
+      setTimeout(() => { suprimirClickNavegador = false; }, 0);
+    }
+    terminarArrastreNavegador(abrir);
+  }
+
+  navegador?.addEventListener('touchstart', (event) => {
+    const touch = event.changedTouches[0];
+    if (touch) iniciarArrastreNavegador(touch.clientY, 'touch');
+  }, { passive: true });
+
+  navegador?.addEventListener('touchmove', (event) => {
+    const touch = event.touches[0] || event.changedTouches[0];
+    if (touch && gestoNavegador?.tipo === 'touch') moverArrastreNavegador(touch.clientY, event);
+  }, { passive: false });
+
+  navegador?.addEventListener('touchend', (event) => {
+    const touch = event.changedTouches[0];
+    if (gestoNavegador?.tipo === 'touch') finalizarArrastreNavegador(touch?.clientY, event);
+  }, { passive: false });
+
+  navegador?.addEventListener('touchcancel', () => {
+    if (!gestoNavegador?.arrastrando) {
+      gestoNavegador = null;
+      return;
+    }
+    const abierto = gestoNavegador.estabaAbierto;
+    gestoNavegador = null;
+    terminarArrastreNavegador(abierto);
+  }, { passive: true });
+
+  navegador?.addEventListener('mousedown', (event) => {
+    if (event.button === 0) iniciarArrastreNavegador(event.clientY, 'mouse');
+  });
+
+  document.addEventListener('mousemove', (event) => {
+    if (gestoNavegador?.tipo === 'mouse') moverArrastreNavegador(event.clientY, event);
+  }, { passive: false });
+
+  document.addEventListener('mouseup', (event) => {
+    if (gestoNavegador?.tipo === 'mouse') finalizarArrastreNavegador(event.clientY, event);
+  }, { passive: false });
 
   /**
    * Construye y monta todas las tarjetas del test tradicional.
@@ -48,6 +285,8 @@ export function crearExamen(deps) {
       contenedor.appendChild(crearTarjetaPregunta(preg, idx));
     });
 
+    ultimaPreguntaContestadaIdx = null;
+    reconstruirNavegador();
     if (MODO === 'examen') temporizador.iniciar();
   }
 
@@ -134,6 +373,7 @@ export function crearExamen(deps) {
           if (respuesta !== null && Number(radio.value) === respuesta) radio.checked = true;
         });
         tarjeta.replaceWith(actualizada);
+        actualizarEstadoNavegador();
         if (respuesta !== null && MODO === 'estudio') {
           marcarCorreccionPregunta(preguntaIdx, respuesta);
         }
@@ -191,6 +431,7 @@ export function crearExamen(deps) {
         if (parche.imagenStoragePath) nueva._imagenStoragePath = parche.imagenStoragePath;
         PREGUNTAS.push(nueva);
         contenedor.appendChild(crearTarjetaPregunta(nueva, PREGUNTAS.length - 1));
+        reconstruirNavegador();
         if (corrigiendo) {
           corrigiendo = false;
           if (btnCorregir) btnCorregir.disabled = false;
@@ -203,6 +444,7 @@ export function crearExamen(deps) {
           estadoGuardado.textContent = '';
           const btnVolver = document.getElementById('btnVolver');
           if (btnVolver) btnVolver.style.display = 'none';
+          actualizarEstadoNavegador();
         }
       }
     });
@@ -324,9 +566,6 @@ export function crearExamen(deps) {
     mostrarEstadoGuardado('guardando', 'Actualizando resultado...');
 
     let guardadoLocal = true;
-    let falloFlags = false;
-    let correccionesEnviadas = 0;
-    let errorFlags = '';
     try {
       await sincronizacionInicial;
       const guardadoCorrecto = await actualizarResultadoTest(
@@ -348,33 +587,21 @@ export function crearExamen(deps) {
       return;
     }
 
-    try {
-      const resultadoFlags = await sincronizarFlagsSesion();
-      falloFlags = !resultadoFlags.ok;
-      correccionesEnviadas = resultadoFlags.enviados || 0;
-    } catch (err) {
-      console.error('Error sincronizando correcciones tras actualizar el resultado:', err);
-      falloFlags = true;
-      errorFlags = mensajeErrorSincronizacion(err);
-    }
-
     const nFallos = resultado.indicesFallados.length;
     const notaRepaso = nFallos
       ? `${nFallos} ${nFallos === 1 ? 'fallo añadido' : 'fallos añadidos'} al repaso Anki`
       : 'No hay fallos para añadir al repaso Anki';
-    const mensajesEstado = [
-      guardadoLocal
-        ? 'Resultado actualizado en este dispositivo; se sincronizará al salir.'
-        : 'No se pudo guardar localmente el resultado.',
-      correccionesEnviadas
-        ? `${correccionesEnviadas} ${correccionesEnviadas === 1 ? 'corrección enviada' : 'correcciones enviadas'}`
-        : '',
-      falloFlags
-        ? `No se pudieron enviar algunas correcciones; siguen guardadas en este dispositivo.${errorFlags}`
-        : '',
-      notaRepaso
-    ].filter(Boolean);
-    mostrarEstadoGuardado(guardadoLocal && !falloFlags ? 'ok' : 'aviso', mensajesEstado.join(' · '));
+    mostrarEstadoGuardado(
+      guardadoLocal ? 'ok' : 'aviso',
+      `${guardadoLocal
+        ? 'Resultado actualizado en este dispositivo; sincronización en segundo plano.'
+        : 'No se pudo guardar localmente el resultado.'} · ${notaRepaso}`
+    );
+    void sincronizarFlagsSesion().catch((err) => {
+      console.error('Error sincronizando correcciones tras actualizar el resultado:', err);
+      mostrarEstadoGuardado('aviso',
+        `Las correcciones siguen guardadas en este dispositivo, pero no se pudieron sincronizar.${mensajeErrorSincronizacion(err)}`);
+    });
   }
 
   /**
@@ -405,6 +632,7 @@ export function crearExamen(deps) {
     }
 
     corrigiendo = true;
+    actualizarEstadoNavegador();
     temporizador.detener();
     if (avisoRespuestasIncompletas) avisoRespuestasIncompletas.hidden = true;
     if (btnCorregir) btnCorregir.disabled = true;
@@ -425,28 +653,20 @@ export function crearExamen(deps) {
 
     const sinRespuestas = PREGUNTAS.every(p => typeof p.correcta !== 'number');
     if (sinRespuestas) {
-      let falloFlags = false;
-      let errorFlags = '';
-      try {
-        await sincronizarFlagsSesion();
-      } catch (err) {
-        console.error('Error sincronizando correcciones al terminar el test:', err);
-        falloFlags = true;
-        errorFlags = mensajeErrorSincronizacion(err);
-      }
       mostrarEstadoGuardado('aviso',
-        'Este test no tiene respuestas correctas en su JSON: no se ha guardado el resultado.' +
-        (falloFlags ? ` Las correcciones siguen guardadas en este dispositivo, pero no se pudieron enviar.${errorFlags}` : ''));
+        'Este test no tiene respuestas correctas en su JSON: no se ha guardado el resultado. Las correcciones locales se sincronizan en segundo plano.');
       if (btnVolver) btnVolver.style.display = 'inline-flex';
+      void sincronizarFlagsSesion().catch((err) => {
+        console.error('Error sincronizando correcciones al terminar el test:', err);
+        mostrarEstadoGuardado('aviso',
+          `Las correcciones siguen guardadas en este dispositivo, pero no se pudieron sincronizar.${mensajeErrorSincronizacion(err)}`);
+      });
       return;
     }
 
     mostrarEstadoGuardado('guardando', 'Guardando progreso...');
 
     let guardadoLocal = true;
-    let falloSincronizacionFlags = false;
-    let correccionesEnviadas = 0;
-    let errorSincronizacionFlags = '';
     try {
       await sincronizacionInicial;                       // parte del progreso más reciente de la nube
       const clave = `test_${String(window.TEST_ID).padStart(3, '0')}`;  // misma clave que usa index.js
@@ -461,15 +681,11 @@ export function crearExamen(deps) {
       guardadoLocal = false;
     }
 
-    try {
-      const resultadoFlags = await sincronizarFlagsSesion();
-      falloSincronizacionFlags = !resultadoFlags.ok;
-      correccionesEnviadas = resultadoFlags.enviados || 0;
-    } catch (err) {
+    void sincronizarFlagsSesion().catch((err) => {
       console.error('Error sincronizando correcciones al terminar el test:', err);
-      falloSincronizacionFlags = true;
-      errorSincronizacionFlags = mensajeErrorSincronizacion(err);
-    }
+      mostrarEstadoGuardado('aviso',
+        `Las correcciones siguen guardadas en este dispositivo, pero no se pudieron sincronizar.${mensajeErrorSincronizacion(err)}`);
+    });
 
     const nFallos = indicesFallados.length;
     const notaRepaso = nFallos
@@ -478,18 +694,12 @@ export function crearExamen(deps) {
 
     const mensajesEstado = [
       guardadoLocal
-        ? '✓ Progreso guardado en este dispositivo; se sincronizará al salir.'
+        ? '✓ Progreso guardado en este dispositivo; sincronización en segundo plano.'
         : 'No se pudo guardar localmente el resultado.',
-      correccionesEnviadas
-        ? `${correccionesEnviadas} ${correccionesEnviadas === 1 ? 'corrección enviada' : 'correcciones enviadas'}`
-        : '',
-      falloSincronizacionFlags
-        ? `No se pudieron enviar algunas correcciones; siguen guardadas en este dispositivo.${errorSincronizacionFlags}`
-        : '',
       notaRepaso
     ].filter(Boolean);
     mostrarEstadoGuardado(
-      guardadoLocal && !falloSincronizacionFlags ? 'ok' : 'aviso',
+      guardadoLocal ? 'ok' : 'aviso',
       mensajesEstado.join(' · ')
     );
 
@@ -511,7 +721,10 @@ export function crearExamen(deps) {
 
   if (btnCorregir) btnCorregir.addEventListener('click', () => corregirTest());
   contenedor.addEventListener('change', (event) => {
-    if (MODO !== 'examen' || !event.target.matches('input[type="radio"]')) return;
+    if (!event.target.matches('input[type="radio"]')) return;
+    ultimaPreguntaContestadaIdx = Number(event.target.name.slice(2));
+    actualizarEstadoNavegador();
+    if (MODO !== 'examen') return;
     if (obtenerPreguntasSinResponder().length === 0 && avisoRespuestasIncompletas) {
       avisoRespuestasIncompletas.hidden = true;
     }

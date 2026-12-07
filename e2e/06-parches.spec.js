@@ -28,6 +28,41 @@ test('guarda localmente una corrección y la ve al reabrir el test', async ({ pa
   await expect(page.locator('#resultadoPanel')).toBeVisible();
 });
 
+test('permite salir y conserva la corrección local si falla la sincronización', async ({ page, app }) => {
+  await app.seedProgress({});
+  await page.goto('test.html?id=001&modo=examen');
+  await expect(page.locator('#formTest')).toBeVisible();
+
+  await page.locator('.btn-bandera-test').first().click();
+  await page.locator('#corrEnunciado').fill('Corrección local pendiente de sincronización');
+  await page.locator('#corrGuardar').click();
+  await expect(page.locator('#modalCorreccion')).not.toHaveClass(/activo/);
+
+  let liberarSubida;
+  let iniciarSubida;
+  let finalizarSubida;
+  const subidaIniciada = new Promise((resolve) => { iniciarSubida = resolve; });
+  const subidaTerminada = new Promise((resolve) => { finalizarSubida = resolve; });
+  await page.route('**/rest/v1/flags_preguntas*', async (route) => {
+    iniciarSubida();
+    await new Promise((resolve) => { liberarSubida = resolve; });
+    await route.fulfill({ status: 500, body: 'fallo simulado' });
+    finalizarSubida();
+  });
+
+  await page.locator('#btnVolverCabecera').click();
+  await subidaIniciada;
+  await expect(page).toHaveURL(/index\.html/);
+  const cola = await page.evaluate(() => JSON.parse(localStorage.getItem('flags_sesion_pendientes')));
+  expect(cola.flags).toHaveLength(1);
+  expect(cola.flags[0].enunciado).toBe('Corrección local pendiente de sincronización');
+  liberarSubida();
+  await subidaTerminada;
+  const colaTrasFallo = await page.evaluate(() => JSON.parse(localStorage.getItem('flags_sesion_pendientes')));
+  expect(colaTrasFallo.flags).toHaveLength(1);
+  expect(colaTrasFallo.flags[0].enunciado).toBe('Corrección local pendiente de sincronización');
+});
+
 test('añade una pregunta y simula la subida de una imagen pequeña a Storage', async ({ page, app }) => {
   await app.seedProgress({});
   await page.goto('test.html?id=001&modo=examen');

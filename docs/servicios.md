@@ -30,7 +30,7 @@ El estado funcional se guarda principalmente en el objeto `progreso_tests` de `l
 
 Hay dos operaciones de sincronización distintas y complementarias:
 
-1. **Progreso completo:** `guardarProgreso` escribe inmediatamente en `localStorage` y deja una sincronización pendiente. `esperarGuardadoProgreso` intenta vaciarla a Supabase; también se intenta guardar al abandonar la página. Esta persistencia y sus conflictos se implementan en `infra/almacen-local.js`.
+1. **Progreso completo:** `guardarProgreso` escribe inmediatamente en `localStorage` y deja una sincronización pendiente. `esperarGuardadoProgreso` intenta vaciarla a Supabase; al abandonar la página también se intenta con `keepalive`. La navegación no espera la confirmación remota: la marca pendiente se conserva localmente si la red falla o se interrumpe la petición. Esta persistencia y sus conflictos se implementan en `infra/almacen-local.js`.
 2. **Lote de correcciones:** `flags.js` conserva una cola aparte en `localStorage` y envía sus filas a `flags_preguntas`, seguidas de un marcador en `flags_sesiones`. Este flujo activa el procesamiento automatizado documentado en [`supabase/README.md`](../supabase/README.md).
 
 Por tanto, una corrección puede existir a la vez como parche local dentro del progreso y como fila pendiente/enviada del sistema de flags. La cola de flags no sustituye al guardado del progreso.
@@ -198,7 +198,7 @@ En este camino, el guardado del parche local ocurre después de que la subida ha
 - Solo después de que ambas peticiones hayan tenido éxito marca como sincronizados los parches locales que no hayan cambiado mientras se subía el lote. Luego retira de la cola únicamente las versiones enviadas; correcciones nuevas concurrentes permanecen pendientes.
 - Si Supabase rechaza una petición, lanza el error y no vacía la cola. El usuario puede reintentar; el marcador con UUID evita volver a disparar el mismo lote.
 
-La UI invoca la sincronización al terminar/corregir un examen y al salir del examen o del repaso. También intenta enviar con `keepalive` durante `beforeunload`. Si falla, la corrección permanece en el dispositivo y la UI permite volver a intentarlo.
+La UI inicia la sincronización de flags en segundo plano al terminar/corregir un examen. Al salir del examen o del repaso solo espera a que concluya un guardado local de corrección que siga activo; no espera a Supabase. Durante `beforeunload` también intenta enviar con `keepalive`. Si falla o la navegación interrumpe la petición, la cola y el parche permanecen en el dispositivo para un reintento posterior.
 
 ### API exportada
 
@@ -267,7 +267,7 @@ repaso → asegurarCategoriasDGT / sincronizarTestsSiToca
        → progreso local pendiente de sincronización
 ```
 
-Al salir, la UI espera en paralelo el envío de flags pendientes y el guardado del progreso; si cualquiera falla, conserva la sesión y permite reintentar.
+Al salir, la UI no espera la confirmación de los envíos remotos. `pagehide` intenta enviar el progreso con `keepalive` y `beforeunload` intenta hacer lo mismo con los flags. Los cambios ya están persistidos localmente; si una petición falla, sus marcas/colas pendientes se conservan para reintentar.
 
 ## Contratos de mantenimiento
 

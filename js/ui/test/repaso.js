@@ -16,8 +16,7 @@ import { crearRepasoFlujo } from './repaso-flujo.js';
  * @returns {() => void} Inicializador de la experiencia.
  */
 export function crearRepaso(deps) {
-  const { MODO, form, modalCorreccion, mensajeErrorSincronizacion,
-    sincronizarFlagsSesion, esperarGuardadoProgreso } = deps;
+  const { MODO, form, modalCorreccion, mensajeErrorSincronizacion } = deps;
 
   function iniciarRepaso() {
     const cont = document.getElementById('repasoContainer');
@@ -74,14 +73,12 @@ export function crearRepaso(deps) {
         if (salir.getAttribute('aria-disabled') === 'true') return;
         event.preventDefault();
         salir.setAttribute('aria-disabled', 'true');
-        Promise.all([sincronizarFlagsSesion(), esperarGuardadoProgreso()])
-        .then(([resultadoFlags, progresoOk]) => {
-          if (!resultadoFlags.ok) throw new Error('Supabase no confirmó el envío de las correcciones.');
-          if (!progresoOk) throw new Error('El progreso pendiente no se pudo guardar en la nube.');
+        (async () => {
+          const guardadoPreguntaPendiente = modalCorreccion.promesaGuardado();
+          if (guardadoPreguntaPendiente) await guardadoPreguntaPendiente;
           window.location.assign(salir.href);
-        })
-        .catch((err) => {
-          console.error('Error guardando los cambios antes de salir:', err);
+        })().catch((err) => {
+          console.error('Error guardando localmente los cambios antes de salir:', err);
           salir.removeAttribute('aria-disabled');
           let aviso = el('repasoAvisoNube');
           if (!aviso) {
@@ -91,7 +88,7 @@ export function crearRepaso(deps) {
             aviso.setAttribute('role', 'status');
             cont.prepend(aviso);
           }
-          aviso.textContent = 'No se pudieron enviar los cambios a la nube. Siguen guardados en este dispositivo; pulsa salir para reintentar.';
+          aviso.textContent = 'No se pudieron guardar localmente los cambios. No salgas todavía; vuelve a intentarlo.';
           aviso.textContent += mensajeErrorSincronizacion(err);
           aviso.hidden = false;
         });

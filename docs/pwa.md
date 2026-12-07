@@ -51,6 +51,12 @@ El `viewport` afecta también a la navegación web móvil normal; no se detecta
 por JavaScript si la página se abrió instalada. En escritorio, el zoom del
 navegador no queda deshabilitado por estas directivas.
 
+Las páginas aplican `overscroll-behavior-x: none` a `html` y `body` para evitar
+que un arrastre horizontal alcance el comportamiento de navegación o
+retroceso del contenedor de la página. Solo se bloquea el overscroll
+horizontal: se conserva el desplazamiento vertical y no se añaden
+interceptores JavaScript de `touchstart`, `touchmove` ni gestos.
+
 ## Manifiesto
 
 El archivo fuente es `public/manifest.webmanifest`. `vite.config.js` configura

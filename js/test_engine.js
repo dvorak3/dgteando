@@ -6,7 +6,7 @@
  * La interfaz que controla está definida en test.html.
  */
 
-import { obtenerProgreso, esperarGuardadoProgreso, ultimaSincronizacionOk } from './infra/almacen-local.js';
+import { obtenerProgreso, ultimaSincronizacionOk } from './infra/almacen-local.js';
 import { cargarDatosTest } from './infra/tests-remotos.js';
 import { obtenerParchesPreguntas, obtenerParchePregunta, sincronizarDesdeNube } from './servicios/parches.js';
 import {
@@ -169,19 +169,13 @@ import { crearRepaso } from './ui/test/repaso.js';
       try {
         const guardadoPreguntaPendiente = modalCorreccion.promesaGuardado();
         if (guardadoPreguntaPendiente) await guardadoPreguntaPendiente;
-        const [flags, progresoOk] = await Promise.all([
-          sincronizarFlagsSesion(),
-          esperarGuardadoProgreso()
-        ]);
-        if (!flags.ok) throw new Error('Supabase no confirmó el envío de las correcciones.');
-        if (!progresoOk) throw new Error('El progreso pendiente no se pudo guardar en la nube.');
         window.location.assign(btnVolver.href);
       } catch (err) {
-        console.error('No se pudieron sincronizar las correcciones antes de salir:', err);
+        console.error('No se pudieron guardar localmente las correcciones antes de salir:', err);
         btnVolver.dataset.sincronizando = 'false';
         btnVolver.removeAttribute('aria-disabled');
         mostrarEstadoGuardado('aviso',
-          'No se pudieron enviar las preguntas a la nube. Siguen guardadas en este dispositivo; vuelve a pulsar el botón de regreso para reintentar.' +
+          'No se pudo completar el guardado local. No salgas todavía; vuelve a intentarlo.' +
           mensajeErrorSincronizacion(err));
       }
     });
@@ -313,7 +307,7 @@ import { crearRepaso } from './ui/test/repaso.js';
     categoriaDePregunta, obtenerParchePregunta, previsualizarIntervalosTarjeta,
     hoyISO, sumarDiasISO, registrarActividadRepasoInteligente,
     getUltimaSincronizacionOk: () => ultimaSincronizacionOk,
-    esperarGuardadoProgreso, sincronizarFlagsSesion, obtenerColaRepasoHoy,
+    obtenerColaRepasoHoy,
     obtenerCategoriasDebiles, necesitaInicializarMazo, inicializarMazoAnkiDesdeTests,
     sincronizarTestsSiToca, obtenerColaPorTema, obtenerTemaDGT,
     calcularMediana, calcularReferencia, barajarEnSitio, aplicarParcheAPregunta,

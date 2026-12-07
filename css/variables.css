@@ -138,6 +138,8 @@
   --sombra-tarjeta: 0 4px 20px -2px color-mix(in srgb, var(--texto-principal) 4%, transparent), 0 1px 3px color-mix(in srgb, var(--texto-principal) 3%, transparent);  /* Tarjetas del panel (index) */
   --sombra-tarjeta-repaso: 0 4px 20px -2px color-mix(in srgb, var(--texto-principal) 5%, transparent);  /* Tarjeta y pantalla final del repaso antiguo (repaso.css) */
   --sombra-elevada: 0 1px 2px color-mix(in srgb, var(--texto-principal) 5%, transparent), 0 8px 24px color-mix(in srgb, var(--texto-principal) 7%, transparent);  /* Tarjeta del repaso y panel de confianza */
+  --sombra-panel-inferior: 0 -4px 16px color-mix(in srgb, var(--texto-principal) 8%, transparent);  /* Paneles fijos separados del contenido inferior */
+  --sombra-panel-inferior-cerrado: 0 -8px 25px color-mix(in srgb, var(--texto-principal) 14%, transparent);  /* Barra inferior cerrada */
   --sombra-modal: 0 16px 36px color-mix(in srgb, var(--texto-principal) 18%, transparent);  /* Modales */
   /* Anillos de foco / sugerencia (sombra sólida de 3px) */
   --anillo-foco-verde: 0 0 0 3px color-mix(in srgb, var(--primario) 12%, transparent);  /* Foco de inputs y selects basado en marca */
@@ -150,6 +152,7 @@
 
   /* ===== ANIMACIÓN E ICONOS ===== */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);  /* Curva de las animaciones de entrada */
+  --ease-hoja: cubic-bezier(0.32, 0.72, 0, 1);  /* Desplazamiento nativo del navegador inferior */
   --duracion-vista: 260ms;
   --duracion-hover-tema: 220ms;
   --alto-progreso-tema: 4px;

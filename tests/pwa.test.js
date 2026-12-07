@@ -45,3 +45,11 @@ for (const filename of ['index.html', 'test.html']) {
     assert.match(html, /<link rel="apple-touch-icon" href="\.\/icons\/dgteando-180\.png">/);
   });
 }
+
+test('las páginas PWA desactivan el encadenamiento horizontal de overscroll', async () => {
+  for (const filename of ['css/index.css', 'css/test.css']) {
+    const css = await readFile(path.join(root, filename), 'utf8');
+    assert.match(css, /html\s*\{[^}]*overscroll-behavior-x:\s*none;/s);
+    assert.match(css, /body\s*\{[^}]*overscroll-behavior-x:\s*none;/s);
+  }
+});

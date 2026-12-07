@@ -88,7 +88,7 @@ test('califica con teclas 1-4, actualiza SRS y llega al final con categorías d�
   await expect(page.locator('.repaso-debiles')).toContainText('Velocidad');
 });
 
-test('guarda las revisiones en local y las sincroniza al salir del repaso', async ({ page, app }) => {
+test('permite salir del repaso con las revisiones pendientes guardadas localmente', async ({ page, app }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const due = localDate();
   await app.seedProgress({
@@ -124,9 +124,13 @@ test('guarda las revisiones en local y las sincroniza al salir del repaso', asyn
 
   await page.locator('#repasoSalir').click();
   await expect(page).toHaveURL(/index\.html/);
-  expect(app.supabaseRequests.filter((request) =>
-    request.method === 'POST' && request.pathname.endsWith('/progreso')
-  )).toHaveLength(1);
+  const progresoTrasSalir = await page.evaluate(() => ({
+    pendiente: localStorage.getItem('progreso_tests_pendiente'),
+    revisiones: Object.values(JSON.parse(localStorage.getItem('progreso_tests'))._tarjetas)
+      .map((tarjeta) => tarjeta.revisiones)
+  }));
+  expect(progresoTrasSalir.pendiente).toBe('true');
+  expect(Math.max(...progresoTrasSalir.revisiones)).toBeGreaterThan(1);
 });
 
 test('deshace la respuesta si una corrección elimina la opción seleccionada', async ({ page, app }) => {
