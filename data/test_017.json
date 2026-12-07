@@ -86,10 +86,11 @@
       "opciones": [
         "Que la carga sobresale por los lados.",
         "Que la carga sobresale por detrás.",
-        "Que la carga sobresale por de lante."
+        "Que la carga sobresale por delante."
       ],
       "imagen": "../img/test_017_p09.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Los principales factores que intervienen en un accidente son...",
