@@ -7,9 +7,10 @@
       "opciones": [
         "Desviarse siempre a la derecha para detenerse en el arcén.",
         "Reducir la velocidad, incluso hasta llegar a detenerse totalmente, si fuera necesario.",
-        "Encenderelalumbradode largo alcance."
+        "Encender el alumbrado de largo alcance."
       ],
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Cuando señala un cambio de carril, ¿tiene preferencia sobre los vehículos que ya circulan por ese carril?",
@@ -29,23 +30,25 @@
       "correcta": 0
     },
     {
-      "texto": "¿Está permitido ade lantar por la derecha si existe espacio suficiente?",
+      "texto": "¿Está permitido adelantar por la derecha si existe espacio suficiente?",
       "opciones": [
         "No, en ningún caso.",
         "Sí, en vías urbanas, con dos o más carriles delimitados por marcas viales.",
         "Únicamente a los tranvías."
       ],
       "imagen": "../img/test_020_p04.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "La persona que conduce bajo los efectos de las drogas...",
       "opciones": [
         "pone a todos los que le rodean en un grave riesgo de accidente.",
-        "asumemenosriesgos.",
+        "asume menos riesgos.",
         "solo pone en riesgo su propia vida."
       ],
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Algunos síntomas que pueden anunciarle la fatiga son...",
@@ -76,13 +79,14 @@
       "correcta": 2
     },
     {
-      "texto": "El alcohol, ¿nfluye en la distancia de reacción?",
+      "texto": "El alcohol, ¿influye en la distancia de reacción?",
       "opciones": [
         "No, el estado del conductor no influye en la distancia de reacción, solo depende del estado del vehículo.",
         "No, pero si influye en la distancia de frenado.",
         "Sí, porque afecta al tiempo de reacción."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "¿En que momento entra en funcionamiento el sistema de frenado automático de emergencia\"AEBS\"?",
@@ -116,21 +120,23 @@
     {
       "texto": "Las señales acústicas, ¿se pueden utilizar para evitar un posible accidente?",
       "opciones": [
-        "Sí, pero solo en víasestrechasconmuchas curvas.",
+        "Sí, pero solo en vías estrechas con muchas curvas.",
         "Sí, en cualquier tipo de vía.",
         "No."
       ],
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Si conduce con lluvia...",
       "opciones": [
-        "debe aumentar la distancia de seguridad con el vehículo que circula de lante.",
+        "debe aumentar la distancia de seguridad con el vehículo que circula delante.",
         "la distancia de frenado disminuye.",
         "la distancia de reacción aumenta."
       ],
       "imagen": "../img/test_020_p14.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Esta señal de advertencia de peligro indica la proximidad de...",
@@ -194,22 +200,24 @@
     {
       "texto": "Entre los siguientes tipos de señales, ¿cual es el orden de prioridad?",
       "opciones": [
-        "Semaforos, agentesy señales verticales.",
+        "Semaforos, agentes y señales verticales.",
         "Agentes, semáforos y señales verticales.",
         "Señales verticales, agentes y semáforos."
       ],
       "imagen": "../img/test_020_p21.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Esta señal...",
       "opciones": [
         "indica como debe aparcar un camión.",
-        "prohíbe el paso a vehículos o conjuntos de vehículos con longitud máxima, incluida la b) prohíbe el paso a vehículos o conjuntos de vehículos con longitud máxima, incluida la carga, superior a 10 metros.",
+        "prohíbe el paso a vehículos o conjuntos de vehículos con longitud máxima, incluida la carga, superior a 10 metros.",
         "prohíbe aparcar si el camión mide más de 10 metros."
       ],
       "imagen": "../img/test_020_p22.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "En las personas que toman drogas de abuso y conducen, la probabilidad de sufrir un accidente es...",
@@ -231,23 +239,25 @@
       "correcta": 1
     },
     {
-      "texto": "Para un uso adecuado del alumbrado, ¿que debe revisar?",
+      "texto": "Para un uso adecuado del alumbrado, ¿qué debe revisar?",
       "opciones": [
         "Solo la regulación, pero con una cierta frecuencia.",
         "La regulación, el funcionamiento y el estado del sistema.",
         "Nada, porque el alumbrado lo tienen que revisar en un taller."
       ],
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
-      "texto": "En esta vía, ¿está permitido superar la velocidad máxima generica de la vía para ade lantar?",
+      "texto": "En esta vía, ¿está permitido superar la velocidad máxima generica de la vía para adelantar?",
       "opciones": [
         "Sí, hasta los 140 km/h.",
-        "Sí, en20km/h.",
+        "Sí, en 20km/h.",
         "No."
       ],
       "imagen": "../img/test_020_p26.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Si el resultado de la inspección realizada a su vehículo en una estacion ITV es desfavorable, ¿podra circular por las vías públicas?",
