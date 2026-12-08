@@ -146,7 +146,8 @@
         "una obstrucción en la calzada."
       ],
       "imagen": "../img/test_020_p15.jpg",
-      "correcta": 0
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "¿Que indica este panel bajo la señal de ceda el paso?",
