@@ -111,7 +111,8 @@
         "No."
       ],
       "imagen": "../img/test_018_p11.jpg",
-      "correcta": 1
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Una de las principales causas de los accidentes de trafico es...",
