@@ -23,14 +23,15 @@
       "correcta": 1
     },
     {
-      "texto": "Un vehículo le esta ade lantando y no puede terminar la maniobra con seguridad, ¿que debe hacer?",
+      "texto": "Un vehículo le está adelantando y no puede terminar la maniobra con seguridad, ¿qué debe hacer?",
       "opciones": [
-        "Aumentar la velocidad, para evitar el ade lantamiento.",
-        "Seguir la trayectoria con normalidad, ya que no es problema del vehículo que ade lanta.",
-        "Facilitar la finalizacion de la maniobra de ade lantamiento."
+        "Aumentar la velocidad, para evitar el adelantamiento.",
+        "Seguir la trayectoria con normalidad, ya que no es problema del vehículo que adelanta.",
+        "Facilitar la finalización de la maniobra de adelantamiento."
       ],
       "imagen": "../img/test_019_p03.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Un conjunto de vehículos, cuya longitud es de 7,30 metros, circula por una vía con tres carriles por sentido de la circulación, ¿que carriles puede utilizar?",
@@ -43,13 +44,14 @@
       "correcta": 1
     },
     {
-      "texto": "¿Cuando debe pasar una motocicleta la primera inspección técnica periódica?",
+      "texto": "¿Cuándo debe pasar una motocicleta la primera inspección técnica periódica?",
       "opciones": [
         "A los cuatro años de antigüedad para cilindradas superiores a 125 centímetros cúbicos.",
         "A los seis años de antigüedad.",
         "A los cuatro años de antigüedad"
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Las distracciones suelen estar relacionadas con...",
@@ -80,14 +82,15 @@
       "correcta": 0
     },
     {
-      "texto": "Debido a una averia circula por una autopista a 50 Km/h y dificulta la circulación. ¿Que debe hacer?",
+      "texto": "Debido a una avería circula por una autopista a 50 Km/h y dificulta la circulación. ¿Qué debe hacer?",
       "opciones": [
         "Inmovilizar siempre el vehículo en el arcén.",
         "Circular por el carril derecho.",
         "Circular por el arcén y salir por la primera salida."
       ],
       "imagen": "../img/test_019_p09.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "A partir de esta señal está obligado a llevar encendido, al menos, el alumbrado de...",
@@ -120,23 +123,25 @@
       "correcta": 0
     },
     {
-      "texto": "Si circula por un carril de aceleracion, ¿debe ceder el paso a los vehículos que circulan por la vía a la que pretende incorporarse?",
+      "texto": "Si circula por un carril de aceleración, ¿debe ceder el paso a los vehículos que circulan por la vía a la que pretende incorporarse?",
       "opciones": [
-        "No, sime incorporo por la derecha.",
-        "si.",
+        "No, si me incorporo por la derecha.",
+        "Sí.",
         "No, porque tengo prioridad."
       ],
       "imagen": "../img/test_019_p13.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Se considera que un estacionamiento obstaculiza gravemente la circulación cuando se realiza en...",
       "opciones": [
         "una zona señalizada para uso exclusivo de minusválidos.",
         "doble fila.",
-        "mediode lacalzada."
+        "medio de la calzada."
       ],
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Esta señal prohíbe...",
@@ -168,14 +173,15 @@
       "correcta": 2
     },
     {
-      "texto": "Si circula de noche y la carga sobresale por de lante y por detrás del vehículo debera:",
+      "texto": "Si circula de noche y la carga sobresale por delante y por detrás del vehículo deberá:",
       "opciones": [
-        "Colocar la luz solo en la parte trasera, pues en la de lantera no es obligatoria.",
-        "Senalizar la carga con una luz roja en la parte posterior y una luz blanca en la anterior.",
+        "Colocar la luz sólo en la parte trasera, pues en la delantera no es obligatoria.",
+        "Señalizar la carga con una luz roja en la parte posterior y una luz blanca en la anterior.",
         "Colocar un trapo rojo a cada lado de la carga."
       ],
       "imagen": "../img/test_019_p18.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "En caso de activarse el sistema avanzado de ayuda a la conducción\"AEBS\", ¿de que forma actuara?",
@@ -204,17 +210,19 @@
         "No, porque se puede entorpecer la marcha de otros vehículos."
       ],
       "imagen": "../img/test_019_p21.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Para conducir con hielo en la calzada de una forma preventiva debe...",
       "opciones": [
-        "tener especialcuidado duranteel dia.",
+        "tener especial cuidado durante el dia.",
         "disminuir la velocidad y utilizar marchas cortas.",
         "disminuir la velocidad y utilizar marchas largas."
       ],
       "imagen": "../img/test_019_p22.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Si es necesario avisar a un ciclista con señales acuisticas, ¿como deben realizarse?",
@@ -231,9 +239,10 @@
       "opciones": [
         "Sí.",
         "No, porque estos conductores no dificultan la visibilidad.",
-        "No, porqueocupanpocolugaren la calzada."
+        "No, porque ocupan poco lugar en la calzada."
       ],
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "En la vía de la fotografia, que carril debe utilizar para circular, ¿como norma general?",
@@ -249,40 +258,44 @@
       "texto": "¿Cómo afecta el cannabis a la conducción?",
       "opciones": [
         "Disminuye el tiempo de reacción.",
-        "Disminuye la somnolencia y la concentracion.",
-        "Aumenta lasomnolencia."
+        "Disminuye la somnolencia y la concentración.",
+        "Aumenta la somnolencia."
       ],
       "imagen": "../img/test_019_p26.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "El calor, ¿nfluye en el desgaste de los neumaticos?",
+      "texto": "El calor, ¿influye en el desgaste de los neumáticos?",
       "opciones": [
         "Sí, aumenta el desgaste.",
         "Sí, reduce el desgaste.",
         "No."
       ],
       "imagen": "../img/test_019_p27.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Con niebla densa, ¿que luces antiniebla está obligado a utilizar un turismo?",
       "opciones": [
         "La luz antiniebla trasera solamente.",
-        "La luz antiniebla trasera y la de lantera si la tiene insta lada.",
-        "La luz antiniebla de lantera y la luz de largo alcance."
+        "La luz antiniebla trasera y la de lantera si la tiene instalada.",
+        "La luz antiniebla delantera y la luz de largo alcance."
       ],
       "imagen": "../img/test_019_p28.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Si la temperatura en el interior del vehículo es muy alta, ¿puede influir en el tiempo de reacción del conductor?",
       "opciones": [
         "No, no influye.",
-        "Sí, aumentandolo.",
-        "Sí, disminuyendolo."
+        "Sí, aumentándolo.",
+        "Sí, disminuyéndolo."
       ],
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Si utiliza un casco sin pantalla o visera, ¿es aconsejable utilizar gafas de seguridad?",
