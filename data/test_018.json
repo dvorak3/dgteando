@@ -150,7 +150,8 @@
         "los vehículos cuya masa en carga sea superior a la indicada."
       ],
       "imagen": "../img/test_018_p15.jpg",
-      "correcta": 1
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "¿Como debe realizarse un cambio de carril en una vía saturada?",
