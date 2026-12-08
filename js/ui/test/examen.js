@@ -70,12 +70,19 @@ export function crearExamen(deps) {
       const idx = Number(boton.dataset.questionIndex);
       const seleccionada = contenedor.querySelector(`input[name="p_${idx}"]:checked`);
       const respondida = Boolean(seleccionada);
+      const correcta = PREGUNTAS[idx].correcta;
+      const esCorrecta = corrigiendo && respondida && typeof correcta === 'number'
+        && Number(seleccionada.value) === correcta;
+      const esFallada = corrigiendo && respondida && typeof correcta === 'number'
+        && Number(seleccionada.value) !== correcta;
       if (respondida) contestadas++;
       if (corrigiendo && respondida) {
-        if (Number(seleccionada.value) === PREGUNTAS[idx].correcta) acertadas++;
+        if (esCorrecta) acertadas++;
         else falladas++;
       }
       boton.classList.toggle('is-answered', respondida);
+      boton.classList.toggle('is-correct', esCorrecta);
+      boton.classList.toggle('is-wrong', esFallada);
       boton.classList.toggle('is-active', idx === ultimaPreguntaContestadaIdx);
       if (idx === ultimaPreguntaContestadaIdx) {
         boton.setAttribute('aria-current', 'true');

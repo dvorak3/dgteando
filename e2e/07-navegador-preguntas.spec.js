@@ -28,6 +28,17 @@ async function dragNavigatorWithMouse(page, startY, endY) {
   await page.mouse.up();
 }
 
+async function resolvedTokenColor(page, token) {
+  return page.evaluate((name) => {
+    const probe = document.createElement('span');
+    probe.style.color = `var(${name})`;
+    document.body.appendChild(probe);
+    const color = getComputedStyle(probe).color;
+    probe.remove();
+    return color;
+  }, token);
+}
+
 test('navegador muestra estados y salta a la pregunta seleccionada en escritorio', async ({ page, app }) => {
   await app.seedProgress({});
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -58,17 +69,9 @@ test('navegador muestra estados y salta a la pregunta seleccionada en escritorio
   await page.locator('input[name="p_24"][value="0"]').check();
   await expect(buttons.nth(24)).toHaveAttribute('aria-current', 'true');
   await expect(buttons.nth(0)).not.toHaveAttribute('aria-current', 'true');
-  const resolvedTokenColor = (token) => page.evaluate((name) => {
-    const probe = document.createElement('span');
-    probe.style.color = `var(${name})`;
-    document.body.appendChild(probe);
-    const color = getComputedStyle(probe).color;
-    probe.remove();
-    return color;
-  }, token);
-  await expect(buttons.nth(0)).toHaveCSS('background-color', await resolvedTokenColor('--navegador-contestada-fondo'));
-  await expect(buttons.nth(0)).toHaveCSS('color', await resolvedTokenColor('--texto-principal'));
-  await expect(buttons.nth(24)).toHaveCSS('background-color', await resolvedTokenColor('--primario'));
+  await expect(buttons.nth(0)).toHaveCSS('background-color', await resolvedTokenColor(page, '--navegador-contestada-fondo'));
+  await expect(buttons.nth(0)).toHaveCSS('color', await resolvedTokenColor(page, '--texto-principal'));
+  await expect(buttons.nth(24)).toHaveCSS('background-color', await resolvedTokenColor(page, '--primario'));
 });
 
 test('navegador funciona como bottom sheet en tablet y móvil', async ({ page, app }) => {
@@ -252,8 +255,25 @@ test('la leyenda muestra aciertos y fallos después de corregir', async ({ page,
   await expect(page.locator('#formTest')).toBeVisible();
 
   await answerEveryExamQuestion(page);
+  const firstCorrectAnswer = await page.evaluate(async () => {
+    const response = await fetch('data/test_001.json');
+    const data = await response.json();
+    return data.preguntas[0].correcta;
+  });
+  const firstOptionCount = await page.locator('input[name="p_0"]').count();
+  const firstWrongAnswer = (firstCorrectAnswer + 1) % firstOptionCount;
+  await page.locator(`input[name="p_0"][value="${firstWrongAnswer}"]`).check();
   await page.locator('#btnCorregir').click();
   await page.locator('#questionNavigatorToggle').click();
+
+  const firstNavigatorButton = page.locator('#questionNavigatorGrid button').first();
+  const secondNavigatorButton = page.locator('#questionNavigatorGrid button').nth(1);
+  await expect(firstNavigatorButton).toHaveClass(/is-wrong/);
+  await expect(firstNavigatorButton).toHaveCSS('background-color', await resolvedTokenColor(page, '--fallo-fondo'));
+  await expect(firstNavigatorButton).toHaveCSS('border-color', await resolvedTokenColor(page, '--fallo'));
+  await expect(secondNavigatorButton).toHaveClass(/is-correct/);
+  await expect(secondNavigatorButton).toHaveCSS('background-color', await resolvedTokenColor(page, '--acierto-fondo'));
+  await expect(secondNavigatorButton).toHaveCSS('border-color', await resolvedTokenColor(page, '--exito'));
 
   await expect(page.locator('#questionNavigatorAnsweredRow')).toBeHidden();
   await expect(page.locator('#questionNavigatorCorrectRow')).toBeVisible();

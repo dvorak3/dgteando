@@ -252,6 +252,20 @@ a:hover {
   color: var(--texto-inverso);
 }
 
+.question-navigator-button.is-correct,
+.question-navigator-button.is-active.is-correct {
+  border-color: var(--exito);
+  background-color: var(--acierto-fondo);
+  color: var(--exito-hover);
+}
+
+.question-navigator-button.is-wrong,
+.question-navigator-button.is-active.is-wrong {
+  border-color: var(--fallo);
+  background-color: var(--fallo-fondo);
+  color: var(--fallo);
+}
+
 .question-navigator-button:focus-visible {
   outline: none;
   box-shadow: var(--anillo-foco-verde);
