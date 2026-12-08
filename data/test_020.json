@@ -167,7 +167,8 @@
         "se puede pagar mediante el sistema de peaje dinámico o telepeaje."
       ],
       "imagen": "../img/test_020_p17.jpg",
-      "correcta": 1
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "En una travesia de dos carriles para cada sentido, ¿puede circular por el segundo carril para girar a la izquierda?",
