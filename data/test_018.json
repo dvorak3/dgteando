@@ -280,7 +280,8 @@
         "el carril sobre el que está situada."
       ],
       "imagen": "../img/test_018_p28.jpg",
-      "correcta": 1
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "La señal significa...",
@@ -290,7 +291,8 @@
         "carril reservado para autobuses."
       ],
       "imagen": "../img/test_018_p29.jpg",
-      "correcta": 1
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "En los estrechamientos en tramos de gran pendiente, si no hay señalización expresa al efecto, tendra la preferencia de paso el vehículo que circule en sentido...",
