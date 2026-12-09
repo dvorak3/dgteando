@@ -231,7 +231,8 @@
         "Peligro por la proximidad de una zona de la calzada cuyo pavimento puede resultar muy deslizante."
       ],
       "imagen": "../img/test_021_p23.jpg",
-      "correcta": 1
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Una carga sobresale por la parte trasera de un turismo, ¿debe ir senalizada?",
