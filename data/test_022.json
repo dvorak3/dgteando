@@ -59,7 +59,8 @@
         "No, salvo que se adelante a un turismo."
       ],
       "imagen": "../img/test_022_p06.jpg",
-      "correcta": 1
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "¿Esta permitido estacionar en una interseccion?",
@@ -78,7 +79,8 @@
         "Solo el exterior izquierdo"
       ],
       "imagen": "../img/test_022_p08.jpg",
-      "correcta": 2
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "¿Cual es la principal causa de los accidentes por alcance?",
