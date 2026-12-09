@@ -3,41 +3,45 @@
   "respuestas_verificadas": true,
   "preguntas": [
     {
-      "texto": "En esta interseccion con los semaforos en amarillo intermitente, ¿que debe hacer?",
+      "texto": "En esta intersección con los semáforos en amarillo intermitente, ¿qué debe hacer?",
       "opciones": [
-        "Continuar con precaucion, el semaforo en amarillo intermitente exime de cumplir la senal vertical.",
-        "Extremar la precaucion y, en su caso, ceder el paso a ambos lados.",
-        "Detener el vehiculo."
+        "Continuar con precaución, el semáforo en amarillo intermitente exime de cumplir la señal vertical.",
+        "Extremar la precaución y, en su caso, ceder el paso a ambos lados.",
+        "Detener el vehículo."
       ],
       "imagen": "../img/test_021_p01.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
-      "texto": "En el ambito del trafico, ¿a que se llama grupos vulnerables?",
+      "texto": "En el ámbito del tráfico, ¿a qué se llama grupos vulnerables?",
       "opciones": [
-        "A los pasajeros que resultan heridos en un accidente de automovil.",
+        "A los pasajeros que resultan heridos en un accidente de automóvil.",
         "A los grupos de población más propensos a sufrir un accidente",
-        "A los jovenes menores de 30 años que resultan heridos en accidente."
+        "A los jóvenes menores de 30 años que resultan heridos en accidente."
       ],
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
-      "texto": "En un vehiculo de anchura inferior a un metro, ¿puede sobresalir la carga por delante o por detras?",
+      "texto": "En un vehículo de anchura inferior a un metro, ¿puede sobresalir la carga por delante o por detrás?",
       "opciones": [
         "Sí, hasta 25 centímetros, por delante y por detrás.",
         "No, en ningun caso.",
         "Solo por detrás hasta 25 centímetros."
       ],
       "imagen": "../img/test_021_p03.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
-      "texto": "Esta anocheciendo y no hay niebla. ¿Es correcto encender las luces antiniebla delanteras?",
+      "texto": "Está anocheciendo y no hay niebla. ¿Es correcto encender las luces antiniebla delanteras?",
       "opciones": [
         "No.",
         "Sí."
       ],
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Para disminuir la probabilidad de somnolencia debe evitar conducir...",
@@ -49,44 +53,48 @@
       "correcta": 0
     },
     {
-      "texto": "Para abandonar una autopista debe incorporarse al carril de deceleracion...",
+      "texto": "Para abandonar una autopista debe incorporarse al carril de deceleración...",
       "opciones": [
         "en cualquier lugar del mismo.",
         "al final del mismo.",
         "lo antes posible."
       ],
       "imagen": "../img/test_021_p06.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "Cuando el autobus, que circula por el carril bus, circula mas rapido que el resto de los vehiculos, ¿se considera adelantamiento?",
+      "texto": "Cuando el autobús, que circula por el carril bus, circula más rápido que el resto de los vehículos, ¿se considera adelantamiento?",
       "opciones": [
         "No.",
         "Sí.",
         "Sí, porque en via urbana esta permitido adelantar por la derecha."
       ],
       "imagen": "../img/test_021_p07.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
-      "texto": "Al cruzar un arcen por el que transitan peatones, ¿que debe hacer?",
+      "texto": "Al cruzar un arcén por el que transitan peatones, ¿qué debe hacer?",
       "opciones": [
         "Cederles el paso si no disponen de zona peatonal.",
-        "Avisarles con las senales acusticas para que se aparten.",
+        "Avisarles con las señales acústicas para que se aparten.",
         "Cederles el paso solamente cuando formen un grupo."
       ],
       "imagen": "../img/test_021_p08.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
-      "texto": "El conductor de un cuadriciclo ligero que dispone de cinturon de seguridad esta obligado a utilizarlo...",
+      "texto": "El conductor de un cuadriciclo ligero que dispone de cinturón de seguridad está obligado a utilizarlo...",
       "opciones": [
         "solo en vias interurbanas.",
         "solo en vías urbanas.",
         "tanto en vías urbanas e interurbanas."
       ],
       "imagen": "../img/test_021_p09.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "¿En una calzada con dos sentidos hay un refugio en el centro. ¿Por que lado esta permitido circular?",
@@ -136,13 +144,14 @@
       "correcta": 0
     },
     {
-      "texto": "Entre los costes por danos materiales causados por los accidentes de trafico se encuentran los danos producidos...",
+      "texto": "Entre los costes por daños materiales causados por los accidentes de tráfico se encuentran los daños producidos...",
       "opciones": [
         "en vehiculos, unicamente.",
         "a los pasajeros de los vehiculos.",
         "en los vehículos, la vía y el medio ambiente."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "En una autopista, ¿esta permitido utilizar los pasos que hay en la mediana para hacer un cambio de sentido de la marcha?",
@@ -195,13 +204,14 @@
       "correcta": 0
     },
     {
-      "texto": "Para recordar las pautas basicas de actuacion en un accidente se utiliza la regla PAS. Estas siglas significan...",
+      "texto": "Para recordar las pautas básicas de actuación en un accidente se utiliza la regla PAS. Estas siglas significan...",
       "opciones": [
         "proteger, alertar y socorrer.",
         "prevenir, atender y servir.",
         "precaucion, atencion y seguridad."
       ],
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Un turismo, ¿Podra superar en 20 km/h la velocidad maxima generica para adelantar?",
@@ -234,33 +244,36 @@
       "correcta": 0
     },
     {
-      "texto": "¿Que situaciones de trafico favorecen la aparicion de la somnolencia?",
+      "texto": "¿Qué situaciones de tráfico favorecen la aparición de la somnolencia?",
       "opciones": [
         "Las monotonas.",
         "Las que tienen cambios en el entorno con mucha frecuencia.",
         "La conducción en zona urbana con bastante tráfico."
       ],
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
-      "texto": "¿Esta senal ¿permite entrar a un turismo en la via en la que este colocada?",
+      "texto": "Esta señal ¿permite entrar a un turismo en la vía en la que esté colocada?",
       "opciones": [
         "Sí, siempre.",
         "No.",
         "Sí, solo afecta a motocicletas y ciclomotores."
       ],
       "imagen": "../img/test_021_p26.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
-      "texto": "¿Por que las personas mayores corren mas peligro en el trafico?",
+      "texto": "¿Por qué las personas mayores corren más peligro en el tráfico?",
       "opciones": [
         "Porque suelen valorar correctamente la velocidad de los vehiculos.",
         "Porque son menos agiles, aunque suelen reaccionar mas rapidamente",
         "Porque suelen ver y oir peor."
       ],
       "imagen": "../img/test_021_p27.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "El sistema ADAS conocido como \"EBD\" ayuda a detectar cuando el vehiculo que circula por delante...",
@@ -283,14 +296,15 @@
       "correcta": 1
     },
     {
-      "texto": "¿Que indica la senal?",
+      "texto": "¿Qué indica la señal?",
       "opciones": [
-        "Precaucion, tunel o tramo de escasa visibilidad.",
-        "Fin de obligacion de alumbrado de corto alcance.",
+        "Precaución, túnel o tramo de escasa visibilidad.",
+        "Fin de obligación de alumbrado de corto alcance.",
         "Alumbrado de corto alcance obligatorio."
       ],
       "imagen": "../img/test_021_p30.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     }
   ]
 }

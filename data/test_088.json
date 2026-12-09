@@ -57,7 +57,8 @@
         "Sí, de forma excepcional cuando el arcén sea transitable y suficiente.",
         "Sí, siempre."
       ],
-      "correcta": 1
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Esta señal prohíbe...",
@@ -184,8 +185,9 @@
         "Sí, porque la señal es de «fin de prohibido adelantar».",
         "No, porque la línea continua me lo prohíbe."
       ],
-      "correcta": 2,
-      "imagen": "../img/test_088_p19.jpg"
+      "correcta": 1,
+      "imagen": "../img/test_088_p19.jpg",
+      "corregida": true
     },
     {
       "texto": "A partir de esta señal...",
