@@ -255,14 +255,15 @@
       "correcta": 1
     },
     {
-      "texto": "¿El sistema ADAS conocido con el nombre de \"Información de ángulo muerto\", ipuede intervenir en la conduccion del vehiculo?",
+      "texto": "El sistema ADAS conocido con el nombre de “Información de ángulo muerto”, ¿puede intervenir en la conducción del vehículo?",
       "opciones": [
         "No, este sistema únicamente emite avisos al conductor de manera sonora.",
         "Sí, siempre puede intervenir para evitar una posible colision o roce.",
         "En ningun caso, ya que el conductor tiene el control absoluto del vehiculo en todo momento."
       ],
       "imagen": "../img/test_023_p27.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "La distancia que recorre el vehiculo desde que se percibe un estimulo hasta que se responde al mismo se llama...",
