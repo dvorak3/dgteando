@@ -276,7 +276,8 @@
         "No, porque al señalizar tiene preferencia."
       ],
       "imagen": "../img/test_024_p28.jpg",
-      "correcta": 1
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "¿Es peligroso fumar mientras se conduce?",
