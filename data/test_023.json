@@ -107,7 +107,8 @@
         "Es indiferente, puesto que no influye en la adherencia."
       ],
       "imagen": "../img/test_023_p11.jpg",
-      "correcta": 1
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "¿Que protege un casco integral?",
@@ -185,7 +186,8 @@
         "No, se le debe adelantar por la izquierda."
       ],
       "imagen": "../img/test_023_p19.jpg",
-      "correcta": 1
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "¿Hay una marca longitudinal continua adosada a otra discontinua, ¿cual de las dos se debe tener en cuenta?",
