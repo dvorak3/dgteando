@@ -149,7 +149,8 @@
         "Los conductores tendran que ponerse de acuerdo."
       ],
       "imagen": "../img/test_022_p15.jpg",
-      "correcta": 0
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Preferentemente, ¿donde debe colocar la carga en su turismo?",
@@ -227,7 +228,8 @@
         "a la que se encuentra la senal de detencion obligatoria o stop de la proxima interseccion."
       ],
       "imagen": "../img/test_022_p23.jpg",
-      "correcta": 1
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "En los vehiculos de anchura inferior a un metro la carga no debe sobresalir lateralmente mas de...",
@@ -265,7 +267,8 @@
         "que hay que detenerse siempre."
       ],
       "imagen": "../img/test_022_p27.jpg",
-      "correcta": 1
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Al aproximarnos a un autobus con esta senal en su parte posterior y que se encuentra parado recogiendo pasajeros, se debera:",
