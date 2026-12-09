@@ -107,7 +107,8 @@
         "Sí, el tiempo que quiera."
       ],
       "imagen": "../img/test_024_p11.jpg",
-      "correcta": 0
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Sí en una primera prueba de alcoholemia no supera los limites maximos permitidos, los agentes...",
@@ -177,7 +178,8 @@
         "Una zona de frenado de emergencia."
       ],
       "imagen": "../img/test_024_p18.jpg",
-      "correcta": 2
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "¿Que recursos utiliza el sistema de reconocimiento de senales de trafico del vehiculo para leer las senales verticales?",
@@ -263,7 +265,8 @@
         "que hay un tramo de curvas peligrosas."
       ],
       "imagen": "../img/test_024_p27.jpg",
-      "correcta": 1
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "El vehiculo negro al que pretende adelantar senaliza su proposito de desplazarse para adelantar, ¿puede adelantarle?",
