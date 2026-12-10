@@ -254,8 +254,9 @@
         "un peligro.",
         "una obligación."
       ],
-      "correcta": 0,
-      "imagen": "../img/test_088_p27.jpg"
+      "correcta": 1,
+      "imagen": "../img/test_088_p27.jpg",
+      "corregida": true
     },
     {
       "texto": "¿Qué es la velocidad inadecuada?",

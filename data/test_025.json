@@ -32,22 +32,25 @@
       "correcta": 0
     },
     {
-      "texto": "Sí la velocidad maxima que alcanza una motocicleta es inferior a 100 kilometros por hora, ¿cuantos retrovisores debe llevar?",
+      "texto": "Si la velocidad máxima que alcanza una motocicleta es inferior a 100 kilómetros por hora, ¿cuántos retrovisores debe llevar?",
       "opciones": [
         "Uno obligatorio en el lado derecho y opcionalmente otro en el lado izquierdo.",
         "Dos, uno a cada lado de la motocicleta.",
         "Uno obligatorio en el lado izquierdo, y opcionalmente otro en el lado derecho."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Las motocicletas, ciclomotores o vehiculos de tres ruedas, ¿pueden arrastrar un remolque o semirremolque?",
       "opciones": [
         "No.",
-        "Sí, siempre que, entre otros requisitos, sea de dia y en condiciones que no disminuyan la visibilidad."
+        "Sí, siempre que, entre otros requisitos, sea de dia y en condiciones que no disminuyan la visibilidad.",
+        "Sí, y además pueden transportar personas en el remolque"
       ],
       "imagen": "../img/test_025_p05.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "¿Que indica esta senal?",
@@ -70,13 +73,14 @@
       "correcta": 2
     },
     {
-      "texto": "En autopistas y autovias, ¿esta prohibido el cambio de sentido?",
+      "texto": "En autopistas y autovías, ¿está prohibido el cambio de sentido?",
       "opciones": [
         "Sí, salvo en los lugares habilitados al efecto.",
         "No.",
         "Sí, siempre."
       ],
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "¿Como debe colocar su vehiculo al parar o estacionar?",
@@ -109,23 +113,25 @@
       "correcta": 2
     },
     {
-      "texto": "Cuando preve que puede quedar detenido en una interseccion, ¿que debe hacer?",
+      "texto": "Cuando prevé que puede quedar detenido en una intersección, ¿qué debe hacer?",
       "opciones": [
         "Atravesarla rapidamente.",
         "Detener el vehiculo solo en el caso de no tener la prioridad.",
         "Detener el vehiculo antes de entrar en la interseccion."
       ],
       "imagen": "../img/test_025_p12.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "La distancia de reaccion es:",
+      "texto": "La distancia de reacción es:",
       "opciones": [
         "La distancia que debe guardarse con el vehiculo que va delante.",
         "La distancia que recorre el vehiculo desde que empieza a frenar hasta que se detiene.",
         "La distancia que recorre el vehiculo durante el tiempo de reaccion."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "En un turismo para 5 plazas, incluido el conductor, ¿esta permitido que viajen 6 personas?",
@@ -146,80 +152,89 @@
       "correcta": 2
     },
     {
-      "texto": "Sí se realiza una reforma de importancia en el vehiculo, ¿que tramites se deben realizar?",
+      "texto": "Si se realiza una reforma de importancia en el vehículo, ¿qué trámites se deben realizar?",
       "opciones": [
-        "Presentar el vehiculo a inspeccion tecnica extraordinaria antes de volver a circular.",
+        "Presentar el vehículo a inspección técnica extraordinaria antes de volver a circular.",
+        "No es necesario realizar una inspección técnica extraordinaria si la reforma se ha realizado en un taller autorizado.",
         "No es necesario realizar una inspección técnica extraordinaria si la reforma se ha realizado en un taller autorizado."
       ],
       "imagen": "../img/test_025_p16.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "¿Que puede favorecer la aparicion de fatiga?",
       "opciones": [
         "Recorrer una via con el firme bien conservado.",
         "Circular con el vehículo en perfecto estado.",
-        "El mal diseno del asiento o de otros elementos interiores del vehiculo."
+        "El mal diseño del asiento o de otros elementos interiores del vehículo."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "¿Esta permitido realizar una parada en una autovia o autopista?",
+      "texto": "¿Está permitido realizar una parada en una autovía o autopista?",
       "opciones": [
         "Sí, pero solo en el arcén si es transitable.",
         "Sí, en la mediana o el arcen, indistintamente.",
         "No, solo se puede parar en zonas habilitadas, como las áreas de descanso."
       ],
       "imagen": "../img/test_025_p18.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "En una via de doble sentido, ¿por que lado de una isleta se circulara?",
+      "texto": "En una vía de doble sentido, ¿por qué lado de una isleta se circulará?",
       "opciones": [
         "Por su derecha.",
         "Por su izquierda.",
         "Por su derecha o por su izquierda, indistintamente."
       ],
       "imagen": "../img/test_025_p19.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
-      "texto": "Sí su vehiculo dispone de airbag, ¿es obligatorio llevar abrochado el cinturon de seguridad?",
+      "texto": "Si su vehículo dispone de airbag, ¿es obligatorio llevar abrochado el cinturón de seguridad?",
       "opciones": [
         "No.",
         "Sí.",
         "Solo fuera de poblado."
       ],
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
-      "texto": "Esta senal...",
+      "texto": "Esta señal...",
       "opciones": [
         "aconseja el uso de cadenas en caso de nevada.",
         "advierte del peligro que supone circular sin cadenas para la nieve.",
         "obliga al uso de cadenas u otros dispositivos autorizados, en caso de nevada."
       ],
       "imagen": "../img/test_025_p21.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "Conducir con depresion, ¿puede provocar un accidente?",
+      "texto": "Conducir con depresión, ¿puede provocar un accidente?",
       "opciones": [
         "No, porque es algo habitual en muchos conductores.",
         "No, si el conductor es adulto y tiene experiencia.",
         "Sí, porque se pueden tomar decisiones erróneas."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "Sí el pasajero de una motocicleta no usa el casco, la responsabilidad es del...",
+      "texto": "Si el pasajero de una motocicleta no usa el casco, la responsabilidad es del...",
       "opciones": [
         "pasajero.",
         "titular del vehiculo.",
         "conductor."
       ],
       "imagen": "../img/test_025_p23.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "En vias interurbanas, los ciclos y ciclomotores de dos ruedas, ¿donde deben situarse para girar a la izquierda?",
@@ -232,33 +247,36 @@
       "correcta": 0
     },
     {
-      "texto": "La sobrevaloracion de la capacidad de conduccion y la asuncion de riesgos son caracteristicas personales que hacen mas propensos a sufrir un accidente a...",
+      "texto": "La sobrevaloración de la capacidad de conducción y la asunción de riesgos son características personales que hacen más propensos a sufrir un accidente a...",
       "opciones": [
         "las personas mayores.",
-        "los jovenes.",
+        "los jóvenes.",
         "los conductores profesionales."
       ],
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
-      "texto": "Programar un navegador GPS mientras se conduce, ¿provoca distracciones que afectan a la conduccion?",
+      "texto": "Programar un navegador GPS mientras se conduce, ¿provoca distracciones que afectan a la conducción?",
       "opciones": [
         "No, siempre y cuando circule a una velocidad moderada.",
         "Sí.",
         "No, porque el GPS es una ayuda y nunca distrae al conductor."
       ],
       "imagen": "../img/test_025_p26.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
-      "texto": "Las luces rojas encendidas del vehiculo de delante, ¿que indican?",
+      "texto": "Las luces rojas encendidas del vehículo de delante, ¿qué indican?",
       "opciones": [
         "Que hay niebla.",
         "Que circulo por una travesía.",
         "Que el vehículo está frenando."
       ],
       "imagen": "../img/test_025_p27.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Esta senalizacion, le indica la distancia...",
