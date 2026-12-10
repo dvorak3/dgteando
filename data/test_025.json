@@ -100,7 +100,8 @@
         "bifurcacion hacia la izquierda en calzada de tres carriles."
       ],
       "imagen": "../img/test_025_p10.jpg",
-      "correcta": 1
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Circulando entre la puesta y la salida del sol, ¿que finalidad tiene el sistema ADAS \"Asistente de vision nocturna\"?",
@@ -286,7 +287,8 @@
         "al lugar donde tiene que detenerse en la proxima interseccion."
       ],
       "imagen": "../img/test_025_p28.jpg",
-      "correcta": 0
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Sí circula con un vehiculo para personas de movilidad reducida, ¿le afecta esta senal?",
