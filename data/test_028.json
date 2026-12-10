@@ -114,7 +114,8 @@
         "No, hay que continuar hasta el área de descanso más próxima."
       ],
       "imagen": "../img/test_028_p12.jpg",
-      "correcta": 0
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "¿Que indica esta senal?",
@@ -124,7 +125,8 @@
         "Entrada prohibida."
       ],
       "imagen": "../img/test_028_p13.jpg",
-      "correcta": 0
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Los frenos, ¿son un dispositivo de seguridad activa?",
