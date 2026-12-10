@@ -55,9 +55,11 @@
       "texto": "Circular en motocicleta bajo una lluvia intensa, obliga a...",
       "opciones": [
         "encender la luz de largo alcance incluso circulando dentro de poblado.",
+        "circular lo más cerca posible del vehículo que va delante para tener mayor protección y visibilidad.",
         "moderar la velocidad, llegando a detenerse si fuera preciso."
       ],
-      "correcta": 1
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "En las isletas de canalizacion del trafico situadas en la calzada, ¿se puede parar o estacionar?",
@@ -184,13 +186,15 @@
       "correcta": 0
     },
     {
-      "texto": "Sí no hay niebla espesa, ¿en que otra circunstancia puede emplear la luz antiniebla delantera?",
+      "texto": "Si no hay niebla espesa, ¿en que otra circunstancia puede emplear la luz antiniebla delantera?",
       "opciones": [
+        "En tramos de vía estrechos, con una sucesión de curvas peligrosas señalizada.",
         "En cualquier circunstancia en que disminuya la visibilidad.",
-        "Solopuede encender la luz antiniebla delantera conniebla espesa."
+        "Sólo puede encender la luz antiniebla delantera con niebla espesa."
       ],
       "imagen": "../img/test_029_p20.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Sí por emergencia queda inmovilizado con su vehiculo dentro de un túnel, debera...",
