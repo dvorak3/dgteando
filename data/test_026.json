@@ -13,14 +13,15 @@
       "correcta": 1
     },
     {
-      "texto": "Sobre los railes de tranvia, ¿que esta prohibido?",
+      "texto": "Sobre los raíles de tranvía, ¿qué está prohibido?",
       "opciones": [
         "Parar y estacionar.",
         "Estacionar, solamente.",
         "Circular."
       ],
       "imagen": "../img/test_026_p02.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "¿Tienen permitido las bicicletas circular en posicion paralela?",
@@ -33,61 +34,67 @@
       "correcta": 0
     },
     {
-      "texto": "Los Agentes inmovilizan su vehiculo porque tiene una tasa de alcohol mayor de la permitida. ¿Cuando puede volver a conducir?",
+      "texto": "Los Agentes inmovilizan su vehículo porque tiene una tasa de alcohol mayor de la permitida. ¿Cuándo puede volver a conducir?",
       "opciones": [
         "No podré conducir ese día, tengo que buscar otro conductor.",
         "Cuando se marche el agente.",
         "Cuando la tasa de alcohol baje al nivel permitido."
       ],
       "imagen": "../img/test_026_p04.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "¿Debe senalizar de alguna manera la carga cuando ésta caiga a la via?",
+      "texto": "¿Debe señalizar de alguna manera la carga cuando ésta caiga a la vía?",
       "opciones": [
         "No.",
-        "No, solo se senaliza el vehiculo cuando esta averiado.",
-        "Sí, con el dispositivo de presenalizacion depeligro."
+        "No, sólo se señaliza el vehículo cuando está averiado.",
+        "Sí, con el dispositivo de preseñalización de peligro."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "Los agentes de trafico, ¿pueden hacer senales opticas y acusticas?",
+      "texto": "Los agentes de tráfico, ¿pueden hacer señales ópticas y acústicas?",
       "opciones": [
         "No, solo pueden hacer señales acústicas.",
         "No, solo pueden hacer señales ópticas.",
         "Sí, pueden hacer señales ópticas y acústicas."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "¿Que permiso es necesario para conducir un vehiculo especial agricola que pueda superar los 45 km/h?",
+      "texto": "¿Qué permiso es necesario para conducir un vehículo especial agrícola que pueda superar los 45 km/h?",
       "opciones": [
-        "La licencia de vehiculos agricolas y, ademas, el permiso de conduccion de la clase B.",
-        "La licencia de vehiculos agricolas.",
-        "El permiso de conduccion de la clase B."
+        "La licencia de vehículos agrícolas y, además, el permiso de conducción de la clase B.",
+        "La licencia de vehículos agrícolas.",
+        "El permiso de conducción de la clase B."
       ],
       "imagen": "../img/test_026_p07.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "Los accidentes de trafico, ¿suponen un enorme impacto economico para la poblacion?",
+      "texto": "Los accidentes de tráfico, ¿suponen un enorme impacto económico para la población?",
       "opciones": [
         "Sí.",
         "No, pero suponen un enorme impacto social.",
         "No, ya que el coste sanitario es mínimo."
       ],
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
-      "texto": "En esta via, deben obedecer solo a las indicaciones situadas a su izquierda los que pretendan...",
+      "texto": "En esta vía, deben obedecer sólo a las indicaciones situadas a su izquierda los que pretendan...",
       "opciones": [
         "seguir de frente o girar a la derecha.",
         "girar a la izquierda o seguir de frente.",
         "girar a la izquierda solamente"
       ],
       "imagen": "../img/test_026_p09.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Los menores de edad, ¿pueden viajar en los asientos delanteros de un turismo?",
@@ -102,19 +109,21 @@
       "texto": "La distancia necesaria para frenar con seguridad depende...",
       "opciones": [
         "del buen estado del pedal del embrague.",
-        "del buen estado de los neumaticos.",
+        "del buen estado de los neumáticos.",
         "del buen estado del freno de mano."
       ],
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
-      "texto": "El mantenimiento preventivo del vehiculo es fundamental...",
+      "texto": "El mantenimiento preventivo del vehículo es fundamental...",
       "opciones": [
         "para prevenir accidentes por fallo mecánico.",
         "para mejorar la aerodinámica del vehículo.",
         "para instalar accesorios."
       ],
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "En caso de atropello, ¿son los ninos especialmente vulnerables?",
@@ -127,14 +136,15 @@
       "correcta": 1
     },
     {
-      "texto": "En este tramo de via, ¿cual es la velocidad maxima?",
+      "texto": "En este tramo de vía, ¿cuál es la velocidad máxima?",
       "opciones": [
         "La que indica la senalizacion.",
         "La que indica la senalizacion, mas 20 km/h para adelantar.",
         "La máxima genérica de 90 km/h, para adelantar."
       ],
       "imagen": "../img/test_026_p14.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "¿Puede circular cualquier vehiculo por esta calzada?",
@@ -157,43 +167,47 @@
       "correcta": 0
     },
     {
-      "texto": "Esta senal, ¿que indica?",
+      "texto": "Esta señal, ¿qué indica?",
       "opciones": [
         "Las direcciones de las distintas salidas en la proxima glorieta.",
         "El lugar a partir del cual rigen las normas de las autopistas.",
         "Que hay una via que tiene cuatro carreteras."
       ],
       "imagen": "../img/test_026_p17.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Esta senal indica la proximidad de...",
       "opciones": [
-        "un paso a nivel sin barrera con mas de una via ferrea.",
+        "un paso a nivel sin barrera con más de una vía férrea.",
         "un puente móvil con barreras.",
         "un paso a nivel con barreras."
       ],
       "imagen": "../img/test_026_p18.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
-      "texto": "Excepcionalmente, y en condiciones de seguridad, en vias que no sean autopistas o autovias, ¿se permite el arrastre de un vehiculo por otro no destinado a este fin?",
+      "texto": "Excepcionalmente, y en condiciones de seguridad, en vías que no sean autopistas o autovías, ¿se permite el arrastre de un vehículo por otro no destinado a este fin?",
       "opciones": [
         "Sí, hasta el taller más próximo.",
         "No.",
         "Sí, siempre que no se recorran más de 10 kilómetros."
       ],
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
-      "texto": "Fumar durante la conduccion...",
+      "texto": "Fumar durante la conducción...",
       "opciones": [
         "proporciona tranquilidad.",
         "está prohibido.",
-        "puede disminuir el nivel de atencion."
+        "puede disminuir el nivel de atención."
       ],
       "imagen": "../img/test_026_p20.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "El autobus se incorpora desde la parada. ¿Es obligatorio facilitarle el paso?",
@@ -206,31 +220,35 @@
       "correcta": 2
     },
     {
-      "texto": "La velocidad maxima generica para una motocicleta en una carretera convencional es de...",
+      "texto": "La velocidad máxima genérica para una motocicleta en una carretera convencional es de...",
       "opciones": [
         "110 km/h.",
         "100 km/h.",
         "90 km/h."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "En esta interseccion, ¿se puede adelantar?",
+      "texto": "En esta intersección, ¿se puede adelantar?",
       "opciones": [
         "No, está prohibido.",
-        "Sí, si las circunstancias del trafico lo permiten.",
-        "Sí, pero solo a un vehiculo de dos ruedas."
+        "Sí, si las circunstancias del tráfico lo permiten.",
+        "Sí, pero sólo a un vehículo de dos ruedas."
       ],
       "imagen": "../img/test_026_p23.jpg",
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
-      "texto": "En una interseccion en la que no funciona el semaforo, ¿que debe hacer?",
+      "texto": "En una intersección en la que no funciona el semáforo, ¿qué debe hacer?",
       "opciones": [
         "Pasar porque se entiende que el semáforo está en verde.",
+        "Ceder el paso a los vehículos que vengan por la derecha, y extremar la precaución.",
         "Detenerse porque está prohibido el paso."
       ],
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "¿Circula con su turismo por el arcen detras del tractor para facilitar el adelantamiento a un camion. ¿Es correcto?",
@@ -242,31 +260,34 @@
       "correcta": 1
     },
     {
-      "texto": "Circula de noche con las luces largas encendidas. Ve peatones en el arcen. ¿Esta obligado a cambiar la luz larga por la corta?",
+      "texto": "Circula de noche con las luces largas encendidas. Ve peatones en el arcén. ¿Está obligado a cambiar la luz larga por la corta?",
       "opciones": [
         "No es necesario.",
         "Sí, pero solamente en los tramos rectos.",
         "Sí, para no deslumbrar"
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "Quiere girar a la derecha. ¿Como debe avisar a los demas conductores?",
+      "texto": "Quiere girar a la derecha. ¿Cómo debe avisar a los demás conductores?",
       "opciones": [
         "Con el brazo o con el claxon.",
         "Con las luces o con el claxon.",
         "Con los intermitentes o con el brazo."
       ],
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
-      "texto": "Sí conduce una motocicleta y hay niebla ligera, ¿que alumbrado debe utilizar?",
+      "texto": "Si conduce una motocicleta y hay niebla ligera, ¿qué alumbrado debe utilizar?",
       "opciones": [
         "El de posicion, el de cruce y el delantero de niebla si lo tiene instalado.",
         "El de posicion, el de cruce y el delantero y trasero de niebla si los tiene instalados.",
         "El de posicion y el de cruce, siendo optativo el de largo alcance."
       ],
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Cuando se hacen cambios importantes en las caracteristicas tecnicas del vehiculo, ¿se debe hacer inmediatamente la inspeccion tecnica del vehiculo?",

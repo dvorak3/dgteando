@@ -291,14 +291,15 @@
       "corregida": true
     },
     {
-      "texto": "Sí circula con un vehiculo para personas de movilidad reducida, ¿le afecta esta senal?",
+      "texto": "Si circula con un vehículo para personas de movilidad reducida, ¿le afecta esta señal?",
       "opciones": [
         "No, prohibe solo la entrada a motocicletas.",
         "No, prohíbe solo la entrada a ciclomotores.",
         "Sí."
       ],
       "imagen": "../img/test_025_p29.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "¿Se debe aumentar la distancia de seguridad cuando exista niebla?",
