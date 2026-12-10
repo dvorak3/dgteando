@@ -238,7 +238,7 @@
         "Sí, pero sólo a un vehículo de dos ruedas."
       ],
       "imagen": "../img/test_026_p23.jpg",
-      "correcta": 0,
+      "correcta": 1,
       "corregida": true
     },
     {
