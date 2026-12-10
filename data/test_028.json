@@ -159,11 +159,12 @@
     {
       "texto": "Un vehiculo circula a velocidad inadecuada cuando...",
       "opciones": [
-        "no se adapta a las circunstancias ni del trafico ni dela via.",
+        "no se adapta a las circunstancias ni del tráfico ni de la vía.",
         "se adapta a las condiciones de la via pero supera los limites establecidos.",
-        "circula por debajo dela velocidad maxima y por encima de la minima."
+        "circula por debajo de la velocidad máxima y por encima de la mínima."
       ],
-      "correcta": 0
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "Para los conductores y pasajeros de motocicletas, ¿tiene importancia el vestuario a utilizar?",
@@ -231,14 +232,15 @@
       "correcta": 2
     },
     {
-      "texto": "¿Esta permitido estacionar el dia 16 a las ocho de la manana en el lado de la calzada en que este situada esta senal?",
+      "texto": "¿Está permitido estacionar el día 16 a las ocho de la mañana en el lado de la calzada en que esté situada esta señal?",
       "opciones": [
         "No.",
         "Sí, porque la señal solo prohíbe la parada.",
         "Sí, porque solo prohibe estacionar hasta el dia 15."
       ],
       "imagen": "../img/test_028_p25.jpg",
-      "correcta": 2
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Sí circula en esta vía con tráfico denso, no puede cambiar de carril para...",
