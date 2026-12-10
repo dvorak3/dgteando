@@ -254,10 +254,12 @@
       "texto": "Los conductores de turismos deben utilizar el chaleco reflectante de alta visibilidad...",
       "opciones": [
         "siempre que salgan del vehiculo.",
-        "cuando salgan del vehiculo y ocupen la calzada o el arcen de una via interurbana."
+        "cuando salgan del vehiculo y ocupen la calzada o el arcen de una via interurbana.",
+        "cuando salgan del vehículo y ocupen la calzada o el arcén en cualquier vía."
       ],
       "imagen": "../img/test_027_p27.jpg",
-      "correcta": 1
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "¿Que debe hacer un conductor que esta tomando medicamentos?",
@@ -286,7 +288,8 @@
         "girar a la izquierda o seguir de frente."
       ],
       "imagen": "../img/test_027_p30.jpg",
-      "correcta": 1
+      "correcta": 2,
+      "corregida": true
     }
   ]
 }
