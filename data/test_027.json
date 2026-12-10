@@ -104,7 +104,8 @@
         "Una tasa que no supere los 0,5 gramos por litro en sangre.",
         "0,3 gramos por litro en sangre, durante un ano."
       ],
-      "correcta": 1
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Que funcion tienen las guias sonoras situadas en el borde derecho de la calzada, ¿ubicadas normalmente en el arcen coincidiendo con la marca vial que delimita el carril derecho?",
@@ -143,7 +144,8 @@
         "El limite de velocidad en un tramo frecuentado por ninos."
       ],
       "imagen": "../img/test_027_p15.jpg",
-      "correcta": 0
+      "correcta": 2,
+      "corregida": true
     },
     {
       "texto": "Un vehiculo mixto en el que solo viaja el conductor, ¿puede, en algun caso, ¿circular por un carril para VAO?",
