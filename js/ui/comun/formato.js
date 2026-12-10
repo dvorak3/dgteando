@@ -48,6 +48,15 @@ export function fmtSeg(s) {
 }
 
 /**
+ * Formatea una duración estimada en minutos aproximados.
+ * @param {number} segundos Duración estimada en segundos.
+ * @returns {string} Duración aproximada, con un mínimo de un minuto.
+ */
+export function fmtDuracionAprox(segundos) {
+  return `~${Math.max(1, Math.round(segundos / 60))} min`;
+}
+
+/**
  * Formatea una fecha ISO (AAAA-MM-DD) como fecha breve en español.
  * @param {string} iso Fecha ISO.
  * @returns {string} Fecha localizada y abreviada.

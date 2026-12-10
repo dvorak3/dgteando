@@ -361,6 +361,19 @@ test('actualiza fecha, racha, resumen Anki y tabla desde el progreso sembrado', 
   await expect(page.locator('#examenDiasNum')).toHaveText('25');
 });
 
+test('muestra el mensaje del día del examen en lugar del contador', async ({ page, app }) => {
+  await app.seedProgress({ _meta: { fechaExamen: localDate() } });
+  await page.goto('index.html');
+
+  const mensaje = page.locator('#examenDiaHoy');
+  await expect(mensaje).toBeVisible();
+  await expect(page.locator('#examenDiaHoyEtiqueta')).toHaveText('¡Día decisivo!');
+  await expect(mensaje).toContainText('Tu examen oficial DGT es hoy');
+  await expect(mensaje).toContainText('Confía en tu preparación, mantén la calma y lee dos veces cada enunciado.');
+  await expect(page.locator('#examenContador')).toBeHidden();
+  await expect(page.locator('#btnFechaExamen')).toBeVisible();
+});
+
 test('cicla los días fáciles entre normal, suave y mínimo y conserva la selección', async ({ page, app }) => {
   await app.seedProgress({ _meta: {} });
   await page.goto('index.html');

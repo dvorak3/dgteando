@@ -586,6 +586,47 @@ html.home-skeleton-atomic-update .app-shell :where(*) {
   text-align: left;
 }
 
+.examen-main[hidden],
+.examen-dia-hoy[hidden] {
+  display: none;
+}
+
+.examen-dia-hoy {
+  display: grid;
+  gap: 5px;
+  padding: 10px 11px;
+  border: 1px solid color-mix(in srgb, var(--aviso) 35%, transparent);
+  border-radius: var(--radius-xl);
+  background-color: var(--aviso-fondo);
+}
+
+.examen-dia-hoy-etiqueta {
+  color: var(--aviso);
+  font-size: var(--text-2xs);
+  font-weight: var(--weight-extrabold);
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.examen-dia-hoy-titulo,
+.examen-dia-hoy-texto {
+  margin: 0;
+}
+
+.examen-dia-hoy-titulo {
+  color: var(--texto-principal);
+  font-size: var(--text-xs-plus);
+  font-weight: var(--weight-bold);
+  line-height: 1.35;
+}
+
+.examen-dia-hoy-texto {
+  color: var(--texto-secundario);
+  font-size: var(--text-2xs-plus);
+  line-height: 1.4;
+}
+
 .examen-dias-num {
   font-size: var(--text-5xl);
   font-weight: var(--weight-extrabold);

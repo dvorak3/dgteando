@@ -1,6 +1,38 @@
 import { test, expect } from './fixtures.js';
 import { localDate } from './helpers.js';
 
+async function mostrarResumenTrasDiezRespuestas(page, app, segundosPorRespuesta) {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const tarjetas = Object.fromEntries(Array.from({ length: 11 }, (_, i) => [
+    `001_${String(i + 1).padStart(2, '0')}`,
+    {
+      testId: 1, preguntaIdx: i, madurez: 'aprendiendo', fallos: 1,
+      aciertosSeguidos: 0, intervaloDias: 0, proximaRevision: localDate(),
+      categoria: 'Velocidad', revisiones: 1
+    }
+  ]));
+  await app.seedProgress({
+    _meta: { ankiInicializado: true, fechaExamen: localDate(30) },
+    _tarjetas: tarjetas
+  }, { anki_sync_tests: '1' });
+  await page.goto('test.html?modo=repaso');
+  await expect(page.locator('.opcion--tarjeta').first()).toBeVisible();
+  await page.evaluate(() => {
+    let ahora = performance.now();
+    Object.defineProperty(performance, 'now', { configurable: true, value: () => ahora });
+    window.avanzarTiempoRespuesta = (milisegundos) => { ahora += milisegundos; };
+  });
+
+  for (let i = 0; i < 10; i += 1) {
+    await page.evaluate((milisegundos) => window.avanzarTiempoRespuesta(milisegundos), segundosPorRespuesta * 1000);
+    await page.locator('.opcion--tarjeta').first().click();
+    const botonFacil = page.locator('.repaso-btn-confianza[data-nivel="easy"]');
+    await expect(botonFacil).toBeVisible();
+    await page.waitForTimeout(250);
+    await botonFacil.click();
+  }
+}
+
 test('inicializa el mazo desde los JSON locales al abrir el modo repaso', async ({ page, app }) => {
   await app.seedProgress({ _meta: {}, _tarjetas: {} });
   await page.goto('test.html?modo=repaso');
@@ -10,6 +42,20 @@ test('inicializa el mazo desde los JSON locales al abrir el modo repaso', async 
   expect(mazo._meta.ankiInicializado).toBe(true);
   expect(Object.keys(mazo._tarjetas).length).toBeGreaterThan(0);
   expect(mazo._tarjetas['001_01']).toBeDefined();
+});
+
+test('estima el siguiente bloque con la media de respuesta del bloque completado', async ({ page, app }) => {
+  await mostrarResumenTrasDiezRespuestas(page, app, 12);
+  await expect(page.getByRole('button', {
+    name: 'Continuar con las siguientes preguntas (~2 min)'
+  })).toBeVisible();
+});
+
+test('oculta la estimación cuando alcanza cuatro minutos', async ({ page, app }) => {
+  await mostrarResumenTrasDiezRespuestas(page, app, 24);
+  await expect(page.getByRole('button', {
+    name: 'Continuar con las siguientes preguntas'
+  })).toBeVisible();
 });
 
 test('previsualiza intervalos FSRS de tarjetas en estado Relearning', async ({ page, app }) => {

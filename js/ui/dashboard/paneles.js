@@ -63,8 +63,13 @@ export function crearPaneles({
 
     const diasNum = document.getElementById('examenDiasNum');
     const diasEtiqueta = document.getElementById('examenDiasEtiqueta');
+    const contador = document.getElementById('examenContador');
+    const mensajeDiaExamen = document.getElementById('examenDiaHoy');
     const subFecha = document.getElementById('examenFechaFormateada');
     const btnFecha = document.getElementById('btnFechaExamen');
+
+    contador.hidden = diffDias === 0;
+    mensajeDiaExamen.hidden = diffDias !== 0;
 
     if (diffDias > 0) {
       diasNum.textContent = diffDias;

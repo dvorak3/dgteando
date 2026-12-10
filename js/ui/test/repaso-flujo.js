@@ -1,6 +1,6 @@
 /** @module Coordina transiciones, cargas y persistencia del repaso. */
 import { el, prefiereMovimientoReducido } from '../comun/dom.js';
-import { fmtSeg } from '../comun/formato.js';
+import { fmtDuracionAprox, fmtSeg } from '../comun/formato.js';
 import { nuevaSesionRepaso } from '../../datos/sesion-repaso.js';
 import { TOPE_TIEMPO_SEG, PUESTOS_REENCOLAR, TAMANO_BLOQUE_REPASO } from '../../datos/config-repaso.js';
 import { MS_SALIDA } from './presentacion.js';
@@ -243,7 +243,16 @@ export function crearRepasoFlujo(deps) {
     const quedanPreguntas = sesion.pendientes.length > 0 || sesion.siguientes.length > 0;
     const porcentaje = respondidas ? Math.round((correctas / respondidas) * 100) : 0;
     const titulo = porcentaje >= 70 ? '¡Muy bien!' : 'Bloque completado';
-    const textoBoton = quedanPreguntas ? 'Continuar con las siguientes' : 'Ver resumen de la sesión';
+    const tiemposBloque = respondidas ? tiemposSesion.slice(-respondidas) : [];
+    const duracionEstimada = tiemposBloque.length
+      ? tiemposBloque.reduce((suma, tiempo) => suma + tiempo, 0) / tiemposBloque.length * TAMANO_BLOQUE_REPASO
+      : null;
+    const tiempoEstimado = duracionEstimada !== null && Math.round(duracionEstimada / 60) < 4
+      ? ` (${fmtDuracionAprox(duracionEstimada)})`
+      : '';
+    const textoBoton = quedanPreguntas
+      ? `Continuar con las siguientes preguntas${tiempoEstimado}`
+      : 'Ver resumen de la sesión';
     cont.innerHTML = plantillaResumenBloque({
       numeroBloque: sesion.numeroBloque, correctas, respondidas, titulo, textoBoton
     });

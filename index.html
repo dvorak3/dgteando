@@ -138,9 +138,14 @@
               </div>
             </div>
 
-            <div class="examen-main">
+            <div class="examen-main" id="examenContador">
               <span class="examen-dias-num" id="examenDiasNum">--</span>
               <span class="examen-dias-texto" id="examenDiasEtiqueta">días restantes</span>
+            </div>
+            <div class="examen-dia-hoy" id="examenDiaHoy" role="status" aria-live="polite" aria-labelledby="examenDiaHoyEtiqueta" hidden>
+              <strong class="examen-dia-hoy-etiqueta" id="examenDiaHoyEtiqueta">¡Día decisivo!</strong>
+              <p class="examen-dia-hoy-titulo"><span aria-hidden="true">🚨</span> Tu examen oficial DGT es hoy</p>
+              <p class="examen-dia-hoy-texto">Confía en tu preparación, mantén la calma y lee dos veces cada enunciado.</p>
             </div>
             <button type="button" class="hoy-fecha examen-fecha-btn" id="btnFechaExamen" aria-label="Cambiar fecha del examen" aria-expanded="false" aria-controls="examenEditorInline">
               <span id="examenFechaFormateada">10 dic 2026</span>

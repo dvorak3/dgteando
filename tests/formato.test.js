@@ -6,6 +6,7 @@ import {
   fechaCortaISO,
   formatearFechaEspanol,
   formatearVeces,
+  fmtDuracionAprox,
   fmtSeg
 } from '../js/ui/comun/formato.js';
 
@@ -31,6 +32,12 @@ test('formatea tiempos en segundos con una cifra decimal', () => {
   assert.equal(fmtSeg(0), '0.0s');
   assert.equal(fmtSeg(1.26), '1.3s');
   assert.equal(fmtSeg(60), '60.0s');
+});
+
+test('formatea duraciones estimadas en minutos aproximados', () => {
+  assert.equal(fmtDuracionAprox(45), '~1 min');
+  assert.equal(fmtDuracionAprox(89), '~1 min');
+  assert.equal(fmtDuracionAprox(90), '~2 min');
 });
 
 test('formatea fechas ISO como fecha breve en español', () => {
