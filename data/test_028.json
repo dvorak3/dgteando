@@ -241,7 +241,7 @@
         "Sí, porque solo prohibe estacionar hasta el dia 15."
       ],
       "imagen": "../img/test_028_p25.jpg",
-      "correcta": 2,
+      "correcta": 0,
       "corregida": true
     },
     {
