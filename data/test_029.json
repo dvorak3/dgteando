@@ -116,7 +116,8 @@
         "es una vía reservada para ciclos y ciclomotores."
       ],
       "imagen": "../img/test_029_p12.jpg",
-      "correcta": 2
+      "correcta": 1,
+      "corregida": true
     },
     {
       "texto": "Las senales de la fotografia, indican...",
