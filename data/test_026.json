@@ -93,7 +93,7 @@
         "girar a la izquierda solamente"
       ],
       "imagen": "../img/test_026_p09.jpg",
-      "correcta": 2,
+      "correcta": 1,
       "corregida": true
     },
     {
