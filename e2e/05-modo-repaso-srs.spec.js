@@ -47,14 +47,14 @@ test('inicializa el mazo desde los JSON locales al abrir el modo repaso', async 
 test('estima el siguiente bloque con la media de respuesta del bloque completado', async ({ page, app }) => {
   await mostrarResumenTrasDiezRespuestas(page, app, 12);
   await expect(page.getByRole('button', {
-    name: 'Continuar con las siguientes preguntas (~2 min)'
+    name: 'Continuar respondiendo (~2 min)'
   })).toBeVisible();
 });
 
 test('oculta la estimación cuando alcanza cuatro minutos', async ({ page, app }) => {
   await mostrarResumenTrasDiezRespuestas(page, app, 24);
   await expect(page.getByRole('button', {
-    name: 'Continuar con las siguientes preguntas'
+    name: 'Continuar respondiendo'
   })).toBeVisible();
 });
 

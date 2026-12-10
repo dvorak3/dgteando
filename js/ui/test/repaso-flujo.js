@@ -251,7 +251,7 @@ export function crearRepasoFlujo(deps) {
       ? ` (${fmtDuracionAprox(duracionEstimada)})`
       : '';
     const textoBoton = quedanPreguntas
-      ? `Continuar con las siguientes preguntas${tiempoEstimado}`
+      ? `Continuar respondiendo${tiempoEstimado}`
       : 'Ver resumen de la sesión';
     cont.innerHTML = plantillaResumenBloque({
       numeroBloque: sesion.numeroBloque, correctas, respondidas, titulo, textoBoton
