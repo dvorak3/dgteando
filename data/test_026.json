@@ -154,7 +154,8 @@
         "Sí, excepto motocicletas de dos ruedas sin sidecar."
       ],
       "imagen": "../img/test_026_p15.jpg",
-      "correcta": 1
+      "correcta": 0,
+      "corregida": true
     },
     {
       "texto": "¿Tiene permitido circular una motocicleta por un carril habilitado en sentido contrario al habitual?",
