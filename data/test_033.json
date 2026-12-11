@@ -67,8 +67,9 @@
         "Continuar de frente.",
         "Girar a la izquierda."
       ],
-      "correcta": 0,
-      "imagen": "../img/test_033_p07.jpg"
+      "correcta": 1,
+      "imagen": "../img/test_033_p07.jpg",
+      "corregida": true
     },
     {
       "texto": "El navegador debe colocarse...",
