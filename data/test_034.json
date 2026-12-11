@@ -106,8 +106,9 @@
         "Recuerda, de forma genérica, que debe guardarse la distancia de seguridad reglamentaria entre vehículos.",
         "Que está prohibido el adelantamiento."
       ],
-      "correcta": 0,
-      "imagen": "../img/test_034_p11.jpg"
+      "correcta": 1,
+      "imagen": "../img/test_034_p11.jpg",
+      "corregida": true
     },
     {
       "texto": "Tomar bebidas estimulantes, ¿puede prevenir el sueño?",
