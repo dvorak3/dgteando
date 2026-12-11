@@ -9,8 +9,9 @@
         "la parada los días pares, en el lado de la calzada en que está situada la señal.",
         "la parada y el estacionamiento, en el lado de la calzada en que está situada la señal."
       ],
-      "correcta": 0,
-      "imagen": "../img/test_032_p01.jpg"
+      "correcta": 2,
+      "imagen": "../img/test_032_p01.jpg",
+      "corregida": true
     },
     {
       "texto": "En una caída conduciendo un vehículo de dos ruedas, el casco...",
