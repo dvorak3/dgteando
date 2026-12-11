@@ -226,7 +226,7 @@
       "opciones": [
         "Mantener encendidas las luces de posición, y detenerse lo más lejos posible del vehículo que le preceda.",
         "Encender, solamente, el alumbrado de emergencia.",
-        "etenerse lo más cerca posible del vehículo que circula delante."
+        "detenerse lo más cerca posible del vehículo que circula delante."
       ],
       "correcta": 0,
       "corregida": true

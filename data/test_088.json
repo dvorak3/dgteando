@@ -19,8 +19,9 @@
         "No, por ser una curva sin visibilidad.",
         "No, al existir la señal que prohíbe adelantar."
       ],
-      "correcta": 0,
-      "imagen": "../img/test_088_p02.jpg"
+      "correcta": 2,
+      "imagen": "../img/test_088_p02.jpg",
+      "corregida": true
     },
     {
       "texto": "El conductor de un turismo, ¿debe llevar el cinturón de seguridad si el trayecto es corto?",
@@ -135,8 +136,9 @@
         "todos los vehículos.",
         "los vehículos de transporte público de viajeros, únicamente."
       ],
-      "correcta": 2,
-      "imagen": "../img/test_088_p14.jpg"
+      "correcta": 1,
+      "imagen": "../img/test_088_p14.jpg",
+      "corregida": true
     },
     {
       "texto": "¿Puede circular cualquier vehículo por esta calzada?",
@@ -165,8 +167,9 @@
         "la proximidad de un tramo de la vía con visibilidad reducida por niebla, lluvia o nieve.",
         "la proximidad de un tramo de la vía con desprendimientos frecuentes y la presencia de obstáculos en la calzada."
       ],
-      "correcta": 2,
-      "imagen": "../img/test_088_p17.jpg"
+      "correcta": 1,
+      "imagen": "../img/test_088_p17.jpg",
+      "corregida": true
     },
     {
       "texto": "A la vista de la señal y teniendo en cuenta que circulamos a 90 km/h, ¿podremos utilizar el carril derecho?",
