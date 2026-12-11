@@ -22,7 +22,7 @@
  * @property {number} learning_steps Paso actual de aprendizaje.
  * @property {'New'|'Learning'|'Review'|'Relearning'} state Estado FSRS.
  * @property {string|undefined} last_review Fecha ISO de última revisión.
- * @property {string} proximaRevision Fecha ISO de próxima revisión.
+ * @property {string} proximaRevision Fecha AAAA-MM-DD o instante ISO de próxima revisión.
  * @property {string} [categoria] Categoría DGT.
  * @property {string} [introducida] Fecha ISO de primera revisión.
  * @property {string} [ultimaRevision] Fecha ISO de última revisión.
@@ -39,6 +39,7 @@
  * @property {Object<string, TarjetaAnki>} tarjetas Tarjetas actuales del mazo.
  * @property {string} clave Clave de la tarjeta reprogramada.
  * @property {() => number} azar Fuente de azar reproducible.
+ * @property {Date} [ahora] Instante de la respuesta, necesario para pasos de aprendizaje cortos.
  * @property {number} [requestRetention] Retención efectiva de FSRS, ajustada según los días hasta el examen.
  */
 
@@ -56,8 +57,27 @@ const RETENCION_FSRS_PREEXAMEN = 0.99;
 const DIAS_RAMP_RETENCION_EXAMEN = 30;
 
 function fechaFsrs(fecha) {
-  const [anio, mes, dia] = fecha.split("-").map(Number);
-  return new Date(anio, mes - 1, dia, 12);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(fecha)) {
+    const [anio, mes, dia] = fecha.split("-").map(Number);
+    const resultado = new Date(anio, mes - 1, dia, 12);
+    if (resultado.getFullYear() === anio && resultado.getMonth() === mes - 1 && resultado.getDate() === dia) {
+      return resultado;
+    }
+    throw new Error(`Fecha FSRS no válida: ${fecha}`);
+  }
+  const resultado = new Date(fecha);
+  if (Number.isFinite(resultado.getTime())) return resultado;
+  throw new Error(`Fecha FSRS no válida: ${fecha}`);
+}
+
+function fechaProgramadaFsrs(valor, respaldo) {
+  if (typeof valor !== "string" || !/^\d{4}-\d{2}-\d{2}(?:$|T)/.test(valor)) {
+    return fechaFsrs(respaldo);
+  }
+  const fecha = /^\d{4}-\d{2}-\d{2}$/.test(valor)
+    ? new Date(`${valor}T12:00:00`)
+    : new Date(valor);
+  return Number.isFinite(fecha.getTime()) ? fechaFsrs(valor) : fechaFsrs(respaldo);
 }
 
 function estadoReview(tarjeta) {
@@ -230,14 +250,16 @@ function calcularNuevoEstadoTarjeta(tarjeta, nivelConfianza, diasRestantes, hoy,
   const original = tarjetaDesdeJSON(tarjeta);
   const asi = Number(tarjeta.aciertosSeguidos) || 0;
   const ultimaRevisionInferida = original.last_review
-    || (original.intervaloDias > 0 && /^\d{4}-\d{2}-\d{2}$/.test(original.proximaRevision)
-      ? sumarDiasISO(original.proximaRevision, -original.intervaloDias)
+    || (original.intervaloDias > 0 && /^\d{4}-\d{2}-\d{2}(?:$|T)/.test(original.proximaRevision)
+      ? sumarDiasISO(original.proximaRevision.slice(0, 10), -original.intervaloDias)
       : original.introducida);
-  const due = /^\d{4}-\d{2}-\d{2}$/.test(original.proximaRevision)
-    ? original.proximaRevision
-    : hoy;
+  const due = fechaProgramadaFsrs(original.proximaRevision, hoy);
+  const ahora = contextoDiasFaciles?.ahora instanceof Date
+    && Number.isFinite(contextoDiasFaciles.ahora.getTime())
+    ? contextoDiasFaciles.ahora
+    : fechaFsrs(hoy);
   const tarjetaFsrs = calcularSiguienteEstadoFsrs({
-    due: fechaFsrs(due),
+    due,
     stability: original.stability,
     difficulty: original.difficulty,
     elapsed_days: ultimaRevisionInferida ? Math.max(0, diasEntreISO(ultimaRevisionInferida, hoy)) : original.elapsed_days,
@@ -247,12 +269,16 @@ function calcularNuevoEstadoTarjeta(tarjeta, nivelConfianza, diasRestantes, hoy,
     lapses: original.lapses,
     state: original.state,
     last_review: ultimaRevisionInferida ? fechaFsrs(ultimaRevisionInferida) : undefined
-  }, fechaFsrs(hoy), nivelConfianza, contextoDiasFaciles?.requestRetention ?? RETENCION_FSRS_POR_DEFECTO);
+  }, ahora, nivelConfianza, contextoDiasFaciles?.requestRetention ?? RETENCION_FSRS_POR_DEFECTO);
   const estadoFsrs = tarjetaFsrs.state;
   const dias = Number(diasRestantes);
   const maximoPreExamen = Number.isFinite(dias) ? Math.max(0, Math.floor(dias) - 1) : 36500;
   let intervaloFinal = Math.min(maximoPreExamen, Math.max(0, tarjetaFsrs.scheduled_days));
-  let proximaRevision = sumarDiasISO(hoy, intervaloFinal);
+  const pasoIntradiario = ["Learning", "Relearning"].includes(estadoFsrs)
+    && Number(tarjetaFsrs.scheduled_days) === 0;
+  let proximaRevision = pasoIntradiario
+    ? tarjetaFsrs.dueAt
+    : sumarDiasISO(hoy, intervaloFinal);
 
   const nueva = {
     ...original,
@@ -332,10 +358,11 @@ function normalizarTiempoSeg(tiempoSegundos) {
  * @param {Object<string, *> | null} [config=null] Configuración Anki actual.
  * @param {(() => number) | null} [azar=null] Fuente de azar inyectada.
  * @param {(tarjeta: Object<string, *>, ahora: Date, nivel: string, requestRetention: number) => Object<string, *>} calcularSiguienteEstadoFsrs Adaptador FSRS inyectado.
+ * @param {Date|null} [ahora=null] Instante de la respuesta para pasos de aprendizaje intradiarios.
  * @returns {Object<string, *>} Copia actualizada del progreso.
  * @throws {Error} Si la tarjeta no existe o el nivel, los días o la configuración son inválidos.
  */
-function calcularProgresoCalificarTarjetaAnki(progreso, clave, nivelConfianza, tiempoSegundos, acierto, diasRestantes, hoy, config = null, azar = null, calcularSiguienteEstadoFsrs) {
+function calcularProgresoCalificarTarjetaAnki(progreso, clave, nivelConfianza, tiempoSegundos, acierto, diasRestantes, hoy, config = null, azar = null, calcularSiguienteEstadoFsrs, ahora = null) {
   const tarjeta = progreso._tarjetas && progreso._tarjetas[clave];
   if (!tarjeta) throw new Error(`La tarjeta ${clave} no existe en el mazo`);
 
@@ -345,6 +372,7 @@ function calcularProgresoCalificarTarjetaAnki(progreso, clave, nivelConfianza, t
       tarjetas: progreso._tarjetas,
       clave,
       azar,
+      ...(ahora instanceof Date && Number.isFinite(ahora.getTime()) ? { ahora } : {}),
       ...(Number.isFinite(config.requestRetention)
         ? { requestRetention: calcularRetencionHastaExamen(config.requestRetention, diasRestantes) }
         : {})

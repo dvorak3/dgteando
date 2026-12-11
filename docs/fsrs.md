@@ -43,6 +43,8 @@ La configuración del scheduler fija:
 
 Antes de cada llamada de revisión, `calcularSiguienteEstadoFsrs` configura la retención efectiva en los cuatro grados de FSRS. Si el contexto no proporciona una retención, se utiliza `0.9`.
 
+Los vencimientos de pasos de aprendizaje y reaprendizaje se conservan como instantes ISO completos, no como fechas truncadas. Así se respetan los pasos de `1m` y `10m` tanto al construir la cola diaria como al filtrar un tema. Los vencimientos antiguos `AAAA-MM-DD` siguen interpretándose como disponibles durante ese día.
+
 ## Calificaciones y estados
 
 Los botones del repaso se traducen a los grados de `ts-fsrs` así:
@@ -98,6 +100,12 @@ Así, ningún intervalo nuevo queda programado para el día del examen o despué
 La fecha del examen se lee desde `_meta.fechaExamen`; si no hay una fecha válida guardada, el servicio usa `2026-12-10` como valor predeterminado. `calcularDiasHastaExamen` obtiene la diferencia entre la fecha local actual y la fecha configurada, con un mínimo de un día.
 
 El límite se aplica cuando se calcula una nueva calificación. Cambiar la fecha del examen no reescribe automáticamente las fechas de revisión ya almacenadas en el progreso.
+
+## Disponibilidad en prácticas por tema
+
+La práctica por tema incluye todas las tarjetas nuevas de esa categoría y las tarjetas ya vistas cuyo vencimiento haya llegado. Una tarjeta revisada con vencimiento futuro permanece fuera de la cola aunque tenga fallos anteriores; los fallos solo ordenan las tarjetas elegibles. Los pasos con vencimiento horario se habilitan al alcanzar su instante exacto.
+
+En una práctica por tema, calificar `Again` guarda el nuevo vencimiento FSRS, pero no vuelve a insertar inmediatamente esa tarjeta en la sesión. Podrá aparecer de nuevo en una sesión posterior cuando venza. La cola diaria también compara los instantes horarios; las tarjetas guardadas con la fecha antigua mantienen su semántica diaria.
 
 ## Distribución de Reviews entre días fáciles
 

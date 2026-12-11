@@ -21,7 +21,7 @@
  * @property {number} fallos Número acumulado de fallos.
  * @property {number} aciertosSeguidos Número de aciertos consecutivos.
  * @property {number} intervaloDias Intervalo actual en días.
- * @property {string} proximaRevision Fecha ISO de próxima revisión.
+ * @property {string} proximaRevision Fecha AAAA-MM-DD o instante ISO de próxima revisión.
  * @property {string} [categoria] Categoría DGT.
  * @property {string} [introducida] Fecha ISO de primera revisión.
  * @property {string} [ultimaRevision] Fecha ISO de última revisión.

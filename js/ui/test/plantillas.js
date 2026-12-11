@@ -157,6 +157,9 @@ export function plantillaFinal({
 }) {
   const bloqueDebiles = markupCategoriasDebiles(debiles);
   const bloqueTiempos = markupTiempos(tiempos);
+  const detalleAgain = modo === 'tema'
+    ? `${contadores.again} respuestas «Again»`
+    : `${contadores.again} ${contadores.again === 1 ? 'repetición' : 'repeticiones'} por «Again»`;
   return `
         <div class="repaso-final">
           <div class="repaso-final-icono" aria-hidden="true">✓</div>
@@ -166,8 +169,8 @@ export function plantillaFinal({
       ? repasadas ? '¡Repaso de falladas completado!' : 'No tienes preguntas falladas'
       : repasadas ? '¡Repaso de hoy completado!' : '¡Estás al día!'}</h2>
           <p class="repaso-final-sub">${repasadas
-    ? `Has repasado ${repasadas} ${repasadas === 1 ? 'tarjeta' : 'tarjetas'} (${contadores.again} ${contadores.again === 1 ? 'repetición' : 'repeticiones'} por «Again»).`
-    : modo === 'tema' ? `No hay preguntas clasificadas en el tema ${escaparHTML(temaTitulo)}.`
+    ? `Has repasado ${repasadas} ${repasadas === 1 ? 'tarjeta' : 'tarjetas'} (${detalleAgain}).`
+    : modo === 'tema' ? `No hay tarjetas nuevas ni revisiones vencidas en el tema ${escaparHTML(temaTitulo)}. Vuelve cuando toque revisarlas.`
       : modo === 'falladas' ? 'No hay preguntas con fallos anteriores en tu mazo.' : 'No tienes tarjetas pendientes para hoy.'}</p>
           ${rachaMax > 0 ? `<div class="badge badge--aviso badge--lg repaso-racha-final">🔥 Mejor racha: ${rachaMax}</div>` : ''}
           <div class="repaso-resumen">

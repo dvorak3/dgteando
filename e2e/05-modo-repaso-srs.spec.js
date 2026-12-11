@@ -44,6 +44,49 @@ test('inicializa el mazo desde los JSON locales al abrir el modo repaso', async 
   expect(mazo._tarjetas['001_01']).toBeDefined();
 });
 
+test('la práctica por tema respeta el cooldown y no reencola Again antes de tiempo', async ({ page, app }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const hoy = localDate();
+  await app.seedProgress({
+    _meta: { ankiInicializado: true, fechaExamen: localDate(30) },
+    _tarjetas: {
+      '001_01': {
+        testId: 1, preguntaIdx: 0, madurez: 'aprendiendo', fallos: 1,
+        aciertosSeguidos: 0, intervaloDias: 0, proximaRevision: hoy,
+        categoria: 'Velocidad', state: 'Learning', learning_steps: 0, revisiones: 1
+      },
+      '001_02': {
+        testId: 1, preguntaIdx: 1, madurez: 'madura', fallos: 4,
+        aciertosSeguidos: 2, intervaloDias: 7,
+        proximaRevision: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
+        categoria: 'Velocidad', state: 'Review', revisiones: 5
+      },
+      '001_03': {
+        testId: 1, preguntaIdx: 2, madurez: 'nueva', fallos: 0,
+        aciertosSeguidos: 0, intervaloDias: 0, proximaRevision: localDate(1),
+        categoria: 'Velocidad', state: 'New'
+      }
+    }
+  }, { anki_sync_tests: '1' });
+
+  await page.goto('test.html?modo=tema&tema=velocidad');
+  await expect(page.locator('.opcion--tarjeta').first()).toBeVisible();
+  await page.locator('.opcion--tarjeta').first().click();
+  await page.waitForTimeout(250);
+  await page.locator('.repaso-btn-confianza[data-nivel="again"]').click();
+
+  await expect(page.locator('.opcion--tarjeta').first()).toBeEnabled();
+  await page.locator('.opcion--tarjeta').first().click();
+  await page.waitForTimeout(250);
+  await page.locator('.repaso-btn-confianza[data-nivel="medium"]').click();
+  await expect(page.locator('.repaso-final')).toContainText('Has repasado 2 tarjetas');
+
+  const tarjetas = await page.evaluate(() => JSON.parse(localStorage.getItem('progreso_tests'))._tarjetas);
+  expect(tarjetas['001_01'].revisiones).toBe(2);
+  expect(tarjetas['001_02'].revisiones).toBe(5);
+  expect(tarjetas['001_03'].revisiones).toBe(1);
+});
+
 test('estima el siguiente bloque con la media de respuesta del bloque completado', async ({ page, app }) => {
   await mostrarResumenTrasDiezRespuestas(page, app, 12);
   await expect(page.getByRole('button', {
@@ -121,7 +164,9 @@ test('califica con teclas 1-4, actualiza SRS y llega al final con categorías d�
   })).toBe(1);
   let state = await page.evaluate(() => JSON.parse(localStorage.getItem('progreso_tests'))._tarjetas);
   const retried = Object.values(state).find((card) => card.revisiones === 2);
-  expect(retried).toMatchObject({ intervaloDias: 0, proximaRevision: due, fallos: 2 });
+  expect(retried).toMatchObject({ intervaloDias: 0, fallos: 2 });
+  expect(Date.parse(retried.proximaRevision)).toBeGreaterThan(Date.now());
+  expect(Date.parse(retried.proximaRevision)).toBeLessThanOrEqual(Date.now() + 60_000);
 
   for (let answer = 0; answer < 2; answer += 1) {
     await expect(page.locator('.opcion--tarjeta').first()).toBeEnabled();

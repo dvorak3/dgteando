@@ -69,7 +69,10 @@ const scheduler = defineScheduler({
 function fechaScheduler(valor, respaldo) {
   if (valor instanceof Date && Number.isFinite(valor.getTime())) return valor;
   if (typeof valor === "string") {
-    const fecha = new Date(`${valor.slice(0, 10)}T12:00:00.000Z`);
+    const texto = /^\d{4}-\d{2}-\d{2}$/.test(valor)
+      ? `${valor}T12:00:00.000Z`
+      : valor;
+    const fecha = new Date(texto);
     if (Number.isFinite(fecha.getTime())) return fecha;
   }
   return respaldo;
@@ -115,7 +118,7 @@ function tarjetaScheduler(tarjeta, ahora) {
  * @param {Date} ahora Fecha de respuesta.
  * @param {'again'|'hard'|'medium'|'easy'} nivel Calificación de la aplicación.
  * @param {number} requestRetention Retención deseada entre 0 y 1.
- * @returns {Object<string, *>} Estado FSRS resultante.
+ * @returns {Object<string, *>} Estado FSRS resultante, incluido el vencimiento exacto en dueAt.
  * @throws {Error} Si el nivel o la retención no son válidos, o ts-fsrs rechaza el estado de la tarjeta.
  * @remarks Mapea Medium a Rating.Good y adapta Relearning al scheduleStatus learning requerido por ts-fsrs.
  */
@@ -137,6 +140,9 @@ function calcularSiguienteEstadoFsrs(tarjeta, ahora, nivel, requestRetention) {
     grade: rating,
     now: ahora
   }).card;
+  if (!(resultado.dueAt instanceof Date) || !Number.isFinite(resultado.dueAt.getTime())) {
+    throw new Error("FSRS no devolvió una fecha de vencimiento válida.");
+  }
   return {
     stability: resultado.stability,
     difficulty: resultado.difficulty,
@@ -146,6 +152,7 @@ function calcularSiguienteEstadoFsrs(tarjeta, ahora, nivel, requestRetention) {
     lapses: resultado.lapses,
     learning_steps: resultado.learningStep,
     state: NOMBRE_ESTADO_FSRS[resultado.state] ?? "New",
+    dueAt: resultado.dueAt.toISOString(),
     last_review: resultado.lastReviewAt instanceof Date
       ? resultado.lastReviewAt.toISOString().slice(0, 10)
       : undefined

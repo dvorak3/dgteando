@@ -12,7 +12,7 @@
  * @property {number} fallos Número acumulado de fallos.
  * @property {number} aciertosSeguidos Número de aciertos consecutivos.
  * @property {number} intervaloDias Intervalo actual en días.
- * @property {string} proximaRevision Fecha ISO de próxima revisión.
+ * @property {string} proximaRevision Fecha AAAA-MM-DD o instante ISO de próxima revisión.
  * @property {string} [categoria] Categoría DGT.
  * @property {string} [introducida] Fecha ISO de primera revisión.
  * @property {string} [ultimaRevision] Fecha ISO de última revisión.
@@ -56,6 +56,7 @@ import {
   barajarEvitandoMismoTest as barajarEvitandoMismoTestPuro,
   muestrearPonderado as muestrearPonderadoPuro,
   obtenerColaRepasoHoy as calcularColaRepasoHoy,
+  obtenerTarjetasDeTema as calcularTarjetasDeTema,
   obtenerColaPorTema as calcularColaPorTema
 } from "../motor/cola-repaso.js";
 import { normalizarCategoriaDGT, obtenerTemaDGT } from "../motor/categorias.js";
@@ -72,15 +73,17 @@ import { categoriaDePregunta, obtenerTarjetas } from "./mazo.js";
  * @param {Object<string, *>} tarjetas Estado actual del mazo.
  * @param {Object<string, *>} config Configuración Anki normalizada.
  * @param {number} diasRestantes Días naturales hasta el examen.
+ * @param {Date} [ahora] Instante que usa FSRS para programar pasos intradiarios.
  * @returns {Object<string, *>} Opciones de planificación con retención ajustada y azar sembrado.
  */
-function contextoProgramacionDiaFacil(clave, nivel, hoy, tarjetas, config, diasRestantes) {
+function contextoProgramacionDiaFacil(clave, nivel, hoy, tarjetas, config, diasRestantes, ahora = new Date()) {
   const tarjeta = tarjetas[clave];
   const revisiones = tarjeta ? Number(tarjeta.revisiones) || 0 : 0;
   return {
     diasFaciles: config.diasFaciles,
     tarjetas,
     clave,
+    ahora,
     azar: crearAzarSembrado(`${clave}|${revisiones}|${hoy}|${nivel}`),
     ...(Number.isFinite(config.requestRetention)
       ? { requestRetention: calcularRetencionHastaExamen(config.requestRetention, diasRestantes) }
@@ -98,12 +101,13 @@ function previsualizarIntervalosTarjeta(clave) {
   const tarjetas = obtenerTarjetas();
   const tarjeta = tarjetas[clave];
   if (!tarjeta) return null;
-  const hoy = hoyISO();
+  const ahora = new Date();
+  const hoy = hoyISO(ahora);
   const dias = calcularDiasHastaExamen();
   const config = obtenerConfigAnki();
   const resultado = {};
   ["hard", "medium", "easy", "again"].forEach((nivel) => {
-    const contexto = contextoProgramacionDiaFacil(clave, nivel, hoy, tarjetas, config, dias);
+    const contexto = contextoProgramacionDiaFacil(clave, nivel, hoy, tarjetas, config, dias, ahora);
     resultado[nivel] = calcularNuevoEstadoTarjeta(
       tarjeta,
       nivel,
@@ -127,11 +131,12 @@ function previsualizarIntervalosTarjeta(clave) {
  */
 function calificarTarjetaAnki(clave, nivelConfianza, tiempoSegundos, acierto) {
   const progreso = obtenerProgreso();
-  const hoy = hoyISO();
+  const ahora = new Date();
+  const hoy = hoyISO(ahora);
   const config = obtenerConfigAnki();
   const diasRestantes = calcularDiasHastaExamen();
   const contexto = contextoProgramacionDiaFacil(
-    clave, nivelConfianza, hoy, progreso._tarjetas || {}, config, diasRestantes
+    clave, nivelConfianza, hoy, progreso._tarjetas || {}, config, diasRestantes, ahora
   );
   const nuevoProgreso = calcularProgresoCalificarTarjetaAnki(
     progreso,
@@ -143,7 +148,8 @@ function calificarTarjetaAnki(clave, nivelConfianza, tiempoSegundos, acierto) {
     hoy,
     config,
     contexto.azar,
-    calcularSiguienteEstadoFsrs
+    calcularSiguienteEstadoFsrs,
+    contexto.ahora
   );
   guardarProgreso(nuevoProgreso);
   return nuevoProgreso._tarjetas[clave];
@@ -248,18 +254,33 @@ function muestrearPonderado(candidatas, cantidad, pesoBase, testPrevio, maxNueva
  * ```
  */
 function obtenerColaRepasoHoy() {
-  const hoy = hoyISO();
+  const ahora = new Date();
+  const hoy = hoyISO(ahora);
   const diasRestantes = calcularDiasHastaExamen();
   const config = obtenerConfigAnki();
   const entradas = Object.entries(obtenerTarjetas()).map(([clave, t]) => ({ clave, ...t }));
   const estadisticas = calcularEstadisticasCategorias(entradas);
-  return calcularColaRepasoHoy(entradas, config, diasRestantes, hoy, estadisticas, Math.random);
+  return calcularColaRepasoHoy(
+    entradas, config, diasRestantes, hoy, estadisticas, Math.random, ahora.toISOString()
+  );
+}
+
+/**
+ * Devuelve todas las tarjetas clasificadas en un tema, también las que siguen en cooldown.
+ * @param {string} temaId Identificador del tema activo.
+ * @returns {Array<TarjetaAnki & {clave: string}>} Todas las tarjetas del tema.
+ * @throws {Error} Si el tema no existe o no está activo.
+ */
+function obtenerTarjetasDeTema(temaId) {
+  const tema = obtenerTemaDGT(temaId);
+  if (!tema) throw new Error(`El tema "${temaId}" no existe o no está activo.`);
+  const categoriaMatch = normalizarCategoriaDGT(tema.categoriaMatch);
+  return calcularTarjetasDeTema(obtenerTarjetas(), categoriaMatch);
 }
 
 /**
  * Obtiene una cola temática sin modificar el progreso local.
- * Las tarjetas vencidas o con fallos van primero; el resto se mezcla evitando
- * agrupar preguntas del mismo test.
+ * Incluye tarjetas nuevas y vencidas; las restantes quedan fuera hasta su vencimiento.
  * @param {string} temaId Identificador del tema activo.
  * @returns {Array<TarjetaAnki & {clave: string}>} Tarjetas del tema con su clave persistente.
  * @throws {Error} Si el tema no está definido o no está activo.
@@ -269,7 +290,10 @@ function obtenerColaPorTema(temaId) {
   if (!tema) throw new Error(`El tema "${temaId}" no existe o no está activo.`);
 
   const categoriaMatch = normalizarCategoriaDGT(tema.categoriaMatch);
-  return calcularColaPorTema(obtenerTarjetas(), categoriaMatch, hoyISO(), Math.random);
+  const ahora = new Date();
+  return calcularColaPorTema(
+    obtenerTarjetas(), categoriaMatch, hoyISO(ahora), Math.random, ahora.toISOString()
+  );
 }
 
 export {
@@ -282,5 +306,6 @@ export {
   barajarEvitandoMismoTest,
   muestrearPonderado,
   obtenerColaRepasoHoy,
+  obtenerTarjetasDeTema,
   obtenerColaPorTema
 };

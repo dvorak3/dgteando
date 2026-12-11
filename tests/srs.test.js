@@ -172,6 +172,7 @@ test('FSRS evoluciona estabilidad y dificultad al recordar y al olvidar', () => 
 });
 
 test('las tarjetas nuevas comienzan FSRS en New y una respuesta Again las pone en Learning', () => {
+  const ahora = new Date(`${HOY}T12:00:00.000Z`);
   const nueva = {
     madurez: 'nueva',
     fallos: 0,
@@ -179,12 +180,19 @@ test('las tarjetas nuevas comienzan FSRS en New y una respuesta Again las pone e
     intervaloDias: 0,
     proximaRevision: HOY
   };
-  const resultado = calcularNuevoEstadoTarjeta(nueva, 'again', 30, HOY, null, calcularSiguienteEstadoFsrs);
+  const resultado = calcularNuevoEstadoTarjeta(
+    nueva,
+    'again',
+    30,
+    HOY,
+    { ahora },
+    calcularSiguienteEstadoFsrs
+  );
 
   assert.equal(resultado.state, 'Learning');
   assert.equal(resultado.reps, 1);
   assert.equal(resultado.intervaloDias, 0);
-  assert.equal(resultado.proximaRevision, HOY);
+  assert.equal(Date.parse(resultado.proximaRevision), ahora.getTime() + 60_000);
   assert.ok(resultado.stability > 0);
   assert.ok(resultado.difficulty >= 1 && resultado.difficulty <= 10);
 });

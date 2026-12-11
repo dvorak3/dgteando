@@ -11,6 +11,7 @@ import { escaparHTML } from '../comun/dom.js';
  *   sincronizarDesdeNube: () => Promise<*>,
  *   asegurarCategoriasDGT: () => Promise<{totalMazo: number}>,
  *   obtenerColaPorTema: (tema: string) => Array<*>,
+ *   obtenerTarjetasDeTema: (tema: string) => Array<*>,
  *   obtenerTarjetas: () => Record<string, *>,
  *   iniciarTransicionEntrada: (elemento: HTMLElement) => void,
  *   transicionarSalida: (elemento: HTMLElement, alCompletar: () => void) => () => void
@@ -21,6 +22,7 @@ export function crearTemas({
   sincronizarDesdeNube,
   asegurarCategoriasDGT,
   obtenerColaPorTema,
+  obtenerTarjetasDeTema,
   obtenerTarjetas,
   iniciarTransicionEntrada,
   transicionarSalida
@@ -160,13 +162,15 @@ export function crearTemas({
       await cargaTemasEnCurso;
       const resumenes = temas.map((tema) => {
         const tarjetas = obtenerColaPorTema(tema.id);
+        const todasLasTarjetas = obtenerTarjetasDeTema(tema.id);
         return {
           tema,
           total: tarjetas.length,
+          totalMazo: todasLasTarjetas.length,
           fallos: tarjetas.filter((tarjeta) =>
             tarjeta.madurez === 'aprendiendo' && Number(tarjeta.fallos) > 0
           ).length,
-          consolidadas: tarjetas.filter((tarjeta) =>
+          consolidadas: todasLasTarjetas.filter((tarjeta) =>
             tarjeta.madurez === 'joven' || tarjeta.madurez === 'madura'
           ).length
         };
@@ -189,20 +193,20 @@ export function crearTemas({
         );
       }
 
-      resumenes.forEach(({ tema, total, fallos, consolidadas }) => {
+      resumenes.forEach(({ tema, total, totalMazo, fallos, consolidadas }) => {
         const enlace = listaTemas.querySelector(`[data-tema-id="${tema.id}"]`);
         const contador = listaTemas.querySelector(`[data-tema-contador="${tema.id}"]`);
         const indicadorFallos = listaTemas.querySelector(`[data-tema-fallos="${tema.id}"]`);
         const indicadorDebil = listaTemas.querySelector(`[data-tema-punto-debil="${tema.id}"]`);
         const progreso = listaTemas.querySelector(`[data-tema-progreso="${tema.id}"]`);
-        if (contador) contador.textContent = `${formatoNumero.format(total)} preguntas`;
+        if (contador) contador.textContent = `${formatoNumero.format(total)} ${total === 1 ? 'disponible' : 'disponibles'}`;
         if (fallos > 0 && indicadorFallos) {
           indicadorFallos.textContent = `${fallos} ${fallos === 1 ? 'fallo' : 'fallos'}`;
           indicadorFallos.hidden = false;
         }
         if (indicadorDebil && tema.id === temaDebil) indicadorDebil.hidden = false;
-        if (total > 0 && progreso) {
-          const porcentaje = Math.round((consolidadas / total) * 100);
+        if (totalMazo > 0 && progreso) {
+          const porcentaje = Math.round((consolidadas / totalMazo) * 100);
           const barra = listaTemas.querySelector(`[data-tema-progreso-barra="${tema.id}"]`);
           const valor = listaTemas.querySelector(`[data-tema-progreso-valor="${tema.id}"]`);
           progreso.hidden = false;
@@ -210,7 +214,7 @@ export function crearTemas({
           if (valor) valor.textContent = `${porcentaje}%`;
         }
         if (enlace) {
-          const etiqueta = [`${tema.titulo}`, `${formatoNumero.format(total)} preguntas`];
+          const etiqueta = [`${tema.titulo}`, `${formatoNumero.format(total)} ${total === 1 ? 'pregunta disponible' : 'preguntas disponibles'}`];
           if (fallos > 0) {
             etiqueta.push(fallos === 1 ? '1 fallo pendiente' : `${fallos} fallos pendientes`);
           }

@@ -15,7 +15,7 @@ import { calcularNuevoEstadoTarjeta } from "./srs.js";
  * @property {number} fallos
  * @property {number} aciertosSeguidos
  * @property {number} intervaloDias
- * @property {string} proximaRevision
+ * @property {string} proximaRevision Fecha AAAA-MM-DD o instante ISO de próxima revisión.
  * @property {string} [categoria]
  */
 

@@ -132,8 +132,51 @@ test("la cola temática prioriza vencidas y fallidas, y mezcla el resto", () => 
 
   assert.deepStrictEqual(cola.map(({ clave, testId }) => [clave, testId]), [
     ["070_01", 70],
-    ["072_01", 72],
-    ["071_01", 71],
-    ["074_01", 74]
+    ["071_01", 71]
   ]);
+});
+
+test("la cola temática incluye nuevas y vencidas, pero no tarjetas todavía en cooldown", () => {
+  const tarjetas = {
+    "070_01": tarjeta(70, 0, "joven", "2026-12-01T10:00:00.000Z", { categoria: "Velocidad" }),
+    "071_01": tarjeta(71, 0, "nueva", "2026-12-20", { categoria: "Velocidad" }),
+    "072_01": tarjeta(72, 0, "aprendiendo", "2026-12-02T12:01:00.000Z", {
+      categoria: "Velocidad",
+      fallos: 4
+    }),
+    "073_01": tarjeta(73, 0, "madura", "2026-12-03", { categoria: "Velocidad", fallos: 3 }),
+    "074_01": tarjeta(74, 0, "joven", "2026-12-02", { categoria: "Velocidad" }),
+    "075_01": tarjeta(75, 0, "aprendiendo", "2026-12-02T12:00:00.000Z", { categoria: "Velocidad" })
+  };
+  const cola = obtenerColaPorTema(
+    tarjetas,
+    "velocidad",
+    HOY,
+    secuencia(0.5),
+    "2026-12-02T12:00:00.000Z"
+  );
+
+  assert.deepStrictEqual(cola.map(({ clave }) => clave), ["070_01", "074_01", "075_01", "071_01"]);
+});
+
+test("la cola diaria respeta la hora de vencimiento de los pasos cortos", () => {
+  const tarjetas = [
+    tarjeta(1, 0, "aprendiendo", "2026-12-02T12:01:00.000Z"),
+    tarjeta(2, 0, "aprendiendo", "2026-12-02T11:59:00.000Z"),
+    tarjeta(3, 0, "aprendiendo", "2026-12-02T12:00:00.000Z")
+  ];
+  const cola = obtenerColaRepasoHoy(
+    tarjetas,
+    { modoLimite: "ilimitado", limiteDiario: 50, limiteNuevas: 0, orden: "prioridad", limiteEstricto: false },
+    8,
+    HOY,
+    {},
+    secuencia(0.5),
+    "2026-12-02T12:00:00.000Z"
+  );
+
+  assert.deepStrictEqual(
+    cola.colaHoy.map(({ clave }) => clave).sort(),
+    [tarjetas[1].clave, tarjetas[2].clave].sort()
+  );
 });

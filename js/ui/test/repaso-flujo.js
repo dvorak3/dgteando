@@ -206,7 +206,7 @@ export function crearRepasoFlujo(deps) {
     sesion.contadores[nivel]++; sesion.respondidasBloque++;
     if (estadoTarjeta.aciertoActual) sesion.correctasBloque++;
     sesion.pendientes.shift();
-    if (nivel === 'again') {
+    if (nivel === 'again' && MODO !== 'tema') {
       sesion.pendientes.splice(Math.min(sesion.pendientes.length, PUESTOS_REENCOLAR), 0, estadoTarjeta.claveActual);
       sesion.repetidas.add(estadoTarjeta.claveActual);
     } else {

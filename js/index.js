@@ -30,7 +30,7 @@ import {
   sincronizarNuevosTestsAlMazo,
   sincronizarTestsSiToca
 } from './servicios/mazo.js';
-import { obtenerColaRepasoHoy, obtenerColaPorTema } from './servicios/revision.js';
+import { obtenerColaRepasoHoy, obtenerTarjetasDeTema, obtenerColaPorTema } from './servicios/revision.js';
 import { sincronizarDesdeNube } from './servicios/parches.js';
 import { TEMAS_DGT } from './motor/categorias.js';
 import { iniciarTransicionEntrada, transicionarSalida } from './ui/comun/transiciones.js';
@@ -58,6 +58,7 @@ const temas = crearTemas({
   sincronizarDesdeNube,
   asegurarCategoriasDGT,
   obtenerColaPorTema,
+  obtenerTarjetasDeTema,
   obtenerTarjetas,
   iniciarTransicionEntrada,
   transicionarSalida

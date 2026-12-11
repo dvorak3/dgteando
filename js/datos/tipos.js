@@ -17,7 +17,7 @@
  * @property {number} learning_steps
  * @property {'New'|'Learning'|'Review'|'Relearning'} state
  * @property {string|undefined} last_review
- * @property {string} proximaRevision
+ * @property {string} proximaRevision Fecha AAAA-MM-DD o instante ISO de próxima revisión.
  * @property {string|undefined} categoria
  * @property {number|undefined} revisiones
  * @property {number|undefined} ultimoTiempoSeg

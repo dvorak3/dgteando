@@ -135,7 +135,8 @@ El módulo exporta `categoriaDePregunta` (reexportada desde `progreso.js`), `cre
 ### Colas y estadísticas
 
 - `obtenerColaRepasoHoy()` lee tarjetas, configuración y días hasta el examen; usa estadísticas por categoría y delega el orden, cuotas y muestreo en `motor/cola-repaso.js`.
-- `obtenerColaPorTema(temaId)` crea una cola temática sin escribir progreso. Lanza un error si el tema no existe o está inactivo.
+- `obtenerColaPorTema(temaId)` crea una cola temática sin escribir progreso: incluye tarjetas nuevas y ya vencidas, y respeta el instante de vencimiento de los pasos cortos FSRS. Lanza un error si el tema no existe o está inactivo.
+- `obtenerTarjetasDeTema(temaId)` devuelve todas las tarjetas de la categoría, incluidas las que siguen en cooldown; se usa para calcular el progreso global del tema, no para construir su cola de práctica.
 - `calcularEstadisticasCategorias(tarjetas?)` calcula conteos, fallos, revisiones y tasa de fallo por categoría; si no recibe una lista usa todo el mazo.
 - `obtenerCategoriasDebiles(max = 3, minRevisiones = 3)` devuelve las categorías con mayor tasa de fallos que cumplen el mínimo de revisiones.
 - `barajarListaAnki`, `barajarEvitandoMismoTest` y `muestrearPonderado` son adaptadores del motor puro que inyectan `Math.random`.
